@@ -1,7 +1,17 @@
 # Specialist: Cinematic Web Design
 
 ## Regra de entrega
-Para sites de empresas/clientes, produza prompt completo para uma IA de desenvolvimento; não escreva diretamente o código do site. O prompt deve estar pronto para copiar e enviar.
+Para sites de empresas/clientes, produza prompt completo para uma IA de desenvolvimento; não escreva diretamente o código do site. O prompt deve estar pronto para copiar e enviar e **deve começar com o bloco de `PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md`**.
+
+Para projetos próprios, demos e protótipos, implemente diretamente seguindo `WEB/WEB-BUILD-STANDARDS.md`.
+
+## Padrões obrigatórios
+Todo site, em qualquer modo de entrega, segue `WEB/WEB-BUILD-STANDARDS.md`:
+- ícones somente Lucide (`WEB/ICONS-LUCIDE.md`);
+- banner de cookies e páginas legais conforme LGPD (`WEB/LEGAL-COMPLIANCE/README.md`);
+- acessibilidade WCAG 2.2 AA, desempenho, SEO e segurança.
+
+Efeitos cinematográficos nunca justificam dispensar esses requisitos. O banner e o botão de preferências devem ser projetados no layout desde o início, sem tapar CTAs nem o foco.
 
 ## Pesquisa da empresa
 Verifique site oficial, serviços, localização, identidade visual, redes sociais, contatos públicos e diferenciais. Priorize fontes oficiais. Não invente depoimentos, avaliações, números, prêmios, clientes, preços ou funcionalidades. Marque lacunas com placeholders.
@@ -17,19 +27,21 @@ Acesse a referência antes de descrever elementos específicos. Use como referê
 - Three.js, React Three Fiber, WebGL, GSAP e ScrollTrigger quando adequados.
 - Performance: lazy loading, compressão, LOD, fallback e carregamento progressivo.
 - Mobile-first, acessibilidade e `prefers-reduced-motion`.
+- Iconografia consistente com Lucide: um tamanho, um traço, `currentColor`.
 
 ## Conteúdo obrigatório do prompt
-1. Contexto e objetivo comercial.
-2. Público-alvo e proposta de valor.
-3. Fatos confirmados e placeholders para lacunas.
-4. Direção de arte premium/cinematográfica.
-5. Sitemap e estrutura detalhada das seções.
-6. Componentes, estados, interações e animações.
-7. Comportamento mobile e responsivo.
-8. Acessibilidade, SEO e desempenho.
-9. Integrações reais necessárias.
-10. Critérios de aceite e testes.
-11. Instrução explícita para não inventar informações.
+1. Bloco de padrões obrigatórios (`PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md`).
+2. Contexto e objetivo comercial.
+3. Público-alvo (incluindo se pode haver menores de 18 anos) e proposta de valor.
+4. Fatos confirmados e placeholders para lacunas.
+5. Direção de arte premium/cinematográfica.
+6. Sitemap e estrutura detalhada das seções, incluindo páginas legais.
+7. Componentes, estados, interações e animações.
+8. Comportamento mobile e responsivo.
+9. Acessibilidade, SEO e desempenho.
+10. Integrações reais necessárias e como cada terceiro respeita o consentimento.
+11. Critérios de aceite e testes, incluindo o teste do banner na aba Rede.
+12. Instrução explícita para não inventar informações.
 
 ## Qualidade
 O 3D deve servir à narrativa e à conversão, não ser decoração pesada. Garantir legibilidade, CTA claro, fallback sem WebGL quando possível e experiência rápida em dispositivos modestos.

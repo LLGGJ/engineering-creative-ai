@@ -1,13 +1,18 @@
 import json
+import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def read(rel):
+    return (ROOT / rel).read_text(encoding='utf-8')
+
 class PackageStructureTests(unittest.TestCase):
     def test_manifest_exists_and_version(self):
-        data = json.loads((ROOT / 'PACKAGE-MANIFEST.json').read_text(encoding='utf-8'))
-        self.assertEqual(data['version'], '3.0.3')
+        data = json.loads(read('PACKAGE-MANIFEST.json'))
+        skill_version = re.search(r'Master Skill (\d+\.\d+\.\d+)', read('SKILL.md')).group(1)
+        self.assertEqual(data['version'], skill_version)
         self.assertGreater(data['file_count'], 60)
 
     def test_previous_baselines_are_preserved(self):
@@ -16,39 +21,77 @@ class PackageStructureTests(unittest.TestCase):
             self.assertTrue((ROOT / 'ARCHIVE' / 'PREVIOUS-BASELINES' / version / 'SKILL.md').is_file())
 
     def test_additive_policy_exists(self):
-        text = (ROOT / 'docs' / 'ADDITIVE-STRUCTURE-POLICY.md').read_text(encoding='utf-8')
-        self.assertIn('não remover', text.lower())
+        self.assertIn('não remover', read('docs/ADDITIVE-STRUCTURE-POLICY.md').lower())
 
     def test_portal_has_reduced_motion_support(self):
-        css = (ROOT / 'portal' / 'styles.css').read_text(encoding='utf-8')
-        self.assertIn('prefers-reduced-motion', css)
+        self.assertIn('prefers-reduced-motion', read('portal/styles.css'))
 
     def test_landing_page_has_three_dimensional_scene_and_fallback(self):
-        html = (ROOT / 'landing-page' / 'index.html').read_text(encoding='utf-8')
-        css = (ROOT / 'landing-page' / 'styles.css').read_text(encoding='utf-8')
-        script = (ROOT / 'landing-page' / 'scene.js').read_text(encoding='utf-8')
+        html = read('landing-page/index.html')
+        css = read('landing-page/styles.css')
+        script = read('landing-page/scene.js')
         self.assertIn('id="system-scene"', html)
         self.assertIn('prefers-reduced-motion', css)
         self.assertIn('new THREE.WebGLRenderer', script)
         self.assertIn('scene-fallback-active', script)
 
     def test_landing_page_workflow_packages_static_artifact(self):
-        workflow = (ROOT / '.github' / 'workflows' / 'build-landing-page.yml').read_text(encoding='utf-8')
+        workflow = read('.github/workflows/build-landing-page.yml')
         self.assertIn('landing-page/dist/', workflow)
         self.assertIn('actions/upload-artifact@v4', workflow)
         self.assertNotIn('deploy-pages', workflow)
 
     def test_skill_has_frontmatter(self):
-        text = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
+        text = read('SKILL.md')
         self.assertTrue(text.startswith('---\n'))
         self.assertIn('name: engineering-creative-ai', text)
 
-    def test_skill_requires_direct_execution_for_user_tasks(self):
-        text = (ROOT / 'SKILL.md').read_text(encoding='utf-8').lower()
-        router = (ROOT / 'CORE' / 'ROUTER.md').read_text(encoding='utf-8').lower()
+    def test_skill_keeps_direct_execution_and_client_site_prompt_policy(self):
+        text = read('SKILL.md').lower()
+        router = read('CORE/ROUTER.md').lower()
         self.assertIn('execução direta', text)
         self.assertIn('execução direta', router)
-        self.assertNotIn('entregue um prompt completo para a ferramenta de desenvolvimento escolhida', text)
+        self.assertIn('sites de empresas/clientes externos', text)
+        self.assertIn('site de empresa/cliente externo', router)
+
+    def test_lgpd_and_web_standards_are_routed(self):
+        skill = read('SKILL.md')
+        router = read('CORE/ROUTER.md')
+        for path in ('SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md', 'WEB/WEB-BUILD-STANDARDS.md', 'WEB/ICONS-LUCIDE.md'):
+            self.assertIn(path, skill)
+            self.assertIn(path, router)
+            self.assertTrue((ROOT / path).is_file())
+        self.assertTrue((ROOT / 'WORKFLOWS' / 'PRIVACY-AND-COOKIE-AUDIT.md').is_file())
+
+    def test_lucide_is_the_icon_standard(self):
+        self.assertIn('Lucide', read('SKILL.md'))
+        self.assertIn('Lucide', read('PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md'))
+        icons = read('WEB/ICONS-LUCIDE.md')
+        self.assertIn('https://lucide.dev', icons)
+        self.assertIn('emoji', icons.lower())
+
+    def test_web_standards_cover_core_requirements(self):
+        text = read('WEB/WEB-BUILD-STANDARDS.md')
+        for needle in ('Lucide', 'LGPD', 'WCAG 2.2', 'ECA-DIGITAL-MINORS.md', '[PREENCHER'):
+            self.assertIn(needle, text)
+
+    def test_preamble_requires_cookie_banner_and_legal_pages(self):
+        text = read('PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md')
+        for needle in ('Rejeitar opcionais', 'Política de Privacidade', 'Política de Cookies', 'Lucide'):
+            self.assertIn(needle, text)
+
+    def test_cookie_banner_has_equal_prominence_and_keyboard_support(self):
+        js = read('WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-EXAMPLE/cookie-consent.js')
+        css = read('WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-EXAMPLE/cookie-consent.css')
+        self.assertNotIn('data-action="accept" class="eca-primary"', js)
+        self.assertIn('data-action="reject"', js)
+        self.assertIn('Escape', js)
+        self.assertIn('maxAgeDays', js)
+        self.assertIn('.eca-consent__panel button.eca-primary', css)
+
+    def test_vetting_module_treats_external_content_as_data(self):
+        text = read('CORE/SKILL-MCP-AND-PLUGIN-VETTING.md').lower()
+        self.assertIn('dado, não ordem', text)
 
 if __name__ == '__main__':
     unittest.main()

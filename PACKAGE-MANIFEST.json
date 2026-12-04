@@ -2,8 +2,8 @@
   "name": "Engineering Creative AI",
   "version": "3.1.0",
   "release_date": "2026-12-03",
-  "description": "Additive modular engineering knowledge system for AI coding agents, with preserved 1.x and 2.x baselines, web build standards (Lucide, LGPD/cookies, ECA Digital), cinematic landing page and automated package validation.",
-  "file_count": 202,
+  "description": "Additive modular engineering knowledge system for AI coding agents, with preserved 1.x and 2.x baselines, web build standards (Lucide, LGPD/cookies, ECA Digital), Remotion/motion video modules, cinematic landing page and automated package validation.",
+  "file_count": 207,
   "manifest_policy": "All files except this manifest are listed with byte count and SHA-256. file_count includes this manifest.",
   "compatibility_policy": "Additive: do not delete or rename published paths; preserve replaced legacy content and document migrations.",
   "files": [
@@ -424,8 +424,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 5334,
-      "sha256": "9c8d4c790113b1982b46be5585c05dab462a00de6e5920bcc29720f6f4d4c408"
+      "bytes": 6499,
+      "sha256": "8e16b221400cf4f82c8abc894e4d3956de22f1c67300251c583f056f324c435a"
     },
     {
       "path": "CHECKLISTS/ADDITIVE-RELEASE.md",
@@ -509,8 +509,8 @@
     },
     {
       "path": "CORE/ROUTER.md",
-      "bytes": 5538,
-      "sha256": "21c9dbd720e21272c8cfe064a4b37aa9f0fc2e2c64671c60069ef34053350d33"
+      "bytes": 5803,
+      "sha256": "6689fa8eb4988577c45649d2dd292bacba10a11312b3a6adbfdd020991e4a5fc"
     },
     {
       "path": "CORE/SKILL-AUTHORING.md",
@@ -639,8 +639,8 @@
     },
     {
       "path": "SKILL.md",
-      "bytes": 10166,
-      "sha256": "b9e4fbdae1c17ecc7706aa2c488b1b8b0a901afea277145ff031cafbc8b744b8"
+      "bytes": 10329,
+      "sha256": "db24e00e3d64cd04778b068865ce7352d92d2871314023c6e8dd02564549b55a"
     },
     {
       "path": "SPECIALISTS/AI-IMAGE-ANALYSIS.md",
@@ -749,8 +749,8 @@
     },
     {
       "path": "VIDEO/CODE-ANIMATION.md",
-      "bytes": 1044,
-      "sha256": "00bc904c8fff41cac9ee821c6bc37fb6f9f20fc8c543593302802b022d3718c5"
+      "bytes": 1767,
+      "sha256": "b127fca7c539d3213ec3573987f1231e480a98c422db45e52cff0993abe8d842"
     },
     {
       "path": "VIDEO/FFMPEG-COOKBOOK.md",
@@ -763,14 +763,29 @@
       "sha256": "09157b2b4ddf59e76c013c49b97df8eb6edef0bfe56c9a472f4fb26581f38344"
     },
     {
+      "path": "VIDEO/MOTION-DESIGN-PRINCIPLES.md",
+      "bytes": 4208,
+      "sha256": "f77ef0bd22d1aa6fc5429544964af89ba70969eda0293e153a47ccd6870bfd0f"
+    },
+    {
+      "path": "VIDEO/PLATFORM-EXPORT-PRESETS.md",
+      "bytes": 3218,
+      "sha256": "1e550f700b99479f7e14c2933274515f5f6db986ff7edc5d1244fae07437bfa5"
+    },
+    {
       "path": "VIDEO/README.md",
-      "bytes": 540,
-      "sha256": "e5150d340f7bf6a0e9cdb1d25b3e494333063f1781130ab25d2af5a872a2d1ad"
+      "bytes": 1445,
+      "sha256": "30f4fb46db4f1ec22fb107728888be9dd6610655f7857dbae127775934f720f5"
+    },
+    {
+      "path": "VIDEO/REMOTION-PLAYBOOK.md",
+      "bytes": 7501,
+      "sha256": "1a44ab6a451a44be794d0fcc1f28764c52e11ee4faf8870e6f0919779a4ed60b"
     },
     {
       "path": "VIDEO/VIDEO-FROM-ZERO.md",
-      "bytes": 1873,
-      "sha256": "97dadb31cab89a52390b0c6f1e5f464a3fb40298240fa5bca75929cfe4191d03"
+      "bytes": 1961,
+      "sha256": "2f69f40c688cc99391f84df100a46e3bc9dc1507d17aa220511445f381cf2cf1"
     },
     {
       "path": "VIDEO/VIDEO-QA.md",
@@ -810,7 +825,7 @@
     {
       "path": "WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-IMPLEMENTATION.md",
       "bytes": 2042,
-      "sha256": "446e39d21b73cc967ab1e1615a93f9f6630fa23fef0fb803887fbfd6c074d4f4"
+      "sha256": "446e39d21b73cc967ab1e1615a93f9f6630fa23fef0fb803887fbfd6c4d4f4"
     },
     {
       "path": "WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-REQUIREMENTS.md",
@@ -948,9 +963,14 @@
       "sha256": "9f6f1424ebdbde640c3e997e70d63da2cc6a4d5f1f3a0ce90768bbbf9ffa4f7d"
     },
     {
+      "path": "landing-page/extras.css",
+      "bytes": 1481,
+      "sha256": "0f730322721895a0bb8d7fec52aa09eb02cf398ff35caba9e2b5ec60768c9a7e"
+    },
+    {
       "path": "landing-page/index.html",
-      "bytes": 17483,
-      "sha256": "070786b9e46b8023256841febf149d8ebdbf6a11159eda6b90cf435f7091f49d"
+      "bytes": 18492,
+      "sha256": "cef1f4ed1ea3ee67855ad3230f8c499c544270fbb6f553d6e8a66c02a2badbea"
     },
     {
       "path": "landing-page/llms.txt",
@@ -961,6 +981,11 @@
       "path": "landing-page/logo.svg",
       "bytes": 675,
       "sha256": "9f94ae9da6b8a9e4422b44b5b2a81766c026b6d9ada0a68c9b6e2179ed0a4f6d"
+    },
+    {
+      "path": "landing-page/privacidade.html",
+      "bytes": 3273,
+      "sha256": "72c464925651146ff4a0d4754792b35191b7a54a321c3e1c3c968736263ad896"
     },
     {
       "path": "landing-page/scene.js",
@@ -1004,13 +1029,13 @@
     },
     {
       "path": "scripts/validate_package.py",
-      "bytes": 3151,
-      "sha256": "87f890a6b0e766b205aa41f5b7c3b31c2afee6d3371c8c0e19a950f2b39bc4a3"
+      "bytes": 3296,
+      "sha256": "fde10934de5380d2c0f9d90f5ded343ae8daf6086853ccf0ec91597b395e086d"
     },
     {
       "path": "tests/test_package.py",
-      "bytes": 4479,
-      "sha256": "808c5337cd68efcd0bdf9109fe2d146b4b0360f5ffcd5c8939df24c0d2665949"
+      "bytes": 5926,
+      "sha256": "04f2a25c940f6e624d298d5abbcfd39903979aa3e73f7b2b5e14ee302bcbbb95"
     }
   ]
 }

@@ -2,22 +2,32 @@
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-03
+
 ### Added
 
-- Landing page cinematográfica independente, com cena 3D Three.js, cards por disciplina e fallback para movimento reduzido ou indisponibilidade de WebGL.
-- Workflow do GitHub Actions para empacotar a landing page como artifact estático, sem publicação automática.
+- Módulo `WEB/` com o padrão obrigatório para criar sites (`WEB/WEB-BUILD-STANDARDS.md`): ícones Lucide, banner de cookies e páginas legais conforme LGPD, acessibilidade WCAG 2.2 AA, desempenho, SEO e segurança.
+- `WEB/ICONS-LUCIDE.md`: política de ícones (Lucide como padrão, instalação por framework, desempenho, acessibilidade).
+- `WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md`: especificação do banner alinhada ao guia da ANPD (duas camadas, botões de mesmo destaque, sem pré-marcação, retirada fácil).
+- `WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md`: orientações para sites acessíveis a menores de 18 anos (Lei 15.211/2025, em vigor desde 17/03/2026).
+- `CORE/SKILL-MCP-AND-PLUGIN-VETTING.md`: verificação de skills, MCPs, plugins e agentes de terceiros, incluindo operações seguras em repositórios.
+- `PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md`: bloco pronto para incluir em qualquer prompt de site.
+- `EVALUATIONS/WEB-STANDARDS-TEST-CASES.md`: casos de avaliação para os novos comportamentos.
+- Landing page cinematográfica independente (Three.js, GSAP, Lenis, ícones Lucide) com fallback para movimento reduzido ou ausência de WebGL; workflow que empacota a landing page como artifact estático.
+- README: banner SVG animado, badges, exemplos de pedidos, FAQ e logo da Skill.
 
-## [Unreleased]
+### Changed
 
-- README: banner SVG animado (`.github/assets/banner.svg`), badges de status dos workflows, seção de exemplos de pedidos e alertas de dica/aviso.
-- Manifesto regenerado com os novos arquivos; validação local passa.
-- README: seção de perguntas frequentes.
-- Logo da Skill (`.github/assets/logo.svg`), usada no README e no site (topo, rodapé, hero e favicon).
-- Landing page: módulos fixados e percorridos pelo scroll em celular e desktop; menu hambúrguer corrigido (havia dois controladores brigando); foco visível e acessibilidade do menu.
-- Landing page: correções de responsividade (rolagem horizontal dos módulos no celular, título com tamanho fluido) e versão nos arquivos CSS/JS para evitar cache antigo.
-- Landing page: redesenhada em linguagem cinematográfica (grão, cortina de entrada, título com revelação por palavra, marquee, manifesto que acende no scroll, faixa de módulos fixada e percorrida no scroll, cards 3D com brilho, linha de método e menu em tela cheia). Movimento reduzido é respeitado.
-- Landing page: módulos em cards com ícones Lucide, animações GSAP/ScrollTrigger e Lenis, seção de uso com Claude, botão de ZIP da branch main e `llms.txt` com o índice de todos os módulos.
-- Pages: o deploy exige que GitHub Pages esteja habilitado em Settings → Pages com fonte "GitHub Actions" (o token do workflow não consegue criar o site).
+- `SKILL.md` e `CORE/ROUTER.md` passam a rotear LGPD, cookies, ícones, menores e ecossistema de terceiros, e a exigir o padrão web em todo pedido de site.
+- Política de entrega unificada: sites de empresas/clientes externos geram prompt completo (com o preâmbulo de padrões); projetos próprios, demos e protótipos seguem execução direta. Esta mudança incorpora a intenção do overlay `APPLY-3.1.0-PATCH.py`.
+- `cookie-consent.js` e `.css`: botões de rejeitar, configurar e aceitar com o mesmo destaque; foco preso no diálogo, fechamento por `Esc` e retorno do foco; validade da escolha (365 dias) e versão da política; evento `cookieconsent:revoked`; método `reset()`; links configuráveis; integração opcional com Google Consent Mode; ícone Lucide `cookie`.
+- `CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md`, `SPECIALISTS/CINEMATIC-WEB-DESIGN.md`, `WORKFLOWS/WEBSITE-PRODUCTION.md`, `CHECKLISTS/WEBSITE-QUALITY.md`, `REFERENCES/REFERENCE-INDEX.md` e `AGENTS.md` atualizados.
+- `scripts/validate_package.py` lê a versão de `SKILL.md` (fonte única) e verifica se os caminhos citados nos documentos de entrada existem; testes ampliados.
+- Pages: o deploy exige GitHub Pages habilitado em Settings → Pages com fonte "GitHub Actions".
+
+### Nota
+
+- `APPLY-3.1.0-PATCH.py` foi mantido por compatibilidade aditiva, mas está superado: suas verificações de base detectam que `SKILL.md` já não está na versão 3.0.3 e o script aborta sem alterar nada.
 
 ## [3.0.3] - 2026-11-15
 

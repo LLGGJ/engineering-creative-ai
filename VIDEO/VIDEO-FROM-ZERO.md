@@ -16,7 +16,7 @@ Entregue:
 
 ## Etapa 3 — Escolha do pipeline
 - IA generativa: cenas realistas ou estilizadas a partir de prompts; ver `AI-VIDEO-GENERATION.md`.
-- Motion graphics por código: textos, UI, gráficos e animações determinísticas; ver `CODE-ANIMATION.md`.
+- Motion graphics por código: textos, UI, gráficos e animações determinísticas; ver `CODE-ANIMATION.md` e `REMOTION-PLAYBOOK.md`.
 - 3D: modelagem, iluminação e câmera; ver `BLENDER-3D-PRODUCTION.md`.
 - Composição híbrida: combinar cenas IA, 3D, gravação de tela, fotos e motion graphics.
 
@@ -24,10 +24,10 @@ Entregue:
 Produza assets por cena, nomeie versões, mantenha consistência visual/personagens e registre prompts/configurações. Não afirme ter gerado vídeo se não houver ferramenta de geração/render disponível.
 
 ## Etapa 5 — Pós-produção
-Montagem, ritmo, transições, correção de cor, sound design, música licenciada, voz/narração, legendas e mixagem. Ver `FFMPEG-COOKBOOK.md`.
+Montagem, ritmo, transições, correção de cor, sound design, música licenciada, voz/narração, legendas e mixagem. Ver `FFMPEG-COOKBOOK.md` e `MOTION-DESIGN-PRINCIPLES.md`.
 
 ## Etapa 6 — Controle de qualidade
 Assista ao render final quando possível. Verifique cortes, continuidade, sincronismo, texto, safe areas, áudio, frames pretos, resolução, FPS, codec, duração e direitos de uso.
 
 ## Etapa 7 — Exportação
-Crie preset conforme plataforma e mantenha master de alta qualidade + cópia otimizada. Entregue arquivos, projeto editável, assets licenciados e relatório de limitações.
+Crie preset conforme plataforma (`PLATFORM-EXPORT-PRESETS.md`) e mantenha master de alta qualidade + cópia otimizada. Entregue arquivos, projeto editável, assets licenciados e relatório de limitações.

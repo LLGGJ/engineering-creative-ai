@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / 'PACKAGE-MANIFEST.json'
 REQUIRED = ['README.md','SKILL.md','CHANGELOG.md','LICENSE','CORE/ROUTER.md','docs/ADDITIVE-STRUCTURE-POLICY.md','portal/index.html','tests/test_package.py',
             'WEB/README.md','WEB/WEB-BUILD-STANDARDS.md','WEB/ICONS-LUCIDE.md','WEB/LEGAL-COMPLIANCE/README.md','WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md',
-            'SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md','CORE/SKILL-MCP-AND-PLUGIN-VETTING.md','PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md']
+            'SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md','CORE/SKILL-MCP-AND-PLUGIN-VETTING.md','PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md',
+            'VIDEO/REMOTION-PLAYBOOK.md','VIDEO/MOTION-DESIGN-PRINCIPLES.md','VIDEO/PLATFORM-EXPORT-PRESETS.md','landing-page/privacidade.html']
 # Entry-point documents whose backticked module paths must exist on disk.
 LINK_CHECKED = ['SKILL.md', 'CORE/ROUTER.md', 'WEB/README.md', 'AGENTS.md']
 PATH_TOKEN = re.compile(r'`([A-Za-z0-9_./-]+/[A-Za-z0-9_.-]+\.(?:md|json|py|js|css|html|txt))`')

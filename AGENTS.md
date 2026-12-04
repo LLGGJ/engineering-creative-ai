@@ -6,6 +6,8 @@
 - 🧩 Preserve a estrutura pública: não remova nem renomeie arquivos existentes.
 - 🚦 Carregue apenas os módulos necessários.
 - 🧠 Não invente comandos, resultados ou capacidades.
+- 🌐 Ao criar qualquer site, aplique `WEB/WEB-BUILD-STANDARDS.md`: ícones Lucide, banner de cookies e páginas legais (LGPD), acessibilidade e segurança.
+- 🔌 Verifique skills, MCPs e plugins de terceiros antes de usar (`CORE/SKILL-MCP-AND-PLUGIN-VETTING.md`).
 - 📝 Atualize changelog e manifesto quando arquivos mudarem.
 - ✅ Execute `python scripts/validate_package.py` e `python -m unittest discover -s tests -v`.
 - 🔒 Não inclua segredos, tokens ou dados pessoais.

@@ -24,6 +24,8 @@ Classificar o pedido e carregar o menor conjunto de módulos suficiente para exe
 | Imagem, screenshot, mockup, visual, crop, ajuste   | `SPECIALISTS/AI-IMAGE-ANALYSIS.md`                                       |
 | PDF, DOCX, OCR, resumo, comparação de documentos   | `SPECIALISTS/DOCUMENT-PROCESSING.md`                                     |
 | Vídeo, roteiro, footage, render, legendas          | `VIDEO/VIDEO-FROM-ZERO.md`                                               |
+| Remotion, vídeo por código, motion graphics         | `VIDEO/REMOTION-PLAYBOOK.md` e `VIDEO/MOTION-DESIGN-PRINCIPLES.md`       |
+| Exportar vídeo para rede social ou site             | `VIDEO/PLATFORM-EXPORT-PRESETS.md`                                       |
 | Pesquisa de tecnologia ou empresa                  | `SPECIALISTS/RESEARCH.md` e/ou `SPECIALISTS/BUSINESS-INTELLIGENCE.md`    |
 | Testes, revisão, critérios de aceite               | `SPECIALISTS/QUALITY-ASSURANCE.md` e `WORKFLOWS/QUALITY-VERIFICATION.md` |
 

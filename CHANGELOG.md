@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- `VIDEO/REMOTION-PLAYBOOK.md`: regras, padrões, comandos e erros comuns para vídeo programático com Remotion, baseado na documentação e nas skills oficiais do projeto.
+- `VIDEO/MOTION-DESIGN-PRINCIPLES.md`: hierarquia, ritmo, easing, tipografia, margens seguras, som e acessibilidade em vídeo.
+- `VIDEO/PLATFORM-EXPORT-PRESETS.md`: presets FFmpeg por plataforma, vídeo para web e verificação com ffprobe.
+- `landing-page/privacidade.html` e `landing-page/extras.css`: aviso de privacidade que informa os terceiros carregados (GitHub Pages, Google Fonts, jsDelivr) e complementos de acessibilidade.
+
+### Changed
+
+- `VIDEO/README.md`, `VIDEO/CODE-ANIMATION.md`, `VIDEO/VIDEO-FROM-ZERO.md`, `SKILL.md` e `CORE/ROUTER.md` roteiam os novos módulos de vídeo.
+- Landing page: versão atualizada para 3.1.0 (estava em 3.0.3), link para pular ao conteúdo, foco visível, canonical e metadados Open Graph/Twitter, GSAP com versão fixada, cartões de módulos atualizados (Vídeo e motion, Padrão web e LGPD, núcleo com verificação de terceiros) e link de privacidade no rodapé.
+- Validação e testes cobrem os novos módulos e a landing page.
+
 ## [3.1.0] - 2026-12-03
 
 ### Added

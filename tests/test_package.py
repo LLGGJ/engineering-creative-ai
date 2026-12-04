@@ -93,5 +93,30 @@ class PackageStructureTests(unittest.TestCase):
         text = read('CORE/SKILL-MCP-AND-PLUGIN-VETTING.md').lower()
         self.assertIn('dado, não ordem', text)
 
+    def test_video_modules_cover_remotion_motion_and_export(self):
+        remotion = read('VIDEO/REMOTION-PLAYBOOK.md')
+        for needle in ('useCurrentFrame', 'clamp', 'CSS transitions', 'premountFor', 'calculateMetadata', 'ffprobe'):
+            self.assertIn(needle, remotion)
+        self.assertIn('ease-out', read('VIDEO/MOTION-DESIGN-PRINCIPLES.md'))
+        self.assertIn('faststart', read('VIDEO/PLATFORM-EXPORT-PRESETS.md'))
+        index = read('VIDEO/README.md')
+        for name in ('REMOTION-PLAYBOOK.md', 'MOTION-DESIGN-PRINCIPLES.md', 'PLATFORM-EXPORT-PRESETS.md'):
+            self.assertIn(name, index)
+        for path in ('VIDEO/REMOTION-PLAYBOOK.md', 'VIDEO/MOTION-DESIGN-PRINCIPLES.md', 'VIDEO/PLATFORM-EXPORT-PRESETS.md'):
+            self.assertIn(path, read('SKILL.md'))
+
+    def test_landing_page_is_current_accessible_and_discloses_third_parties(self):
+        version = re.search(r'Master Skill (\d+\.\d+\.\d+)', read('SKILL.md')).group(1)
+        html = read('landing-page/index.html')
+        self.assertIn('V' + version, html)
+        self.assertNotIn('V3.0.3', html)
+        self.assertIn('skip-link', html)
+        self.assertIn('rel="canonical"', html)
+        self.assertIn('privacidade.html', html)
+        self.assertNotIn('gsap@3/', html)
+        privacy = read('landing-page/privacidade.html')
+        for needle in ('Google Fonts', 'jsDelivr', 'GitHub Pages'):
+            self.assertIn(needle, privacy)
+
 if __name__ == '__main__':
     unittest.main()

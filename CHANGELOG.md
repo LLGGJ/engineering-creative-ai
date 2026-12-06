@@ -11,6 +11,8 @@
 
 ### Changed
 
+- Lote 1 de especialistas aprofundado, preservando o conteúdo anterior: `SOFTWARE-ENGINEERING.md` (fluxos de bug e refatoração, revisão de código), `API-INTELLIGENCE.md` (fontes de verdade, autenticação, diagnóstico por status, cliente robusto), `SECURITY-AUDIT.md` (escopo, modelagem de ameaças, checklist, severidade, divulgação responsável) e `QUALITY-ASSURANCE.md` (priorização por risco, desenho de casos, relatório de teste).
+- Landing page 100% em português: textos que ainda estavam em inglês foram traduzidos.
 - `VIDEO/README.md`, `VIDEO/CODE-ANIMATION.md`, `VIDEO/VIDEO-FROM-ZERO.md`, `SKILL.md` e `CORE/ROUTER.md` roteiam os novos módulos de vídeo.
 - Landing page: versão atualizada para 3.1.0 (estava em 3.0.3), link para pular ao conteúdo, foco visível, canonical e metadados Open Graph/Twitter, GSAP com versão fixada, cartões de módulos atualizados (Vídeo e motion, Padrão web e LGPD, núcleo com verificação de terceiros) e link de privacidade no rodapé.
 - Validação e testes cobrem os novos módulos e a landing page.

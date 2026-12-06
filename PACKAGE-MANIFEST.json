@@ -424,8 +424,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 6499,
-      "sha256": "8e16b221400cf4f82c8abc894e4d3956de22f1c67300251c583f056f324c435a"
+      "bytes": 7035,
+      "sha256": "f5e53039595493ba6ec444ef54bafe0aa6ff72d88b25da07575005c21975edce"
     },
     {
       "path": "CHECKLISTS/ADDITIVE-RELEASE.md",
@@ -659,8 +659,8 @@
     },
     {
       "path": "SPECIALISTS/API-INTELLIGENCE.md",
-      "bytes": 721,
-      "sha256": "0d0e196358637055f5792411dec1e2ef614d20a49930c02ce1d4b115085f6f8c"
+      "bytes": 3565,
+      "sha256": "36b60729f9e9c769596057a06c5c058a9b161645369ae71ae1ae22b9d1196159"
     },
     {
       "path": "SPECIALISTS/BUSINESS-INTELLIGENCE.md",
@@ -684,8 +684,8 @@
     },
     {
       "path": "SPECIALISTS/QUALITY-ASSURANCE.md",
-      "bytes": 761,
-      "sha256": "662abac2c05be3e3935c8c3d45116740e52b38d2a236042a438a3759052064da"
+      "bytes": 3121,
+      "sha256": "8801b3682f6e8ee6272bfbaa1f754ecb495a449f8bfc9aa0b1bed98253728086"
     },
     {
       "path": "SPECIALISTS/QUALITY.md",
@@ -704,8 +704,8 @@
     },
     {
       "path": "SPECIALISTS/SECURITY-AUDIT.md",
-      "bytes": 875,
-      "sha256": "56380cfafd7a19252282f1e44a15cc2945fdf0985dcd74477c0cad279e2e3c40"
+      "bytes": 3961,
+      "sha256": "e9491a48176949ab20680767081e901880412267427d220e4ea951f2cec89286"
     },
     {
       "path": "SPECIALISTS/SECURITY.md",
@@ -714,8 +714,8 @@
     },
     {
       "path": "SPECIALISTS/SOFTWARE-ENGINEERING.md",
-      "bytes": 1157,
-      "sha256": "d4d9da6164d1f37d209afc04ba579173d1346d6370836c12d6d7693e196e466a"
+      "bytes": 3607,
+      "sha256": "9c10de19b0a2c447fe8ecc412eb493057b6a0bc5358787d2738c06a4478bac57"
     },
     {
       "path": "SPECIALISTS/VIDEO-DIRECTOR.md",
@@ -969,8 +969,8 @@
     },
     {
       "path": "landing-page/index.html",
-      "bytes": 18492,
-      "sha256": "cef1f4ed1ea3ee67855ad3230f8c499c544270fbb6f553d6e8a66c02a2badbea"
+      "bytes": 18515,
+      "sha256": "c37e1a47e385c286ac75ea0dda68091616ec9ac0221e190235e55bc505a0243f"
     },
     {
       "path": "landing-page/llms.txt",

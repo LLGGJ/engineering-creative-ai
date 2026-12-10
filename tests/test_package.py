@@ -26,14 +26,15 @@ class PackageStructureTests(unittest.TestCase):
     def test_portal_has_reduced_motion_support(self):
         self.assertIn('prefers-reduced-motion', read('portal/styles.css'))
 
-    def test_landing_page_has_three_dimensional_scene_and_fallback(self):
+    def test_landing_page_has_animated_canvas_hero_and_fallback(self):
         html = read('landing-page/index.html')
         css = read('landing-page/styles.css')
         script = read('landing-page/scene.js')
-        self.assertIn('id="system-scene"', html)
+        self.assertIn('class="hero-canvas"', html)
         self.assertIn('prefers-reduced-motion', css)
-        self.assertIn('new THREE.WebGLRenderer', script)
-        self.assertIn('scene-fallback-active', script)
+        self.assertIn('prefers-reduced-motion', script)
+        self.assertIn('requestAnimationFrame', script)
+        self.assertIn('fallback', script)
 
     def test_landing_page_workflow_packages_static_artifact(self):
         workflow = read('.github/workflows/build-landing-page.yml')
@@ -50,8 +51,8 @@ class PackageStructureTests(unittest.TestCase):
         text = read('SKILL.md').lower()
         router = read('CORE/ROUTER.md').lower()
         self.assertIn('execução direta', text)
-        self.assertIn('execução direta', router)
-        self.assertIn('sites de empresas/clientes externos', text)
+        self.assertIn('etapas de execução', router)
+        self.assertIn('site de empresa/cliente externo', text)
         self.assertIn('site de empresa/cliente externo', router)
 
     def test_lgpd_and_web_standards_are_routed(self):
@@ -115,7 +116,7 @@ class PackageStructureTests(unittest.TestCase):
         self.assertIn('privacidade.html', html)
         self.assertNotIn('gsap@3/', html)
         privacy = read('landing-page/privacidade.html')
-        for needle in ('Google Fonts', 'jsDelivr', 'GitHub Pages'):
+        for needle in ('Google Fonts', 'GitHub Pages'):
             self.assertIn(needle, privacy)
 
 if __name__ == '__main__':

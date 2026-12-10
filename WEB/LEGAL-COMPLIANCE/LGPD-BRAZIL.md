@@ -1,6 +1,8 @@
 # LGPD — Guia operacional para projetos web no Brasil
 
 > Material educacional e operacional. Não é aconselhamento jurídico, auditoria certificadora nem garantia de conformidade.
+>
+> **Governança de atualidade jurídica** — Última revisão deste documento: [PREENCHER: AAAA-MM-DD] · Responsável: [PREENCHER: nome/papel] · Fontes oficiais conferidas: [PREENCHER fonte: URLs + data de acesso] · Próxima revisão/gatilho: [PREENCHER]. Registro central em `README.md` deste diretório. Com `[PREENCHER]` aqui, as afirmações legais abaixo estão **não revisadas**.
 
 ## 1. Antes de escrever qualquer política
 
@@ -42,6 +44,15 @@ Para cada finalidade registre:
 - expectativa razoável do titular;
 - impacto e salvaguardas;
 - retenção e compartilhamentos.
+
+Exemplo de registro (duas operações do mesmo site hipotético; as hipóteses são campos a validar, não conclusões deste guia):
+
+| Operação | Dados necessários | Hipótese legal | Salvaguarda | Retenção |
+| --- | --- | --- | --- | --- |
+| Enviar newsletter a quem se cadastrou | E-mail | [PREENCHER: hipótese validada; se for consentimento, caixa não pré-marcada e descadastro em todo envio] | Link de descadastro funcional; lista não compartilhada | [PREENCHER: até descadastro ou critério definido] |
+| Medir audiência com analytics de terceiro | Identificadores de navegação | [PREENCHER: hipótese validada para esta finalidade] | Script bloqueado até a escolha na categoria estatística, quando a hipótese exigir | [PREENCHER: duração configurada no fornecedor] |
+
+O ponto do exemplo é o contraste: operações diferentes, registros diferentes. Um único "consentimento" genérico cobrindo as duas é o erro que este registro existe para evitar.
 
 ## 4. Direitos dos titulares
 

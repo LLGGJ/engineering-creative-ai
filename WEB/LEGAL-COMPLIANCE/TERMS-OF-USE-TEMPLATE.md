@@ -1,6 +1,8 @@
 # Termos de Uso — [NOME DO SITE]
 
 > MODELO geral. Deve ser adaptado ao serviço, às regras setoriais, ao consumidor e à operação real. Não publicar com campos pendentes.
+>
+> **Governança de atualidade jurídica (do modelo, não dos termos publicados)** — Última revisão deste documento: [PREENCHER: AAAA-MM-DD] · Responsável: [PREENCHER: nome/papel] · Fontes oficiais conferidas: [PREENCHER fonte: URLs + data de acesso] · Próxima revisão/gatilho: [PREENCHER]. Registro central em `README.md` deste diretório.
 
 **Atualizado em:** [DATA]
 
@@ -27,6 +29,8 @@ Identifique conteúdos próprios, marcas, licenças de terceiros e limites de us
 ## 6. Pagamentos, cancelamentos e reembolsos
 
 Preencher somente se houver venda. Explicar preço, cobrança, renovação, cancelamento e direitos do consumidor conforme a legislação aplicável.
+
+Exemplo do **formato** (ilustrativo; valores e regras são do negócio real e a redação final exige revisão jurídica — não copiar como cláusula pronta): "O plano [PREENCHER: nome] custa [PREENCHER: preço e periodicidade], cobrado por [PREENCHER: meio de pagamento]. O cancelamento pode ser feito em [PREENCHER: canal] e produz efeitos em [PREENCHER: quando], sem prejuízo dos direitos previstos na legislação aplicável."
 
 ## 7. Serviços e links de terceiros
 

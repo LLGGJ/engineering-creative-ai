@@ -1,4 +1,13 @@
-# Aplicação do patch corretivo 3.1.0
+# Aplicação do patch corretivo 3.1.0 — HISTÓRICO / SUPERADO
+
+> **Não execute estas instruções.** Elas registram uma transição antiga
+> (3.0.x → 3.1.0), já incorporada ao pacote; a versão vigente é a **3.2.0**
+> (2026-12-09, ver `CHANGELOG.md`). Não rode `APPLY-3.1.0-PATCH.py` nem os
+> comandos abaixo numa instalação nova ou antiga — instale/atualize sempre o
+> pacote completo, conforme `docs/INSTALLATION.md` (e, para outro cliente de
+> IA, `docs/PORTABILITY.md`). Este arquivo e o patch permanecem no repositório
+> apenas por compatibilidade aditiva/histórico. O texto original segue abaixo
+> somente como registro do que foi feito na época.
 
 1. Extraia o conteúdo deste ZIP na raiz do repositório, mesclando pastas.
 2. Execute `python APPLY-3.1.0-PATCH.py` na raiz do repositório.

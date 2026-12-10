@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Páginas públicas reais do GitHub Pages (workflow deploy-github-pages.yml
+     publica landing-page/ na raiz de https://llggj.github.io/engineering-creative-ai/).
+     O portal (portal/) não é publicado por esse workflow, por isso não entra aqui.
+     Sem <lastmod> inventado: adicionar só com data real de alteração da página. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://llggj.github.io/engineering-creative-ai/</loc>
+  </url>
+  <url>
+    <loc>https://llggj.github.io/engineering-creative-ai/privacidade.html</loc>
+  </url>
+</urlset>

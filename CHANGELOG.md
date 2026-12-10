@@ -2,8 +2,17 @@
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-09
+
 ### Added
 
+- Portabilidade entre clientes de IA: `docs/PORTABILITY.md` (matriz Claude Code/Codex/Gemini/Copilot/Cursor/só-chat — modo, o que copiar, como verificar o disparo e limitações honestas, sem afirmar diretórios de instalação não verificáveis) e adaptadores finos em `docs/adapters/` (um por cliente, apontando para `SKILL.md`/`CORE/ROUTER.md`, sem duplicar regras). `docs/INSTALLATION.md` linka a portabilidade.
+- Índices de descoberta por pasta (`README.md` em `CORE/`, `KNOWLEDGE/`, `WORKFLOWS/`, `CHECKLISTS/`, `SPECIALISTS/`, `PROMPTS/`, `EVALUATIONS/`, `TOOLS/` e `docs/`): descobrir módulo pelo índice, sem ler a pasta inteira nem carregar legado como instrução.
+- `SECURITY.md` na raiz: como relatar vulnerabilidade neste pacote e o que esperar (distinto do especialista `SPECIALISTS/SECURITY-AUDIT.md` e do legado `SPECIALISTS/SECURITY.md`).
+- `EVALUATIONS/cases.jsonl`: casos de avaliação em formato estruturado (entrada, esperado, critério de reprovação, rubrica), com registro de rodadas em `EVALUATIONS/BASELINE.md`.
+- `TOOLS/` completo: `README.md` (índice e princípios), `TOOL-CATALOG.md`, `AUTOMATION-RECIPES.md`, `AUTOMATION-GUARDRAILS.md` e `REPO-SCRIPTS-GUIDE.md` (uso seguro dos scripts deste repo). O pacote continua não instalando, não autenticando e não executando ferramenta alguma por conta própria.
+- Fichas de fundamentos em `KNOWLEDGE/` (API, dados, segurança, web e mídia/vídeo, além do playbook 3D), separando conceito (KNOWLEDGE) de processo (especialistas/workflows).
+- Especialistas novos: `SPECIALISTS/SOFTWARE-DECISIONS.md` (decisões caras de reverter, matrizes e ADR), `SPECIALISTS/SOFTWARE-OPERATIONS.md` (CI/CD, deploy/rollback, observabilidade, SLO, incidente), `SPECIALISTS/DESIGN-3D-BUDGETS.md` (tetos numéricos de cena 3D por tier) e `SPECIALISTS/DESIGN-EXAMPLE-WALKTHROUGH.md` (exemplo fictício ponta a ponta do design cinematográfico), indexados em `SPECIALISTS/README.md`.
 - `VIDEO/REMOTION-PLAYBOOK.md`: regras, padrões, comandos e erros comuns para vídeo programático com Remotion, baseado na documentação e nas skills oficiais do projeto.
 - `VIDEO/MOTION-DESIGN-PRINCIPLES.md`: hierarquia, ritmo, easing, tipografia, margens seguras, som e acessibilidade em vídeo.
 - `VIDEO/PLATFORM-EXPORT-PRESETS.md`: presets FFmpeg por plataforma, vídeo para web e verificação com ffprobe.
@@ -11,11 +20,20 @@
 
 ### Changed
 
+- Versão unificada em **3.2.0** (2026-12-09) em `SKILL.md`, badge e rodapé do `README.md`, `CITATION.cff` (estava em 3.0.0), campo de versão de `PACKAGE-MANIFEST.json`/`ADDITIVE-PACKAGE-MANIFEST.json` e no site (`landing-page/`/`portal/`).
+- `SKILL.md` corrigido: `SPECIALISTS/` e `PROMPTS/` já têm índice próprio (`README.md`); a afirmação contrária foi removida.
+- `README.md`: descrição de `TOOLS/` atualizada para o conteúdo real da pasta.
+- `PATCH-INSTRUCTIONS.md` marcado como histórico/superado, com aviso explícito para não executar o patch 3.1.0.
 - Lote 1 de especialistas aprofundado, preservando o conteúdo anterior: `SOFTWARE-ENGINEERING.md` (fluxos de bug e refatoração, revisão de código), `API-INTELLIGENCE.md` (fontes de verdade, autenticação, diagnóstico por status, cliente robusto), `SECURITY-AUDIT.md` (escopo, modelagem de ameaças, checklist, severidade, divulgação responsável) e `QUALITY-ASSURANCE.md` (priorização por risco, desenho de casos, relatório de teste).
 - Landing page 100% em português: textos que ainda estavam em inglês foram traduzidos.
 - `VIDEO/README.md`, `VIDEO/CODE-ANIMATION.md`, `VIDEO/VIDEO-FROM-ZERO.md`, `SKILL.md` e `CORE/ROUTER.md` roteiam os novos módulos de vídeo.
-- Landing page: versão atualizada para 3.1.0 (estava em 3.0.3), link para pular ao conteúdo, foco visível, canonical e metadados Open Graph/Twitter, GSAP com versão fixada, cartões de módulos atualizados (Vídeo e motion, Padrão web e LGPD, núcleo com verificação de terceiros) e link de privacidade no rodapé.
+- Landing page: link para pular ao conteúdo, foco visível, canonical e metadados Open Graph/Twitter, GSAP com versão fixada, cartões de módulos atualizados (Vídeo e motion, Padrão web e LGPD, núcleo com verificação de terceiros) e link de privacidade no rodapé.
 - Validação e testes cobrem os novos módulos e a landing page.
+
+### Pendências honestas (não resolvidas nesta versão)
+
+- **Manifestos:** só o campo de versão de `PACKAGE-MANIFEST.json` e `ADDITIVE-PACKAGE-MANIFEST.json` foi atualizado para 3.2.0; os hashes/contagens **não** foram regenerados e portanto não refletem os arquivos novos/alterados desta versão. Antes de publicar, regenerar os manifestos pelo procedimento seguro de `TOOLS/REPO-SCRIPTS-GUIDE.md` (o gerador sobrescreve o manifesto ao ser importado e ignora o `.gitignore` — seguir o passo a passo de lá, com revisão do diff) e só então tratar os hashes como vigentes.
+- **Baseline de avaliação:** `EVALUATIONS/BASELINE.md` segue sem rodada registrada de `cases.jsonl`; sem rodada executada e registrada (modelo, data, resultado), não há baseline de comportamento a alegar para a 3.2.0.
 
 ## [3.1.0] - 2026-12-03
 

@@ -1,5 +1,23 @@
 # Specialist: Quality Assurance
 
+## Quando carregar
+
+- Definir estratégia de testes, desenhar casos, executar verificação ou
+  declarar algo pronto com evidência (software, web, vídeo/mídia).
+- Reproduzir falha, criar regressão e relatar o que não pôde ser testado.
+- Não carregar para: decidir quanto testar conforme o risco sem executar
+  (matriz em `SPECIALISTS/SOFTWARE-DECISIONS.md`) nem auditoria de segurança
+  (ver `SPECIALISTS/SECURITY-AUDIT.md`). O legado `QUALITY.md` é ponteiro
+  histórico e não é carregado junto deste arquivo.
+
+## Escopo e limites
+
+- Dentro: critérios de aceite observáveis, casos, execução registrada e
+  relatório honesto, incluindo o não testado.
+- Fora: garantir ausência de defeito. Teste executado prova o comportamento
+  observado naquele ambiente; o resto é lacuna declarada, não presunção.
+- Revisão visual não é teste funcional, e teste que não rodou não passou.
+
 ## Estratégia de testes
 - Unitários: regras isoladas.
 - Integração: interação entre módulos e serviços.
@@ -57,4 +75,18 @@ Teste primeiro o que, se falhar, causa mais dano: dinheiro, dados pessoais, aute
 | Não testado | Lista explícita e o motivo. |
 
 ## Critério de pronto
-Critérios de aceite atendidos, testes relevantes executados com resultado registrado, nenhuma falha crítica aberta e lacunas declaradas.
+
+- [ ] Cada critério de aceite tem verificação correspondente executada, com
+      comando, ambiente e resultado registrados (passou/falhou/pulado).
+- [ ] Casos negativos e de limite dos fluxos críticos executados, não só o caminho feliz.
+- [ ] Nenhuma falha crítica aberta sem registro de severidade e próximo passo;
+      bug corrigido ganhou teste de regressão.
+- [ ] Lista explícita do não testado, com motivo — lacuna declarada, nunca
+      convertida em "deve funcionar".
+
+## Referências
+
+- `CHECKLISTS/SOFTWARE-QUALITY.md` e `CHECKLISTS/SOFTWARE-TESTING.md` — conferência antes de entregar.
+- `WORKFLOWS/QUALITY-VERIFICATION.md` — fluxo passo a passo de verificação.
+- `SPECIALISTS/SOFTWARE-DECISIONS.md` — quanto testar conforme o risco.
+- `WEB/WEB-BUILD-STANDARDS.md` — metas de web; `VIDEO/VIDEO-QA.md` — QA de vídeo.

@@ -1,37 +1,93 @@
 # Token Intelligence — eficiência sem perder qualidade
 
-## Objetivo
-Reduzir contexto, chamadas e repetição. Nunca reduzir precisão, segurança ou validação para economizar tokens.
+Procedimento operacional de orçamento de contexto. Quem decide **o que**
+carregar é `CORE/ROUTER.md` (tabela tarefa → módulos, tamanhos no Apêndice A,
+tetos por porte, prioridade de corte, fallback, zonas proibidas e legados);
+este arquivo decide **como** gastar: estimar antes, carregar por fase, ler
+parcial, resumir estado e reportar o custo. Nunca reduza precisão, segurança,
+obrigação legal ou validação para economizar tokens.
 
-## Estratégias
-1. **Roteamento primeiro:** identifique a especialidade antes de carregar documentação.
-2. **Leitura seletiva:** use índice, busca por termos e intervalos relevantes; evite ler arquivos inteiros sem motivo.
-3. **Resumo de estado:** mantenha um resumo curto do projeto com decisões, arquitetura, testes e próximos passos.
-4. **Reutilização:** reutilize resultados anteriores se a fonte, versão e contexto continuarem válidos.
-5. **Pesquisa em lote:** agrupe consultas independentes quando a ferramenta permitir; não agrupe tarefas dependentes.
-6. **Sem duplicação:** não pesquise novamente o que já foi confirmado, salvo quando houver mudança temporal ou inconsistência.
-7. **Saídas proporcionais:** resposta curta para tarefa simples; relatório aprofundado para tarefa complexa.
-8. **Referências sob demanda:** não copie documentação externa para o contexto; consulte somente o trecho necessário.
-9. **Ferramentas adequadas:** prefira busca/indexação para localizar conteúdo e leitura pontual para expandir.
-10. **Encerramento:** descarte detalhes irrelevantes e preserve apenas decisões úteis.
+## Estimativa declarada
 
-## Cache responsável
-Antes de reutilizar informação, confira:
-- data e versão;
-- fonte;
-- se o projeto ou dependência mudou;
-- se a informação é sensível ao tempo.
+- Custo de um módulo ≈ **bytes ÷ 4** (`wc -c`), mistura PT/código, erro
+  típico ±30%. Tamanhos prontos: Apêndice A de `CORE/ROUTER.md`; meça de novo
+  se o arquivo mudou desde então.
+- Estimativa serve para orçar e cortar. Não alegue economia percentual sem
+  medição real (contagem do provedor), e não apresente estimativa como fato.
 
-Não reutilize cache para disponibilidade, preços, versões atuais, vulnerabilidades recentes ou estado de produção sem revalidar.
+## Tetos por porte (mesmos do roteador)
 
-## Orçamento mental de contexto
-- Tarefa simples: objetivo + arquivo/fonte relevante + resposta.
-- Tarefa média: contexto do projeto + especialista + referências pontuais + validação.
-- Tarefa grande: resumo do projeto + plano + módulos estritamente necessários + evidências e relatório.
+| Porte | Teto de módulos* | Conduta |
+| --- | --- | --- |
+| XS pontual | ≤ 3k tokens | 0–1 módulo ou só o índice da pasta |
+| P simples, 1 domínio | ≤ 6k | 1 especialista canônico + ≤1 apoio |
+| M multi-etapa | ≤ 12k | especialista + workflow; checklist na entrega |
+| G grande/multi-domínio | ≤ 20k | por fases, com resumo entre elas |
+| XL > 20k | justificativa registrada | fatiar; nunca o pacote inteiro (≈160k) |
+
+\* Além de `SKILL.md` e da seção do roteador já em contexto. Estourou: corte
+na ordem inversa da prioridade do roteador (fundo/exemplos → conhecimento →
+checklist fora de fase → workflow → especialista → padrão obrigatório →
+segurança/legal, estes últimos nunca).
+
+## Procedimento (toda tarefa M ou maior; resumido nas menores)
+
+1. **Roteie antes de ler.** Classifique pelo `CORE/ROUTER.md`; liste os
+   módulos candidatos e some o custo estimado **antes** de carregar qualquer
+   um. Candidato sem sinal concreto na tarefa não entra "por garantia".
+2. **Índice antes da pasta.** Para descobrir, leia o índice da pasta
+   (`CORE/README.md`, `SPECIALISTS/README.md`, `PROMPTS/README.md`,
+   `KNOWLEDGE/README.md`, `WORKFLOWS/README.md`, `CHECKLISTS/README.md`,
+   `VIDEO/README.md`, `WEB/README.md`, `WEB/LEGAL-COMPLIANCE/README.md`,
+   `TOOLS/README.md`, `EVALUATIONS/README.md`, `docs/README.md`,
+   `REFERENCES/REFERENCE-INDEX.md`) — nunca a pasta inteira.
+3. **Carregue por fase.** Descoberta (índice/especialista) → execução
+   (workflow/padrão) → verificação (checklist/avaliação). Módulo de fase
+   futura não ocupa contexto agora; ao trocar de fase, resuma o que importa
+   e solte o detalhe.
+4. **Leia parcial.** Busca por termo, títulos e intervalos relevantes antes
+   do arquivo inteiro — inclusive este roteador (seção, não apêndice) e
+   módulos grandes (`SPECIALISTS/REVERSE-ENGINEERING.md`,
+   `REFERENCES/REFERENCE-INDEX.md`, `README.md` da raiz). Arquivo inteiro só
+   quando a tarefa é sobre ele ou a leitura parcial não resolveu.
+5. **Só canônico.** Legado e zona proibida (`ARCHIVE/`, `landing-page/`,
+   `portal/`) custam contexto e competem com a regra vigente: não carregue
+   (mapa legado → canônico no roteador e em `docs/MODULE-MIGRATION-MAP.md`).
+6. **Estado resumido, não histórico.** Tarefa longa: copie
+   `CORE/PROJECT-MEMORY-TEMPLATE.md` para `PROJECT_STATE.md` na raiz do
+   projeto do usuário e mantenha lá decisões, arquitetura, testes e próximos
+   passos em poucas linhas. Nunca escreva estado no template nem em
+   `CORE/PROJECT-MEMORY.md` (legado). Retomada lê o `PROJECT_STATE.md`, não a
+   conversa inteira.
+7. **Reutilize com validade.** Resultado anterior só vale se fonte, versão e
+   contexto continuam os mesmos. Não reutilize cache para disponibilidade,
+   preço, versão atual, vulnerabilidade recente ou estado de produção sem
+   revalidar na fonte oficial.
+8. **Agrupe o independente.** Consultas/leituras independentes em lote;
+   dependentes em sequência. Não repita pesquisa já confirmada sem mudança
+   temporal ou inconsistência.
+9. **Saída proporcional.** Resposta curta para tarefa simples; relatório
+   aprofundado só para tarefa complexa ou pedido explícito. Não repita o
+   histórico nem cole documentação externa no contexto — cite o trecho usado.
+10. **Feche o orçamento.** Ao concluir tarefa G/XL (ou quando cortou algo),
+    reporte em 1–2 linhas: módulos carregados, custo estimado total e o que
+    foi cortado/adiado e por quê. Lacuna por corte é declarada, nunca
+    disfarçada de conclusão.
+
+## Quando o orçamento não fecha
+
+Nesta ordem: (a) leitura parcial em vez de integral; (b) índice em vez de
+módulos de fundo (`KNOWLEDGE/*`, exemplos, prompts); (c) adiar
+checklist/avaliação para a fase de verificação; (d) fatiar a tarefa em
+sub-tarefas com resumo entre elas; (e) reduzir escopo **declarando** a
+redução. Nunca: pular validação, segurança, obrigação legal ou o padrão
+obrigatório do domínio (ex.: `WEB/WEB-BUILD-STANDARDS.md` em site) para
+caber no teto.
 
 ## Não fazer
-- Não afirmar economia percentual sem medição.
-- Não resumir código crítico de forma que perca detalhes necessários.
-- Não omitir testes relevantes para encurtar a resposta.
-- Não repetir o histórico inteiro em cada turno.
-- Não carregar todos os módulos do pacote por padrão.
+
+- Carregar todos os módulos, a pasta inteira ou legado + canônico juntos.
+- Resumir código/regra crítica perdendo detalhe necessário à decisão.
+- Omitir teste relevante para encurtar a resposta.
+- Repetir histórico, prompt ou documentação já em contexto.
+- Afirmar economia, contagem ou "contexto otimizado" sem medição.

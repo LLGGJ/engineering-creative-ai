@@ -17,9 +17,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Assemble static site
+        # Todos os arquivos locais referenciados por index.html/privacidade.html
+        # (href/src) e pelos scripts: sem extras.css, logo.svg e
+        # privacidade.html o artifact abria sem estilos complementares,
+        # sem logotipo/favicon e com o link de privacidade quebrado.
         run: |
           mkdir -p landing-page/dist
-          cp landing-page/index.html landing-page/styles.css landing-page/scene.js landing-page/app.js landing-page/llms.txt landing-page/dist/
+          cp \
+            landing-page/index.html \
+            landing-page/privacidade.html \
+            landing-page/styles.css \
+            landing-page/extras.css \
+            landing-page/app.js \
+            landing-page/scene.js \
+            landing-page/logo.svg \
+            landing-page/llms.txt \
+            landing-page/sitemap.xml \
+            landing-page/robots.txt \
+            landing-page/dist/
       - name: Upload site artifact
         uses: actions/upload-artifact@v4
         with:

@@ -1,70 +1,160 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070707" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Aviso de privacidade do site Engineering Creative AI: o que é carregado, por quem e quais dados chegam a terceiros." />
-    <link rel="canonical" href="https://llggj.github.io/engineering-creative-ai/privacidade.html" />
-    <title>Privacidade | Engineering Creative AI</title>
-    <link rel="icon" href="logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="extras.css?v=1" />
-  </head>
-  <body class="legal-body">
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <header class="legal-head">
-      <a class="legal-back" href="./">← Voltar ao site</a>
-    </header>
-    <main id="conteudo" class="legal">
-      <h1>Aviso de privacidade</h1>
-      <p class="legal-meta">Atualizado em 04/12/2026</p>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacidade — Engineering Creative AI</title>
+  <meta name="description" content="Aviso de privacidade do site Engineering Creative AI: o que o site coleta (nada por conta própria), o que é carregado de terceiros e como exercer seus direitos.">
+  <meta name="theme-color" content="#F7F5EF">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://llggj.github.io/engineering-creative-ai/privacidade.html">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Engineering Creative AI">
+  <meta property="og:title" content="Privacidade — Engineering Creative AI">
+  <meta property="og:description" content="Aviso de privacidade do site Engineering Creative AI: o que o site coleta (nada por conta própria), o que é carregado de terceiros e como exercer seus direitos.">
+  <meta property="og:url" content="https://llggj.github.io/engineering-creative-ai/privacidade.html">
+  <meta property="og:image" content="https://llggj.github.io/engineering-creative-ai/logo.svg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Privacidade — Engineering Creative AI">
+  <meta name="twitter:description" content="Aviso de privacidade do site Engineering Creative AI: o que o site coleta (nada por conta própria), o que é carregado de terceiros e como exercer seus direitos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-      <p>
-        Este é um site estático de apresentação da Skill <b>Engineering Creative AI</b>. Ele não tem
-        formulários, contas de usuário, comentários, cookies próprios nem ferramentas de análise ou
-        publicidade.
-      </p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Engineering Creative AI — página inicial">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16"/><path d="M5.07 8l13.86 8"/><path d="M18.93 8L5.07 16"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Engineering Creative AI</span>
+          <span class="brand-version">v3.2.0</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html#como-funciona">Como funciona</a></li>
+          <li><a class="nav-link" href="index.html#modulos">Módulos</a></li>
+          <li><a class="nav-link" href="index.html#roteador">Roteador</a></li>
+          <li><a class="nav-link" href="index.html#instalacao">Instalação</a></li>
+          <li><a class="nav-link" href="index.html#exemplos">Exemplos</a></li>
+          <li><a class="nav-link" href="index.html#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--primary btn--small header-cta" href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noopener noreferrer" aria-label="Ver no GitHub (abre em nova guia)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+        <span>Ver no GitHub</span>
+      </a>
+    </div>
+  </header>
 
-      <h2>O que o site grava no seu navegador</h2>
-      <p>
-        Nenhum cookie. O site não grava dados pessoais no seu dispositivo. Por isso não há banner de
-        cookies. Se isso mudar (por exemplo, ao incluir análise de audiência), um banner conforme a LGPD
-        será adicionado antes de qualquer tecnologia opcional.
-      </p>
+  <main id="conteudo" tabindex="-1">
+    <section class="section privacy-section" aria-labelledby="privacidade-title">
+      <div class="container">
+        <article class="privacy-article">
+          <p class="back-link-wrap">
+            <a class="back-link" href="./">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+              <span>Voltar ao site</span>
+            </a>
+          </p>
+          <header class="privacy-head">
+            <p class="eyebrow">AVISO DE PRIVACIDADE</p>
+            <h1 class="privacy-title" id="privacidade-title">Privacidade, sem <em class="title-accent">letra miúda</em>.</h1>
+            <p class="privacy-updated">Atualizado em <span class="placeholder">[PREENCHER: data da última atualização]</span></p>
+            <p class="lead">Este aviso explica, de forma direta, como o site de apresentação da skill Engineering Creative AI trata dados pessoais. Ele descreve o comportamento técnico atual do site; não é parecer jurídico nem declaração de conformidade.</p>
+          </header>
 
-      <h2>Quem recebe dados ao abrir o site</h2>
-      <p>
-        Para exibir a página, o seu navegador faz requisições a servidores de terceiros. Eles recebem
-        tecnicamente o seu endereço IP e informações do navegador, como qualquer requisição na internet:
-      </p>
-      <ul>
-        <li><b>GitHub Pages (GitHub, Inc.):</b> hospeda os arquivos do site e pode registrar acessos em logs de servidor.</li>
-        <li><b>Google Fonts (fonts.googleapis.com e fonts.gstatic.com):</b> entrega as fontes tipográficas.</li>
-        <li><b>jsDelivr (cdn.jsdelivr.net):</b> entrega bibliotecas de animação e ícones (GSAP, Lenis e Lucide).</li>
-      </ul>
-      <p>
-        Cada um desses serviços tem a própria política de privacidade. O mantenedor do site não tem
-        acesso a esses registros.
-      </p>
+          <section class="privacy-block" aria-labelledby="responsavel-title">
+            <h2 class="privacy-subtitle" id="responsavel-title">Quem é o responsável</h2>
+            <p>Responsável pelo site: <span class="placeholder">[PREENCHER: nome do responsável/controlador]</span>. Contato para assuntos de privacidade: <span class="placeholder">[PREENCHER: e-mail ou canal de contato do responsável/encarregado]</span>. Enquanto esse canal não é publicado, dúvidas gerais podem ser abertas como issue no repositório. Issues são públicas: não envie dados pessoais sensíveis, documentos ou senhas por esse canal.</p>
+          </section>
 
-      <h2>Links externos</h2>
-      <p>
-        O site aponta para o repositório no GitHub. Ao clicar, você passa a se submeter às regras do
-        GitHub.
-      </p>
+          <section class="privacy-block" aria-labelledby="coleta-title">
+            <h2 class="privacy-subtitle" id="coleta-title">O que este site coleta</h2>
+            <p>Nada por conta própria. É um site estático, formado apenas por arquivos HTML, CSS, JavaScript e imagens. Ele não tem formulários, cadastro, login ou contas; comentários, chat ou newsletter; análise de audiência, publicidade ou rastreamento; cookies próprios nem gravação em localStorage, sessionStorage ou banco de dados do navegador.</p>
+            <p>Como não há cookies nem tecnologias semelhantes, o site não exibe banner de cookies. Se algum recurso opcional de coleta for adicionado no futuro, este aviso será atualizado e, quando exigido, o consentimento será pedido antes da ativação.</p>
+          </section>
 
-      <h2>Seus direitos e contato</h2>
-      <p>
-        Como o site não coleta dados pessoais por conta própria, não há base de dados do visitante para
-        consultar ou corrigir. Para dúvidas ou pedidos sobre este aviso, abra uma
-        <a href="https://github.com/LLGGJ/engineering-creative-ai/issues" rel="noreferrer">issue no repositório</a>.
-        Os direitos previstos na LGPD (Lei nº 13.709/2018) valem em relação aos terceiros listados acima.
-      </p>
+          <section class="privacy-block" aria-labelledby="terceiros-title">
+            <h2 class="privacy-subtitle" id="terceiros-title">O que terceiros recebem ao abrir o site</h2>
+            <p>Para exibir as páginas, seu navegador faz requisições a servidores de terceiros. Como em qualquer requisição na internet, esses servidores recebem tecnicamente o seu endereço IP, o tipo e a versão do navegador e do sistema, a página acessada e a data e hora do acesso, e podem registrar isso em logs próprios:</p>
+            <ul class="privacy-list">
+              <li>GitHub Pages (GitHub, Inc.) — hospeda e entrega os arquivos do site e pode manter logs de acesso.</li>
+              <li>Google Fonts (fonts.googleapis.com e fonts.gstatic.com) — entrega as fontes tipográficas usadas nas páginas.</li>
+            </ul>
+            <p>Cada serviço tem a própria política de privacidade e trata esses registros segundo as suas regras. O responsável por este site não tem acesso a esses logs e não recebe relatórios de visitação.</p>
+          </section>
 
-      <p class="legal-note">
-        Este aviso descreve o funcionamento técnico atual do site e não é parecer jurídico.
-      </p>
-    </main>
-  </body>
+          <section class="privacy-block" aria-labelledby="links-title">
+            <h2 class="privacy-subtitle" id="links-title">Links externos</h2>
+            <p>O site aponta para o repositório e outras páginas no GitHub. Ao clicar nesses links, você sai deste site e passa às regras e à política de privacidade do GitHub — inclusive se decidir abrir uma issue ou baixar arquivos de lá.</p>
+          </section>
+
+          <section class="privacy-block" aria-labelledby="direitos-title">
+            <h2 class="privacy-subtitle" id="direitos-title">Seus direitos (LGPD)</h2>
+            <p>A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) garante ao titular, entre outros, os direitos de confirmar a existência de tratamento, acessar os dados, corrigir dados incompletos ou desatualizados, pedir anonimização, bloqueio ou eliminação de dados desnecessários, obter informações sobre compartilhamento, revogar consentimento e peticionar à Autoridade Nacional de Proteção de Dados (ANPD). Para exercer esses direitos em relação a este site, use o canal de contato acima: <span class="placeholder">[PREENCHER: e-mail ou canal de contato do responsável/encarregado]</span>.</p>
+          </section>
+
+          <section class="privacy-block" aria-labelledby="mudancas-title">
+            <h2 class="privacy-subtitle" id="mudancas-title">Mudanças neste aviso</h2>
+            <p>Se o comportamento técnico do site mudar — novo terceiro carregado, formulário, análise de audiência —, este aviso é atualizado na mesma publicação, com a data no topo.</p>
+          </section>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./" aria-label="Engineering Creative AI — página inicial">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16"/><path d="M5.07 8l13.86 8"/><path d="M18.93 8L5.07 16"/></svg></span>
+            <span class="brand-text"><span class="brand-name">Engineering Creative AI</span><span class="brand-version">v3.2.0</span></span>
+          </a>
+          <p class="footer-desc">Skill modular para agentes de IA: roteamento por tarefa, menor conjunto de módulos e entrega com evidência.</p>
+          <p class="footer-motto" lang="en">Build carefully. Verify everything. Preserve what works.</p>
+          <p class="footer-meta">v3.2.0 · PT-BR</p>
+        </div>
+        <nav class="footer-col" aria-label="Navegação do rodapé">
+          <h2 class="footer-title">Navegação</h2>
+          <ul class="footer-links">
+            <li><a href="index.html#como-funciona">Como funciona</a></li>
+            <li><a href="index.html#modulos">Módulos</a></li>
+            <li><a href="index.html#roteador">Roteador</a></li>
+            <li><a href="index.html#instalacao">Instalação</a></li>
+            <li><a href="index.html#exemplos">Exemplos</a></li>
+            <li><a href="index.html#faq">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="footer-col">
+          <h2 class="footer-title">Projeto</h2>
+          <ul class="footer-links">
+            <li><a href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noopener noreferrer" aria-label="GitHub (abre em nova guia)">GitHub</a></li>
+            <li><a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" aria-label="Licença MIT (abre em nova guia)">Licença MIT</a></li>
+            <li><a href="privacidade.html" aria-current="page">Privacidade</a></li>
+            <li><a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-label="Changelog (abre em nova guia)">Changelog</a></li>
+            <li><a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SUPPORT.md" target="_blank" rel="noopener noreferrer" aria-label="Suporte (abre em nova guia)">Suporte</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base">
+        <p>Engineering Creative AI — materiais originais sob licença MIT. Referências e ferramentas de terceiros mantêm suas próprias licenças.</p>
+      </div>
+    </div>
+  </footer>
+</body>
 </html>

@@ -27,11 +27,19 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Validate landing page entrypoint
+      - name: Validate landing page files
+        # Todos os arquivos locais referenciados por index.html/privacidade.html
+        # (href/src) e pelos scripts; falhar aqui é melhor que publicar a
+        # página sem extras.css, logo.svg ou privacidade.html.
         run: |
           test -f landing-page/index.html
+          test -f landing-page/privacidade.html
           test -f landing-page/styles.css
+          test -f landing-page/extras.css
+          test -f landing-page/app.js
           test -f landing-page/scene.js
+          test -f landing-page/logo.svg
+          test -f landing-page/llms.txt
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

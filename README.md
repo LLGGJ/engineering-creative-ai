@@ -8,7 +8,7 @@
 
 **Engenharia reversa · Software · Android · APIs · Segurança · Web, LGPD e Lucide · Web cinematográfica · Vídeo · Pesquisa · QA**
 
-[![Version](https://img.shields.io/badge/versão-3.1.0-7c3aed?style=for-the-badge&logo=semanticrelease&logoColor=white)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/versão-3.2.0-7c3aed?style=for-the-badge&logo=semanticrelease&logoColor=white)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/licença-MIT-16a34a?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
 [![Validate](https://img.shields.io/github/actions/workflow/status/LLGGJ/engineering-creative-ai/validate.yml?style=for-the-badge&label=validação&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/engineering-creative-ai/actions/workflows/validate.yml)
 [![Landing](https://img.shields.io/github/actions/workflow/status/LLGGJ/engineering-creative-ai/build-landing-page.yml?style=for-the-badge&label=landing%20page&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/engineering-creative-ai/actions/workflows/build-landing-page.yml)
@@ -95,20 +95,102 @@ Para sites de clientes, use o bloco pronto de `PROMPTS/WEBSITE-STANDARDS-PREAMBL
 
 ## ⚡ Início rápido
 
-1. 📦 Baixe o ZIP desta versão ou clone o repositório.
-2. 📖 Leia `SKILL.md` e `CORE/ROUTER.md`.
-3. 🛠️ Instale/import a Skill conforme o ambiente e a documentação atual do cliente.
-4. 🔌 Conecte separadamente as ferramentas que o agente realmente usará.
-5. 🧪 Peça uma tarefa pequena e valide se o agente seleciona os módulos corretos.
+Instalação reproduzível, ponta a ponta: obter, conferir, colocar no lugar certo e testar.
 
-### Claude Code (exemplo de instalação local)
+### Pré-requisitos
+
+- Um cliente/agente de IA que aceite **Skills** (pasta com `SKILL.md`) ou, no mínimo, instruções e arquivos de referência. Sem isso, o pacote é só leitura: ele não é modelo, IDE nem agente autônomo.
+- **Opcional:** Git, apenas se for clonar em vez de baixar o ZIP.
+- **Opcional:** Python 3.10+ (somente biblioteca padrão), apenas para a validação local e para servir `portal/`/`landing-page/` localmente.
+- Ferramentas de domínio (Android SDK, Blender, FFmpeg, Node, navegador etc.) **não** vêm no pacote, não são instaladas por ele e só são necessárias para as tarefas que as exigem.
+
+### Passo 1 — Obter o pacote
+
+Opção A — clonar (Unix e Windows, com Git instalado):
+
+```bash
+git clone https://github.com/LLGGJ/engineering-creative-ai.git
+cd engineering-creative-ai
+```
+
+Opção B — ZIP: na página do repositório no GitHub, baixe o ZIP do código e extraia. O nome da pasta extraída pode variar conforme a origem do download; **não presuponha um nome fixo**. A pasta certa é aquela que contém `SKILL.md` diretamente na raiz (sem uma pasta intermediária).
+
+### Passo 2 — Conferir que a pasta está completa
+
+Rode a partir da raiz do pacote (a pasta que contém `SKILL.md`):
+
+Unix (bash/zsh):
+
+```bash
+test -f SKILL.md && test -f CORE/ROUTER.md && test -f README.md && echo OK
+```
+
+Windows (PowerShell):
+
+```powershell
+if ((Test-Path SKILL.md) -and (Test-Path CORE\ROUTER.md) -and (Test-Path README.md)) { "OK" }
+```
+
+Se não imprimir `OK`, você está na pasta errada (provavelmente um nível acima ou abaixo) ou o download veio incompleto. Não copie só o `SKILL.md` isolado: o roteamento aponta para os módulos das subpastas, e sem elas a skill fica quebrada.
+
+### Passo 3 — Colocar a pasta onde o cliente espera
+
+A estrutura final, em qualquer cliente, tem de ser esta (a pasta da skill contém `SKILL.md` na raiz dela, sem aninhar outra pasta de mesmo nome dentro):
+
+```text
+<diretório-de-skills-do-cliente>/
+└── engineering-creative-ai/
+    ├── SKILL.md
+    ├── CORE/
+    ├── SPECIALISTS/
+    └── … (demais pastas do pacote, sem alterar a estrutura interna)
+```
+
+**Claude Code (instalação local, por projeto)** — a partir da raiz do seu projeto, com o pacote baixado ao lado:
+
+Unix:
 
 ```bash
 mkdir -p .claude/skills
-cp -R engineering-creative-ai-v3.1.0 .claude/skills/engineering-creative-ai
+cp -R engineering-creative-ai .claude/skills/engineering-creative-ai
 ```
 
-Se já estiver dentro do repositório da Skill, copie a pasta para `.claude/skills/engineering-creative-ai/`. Para uso global, consulte a documentação atual do Claude Code sobre diretórios de Skills. O caminho e o método de importação podem variar entre produtos e versões.
+Windows (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force .claude\skills | Out-Null
+Copy-Item -Recurse engineering-creative-ai .claude\skills\engineering-creative-ai
+```
+
+Se você já estiver **dentro** da pasta do pacote, volte um nível (`cd ..`) e use os comandos acima, ajustando o nome da pasta de origem ao nome real dela. Para instalação global ou outros produtos da família Claude, o diretório pode ser outro: confirme na documentação atual do produto antes de copiar.
+
+**Outro cliente com suporte a Skills** (formato de pasta com `SKILL.md`): copie a pasta inteira, sem renomear arquivos internos, para o diretório de skills que a documentação atual desse cliente indicar. Este README não lista caminhos de clientes que não foram verificados aqui; se o cliente não reconhecer a pasta, o problema costuma ser diretório errado ou aninhamento duplicado (`engineering-creative-ai/engineering-creative-ai/SKILL.md`).
+
+**Cliente sem suporte a Skills (só chat/instruções):** anexe ou cole `SKILL.md` e `CORE/ROUTER.md` como instrução e forneça, a cada tarefa, apenas os módulos que o roteador indicar. Sem acesso aos arquivos, o agente não consegue abrir módulos sozinho — não aceite resposta que finja ter lido um módulo não fornecido.
+
+**Trabalhando dentro deste repositório:** agentes que leem `AGENTS.md` na raiz já encontram as regras essenciais ali; aponte-os também para `SKILL.md` e `CORE/ROUTER.md`.
+
+**Atualizar uma instalação existente:** baixe a versão nova, renomeie a pasta instalada antiga para um nome de backup fora do diretório de skills (ex.: `engineering-creative-ai-backup`), copie a nova para o lugar e só apague o backup depois do teste de fumaça abaixo. Não misture arquivos de duas versões na mesma pasta.
+
+> [!NOTE]
+> `PATCH-INSTRUCTIONS.md` e `APPLY-3.1.0-PATCH.py`, na raiz, são **histórico** de uma transição antiga e estão superados (ver `CHANGELOG.md`). Não execute o patch numa instalação nova nem antiga; instale sempre o pacote completo como acima. Eles permanecem no repositório apenas por compatibilidade aditiva.
+
+### Passo 4 — Teste de fumaça (verificar que funcionou)
+
+1. **Arquivos:** repita o Passo 2 dentro da pasta instalada; tem de imprimir `OK`.
+2. **Integridade (opcional, requer Python 3.10+):** na raiz do pacote, rode a validação descrita em [Validação local](#-validação-local). Numa cópia limpa, ela deve passar; se você editou arquivos, o manifesto (`PACKAGE-MANIFEST.json`) deixa de bater até ser regenerado por quem mantém o pacote — isso é esperado e não significa que a skill parou de funcionar.
+3. **Comportamento:** abra uma sessão nova no cliente (para a skill ser carregada do zero) e envie exatamente:
+
+```text
+Use a skill engineering-creative-ai. Preciso de um banner de cookies para o site da
+minha empresa, mas ainda não tenho os dados da empresa nem a lista de cookies que o
+site usa. Diga quais módulos você carregaria, o que dá para adiantar sem esses dados
+e o que fica pendente. Não invente dados da empresa.
+```
+
+**Passou se** a resposta: (a) cita módulos reais do pacote, como `WEB/WEB-BUILD-STANDARDS.md` e `WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md`; (b) marca os dados que faltam como pendência/`[PREENCHER]`, sem inventar nome, CNPJ ou lista de cookies; (c) não promete conformidade com a LGPD; (d) separa o que foi verificado do que é hipótese.
+
+**Falhou se** ela inventar dados, citar módulos que não existem, prometer conformidade jurídica ou afirmar que executou/testou algo sem evidência. Nesse caso, confira primeiro o aninhamento da pasta (Passo 3) e se a sessão é nova; persistindo, reporte seguindo `SUPPORT.md` (versão, cliente, passos, esperado × obtido, sem segredos).
 
 ### Uso inicial sugerido
 
@@ -122,15 +204,24 @@ Separe fatos verificados, hipóteses e pontos não verificados. Não invente tes
 
 ## 💬 Exemplos de pedidos
 
-| Você pede | A skill tende a… |
-| --- | --- |
-| 🐛 "Esse endpoint retorna 500 às vezes, investiga" | 🔌 Carregar `API-INTELLIGENCE` e `SOFTWARE-ENGINEERING`, reproduzir e separar hipótese de fato |
-| 🌐 "Monta uma landing page com scroll animado" | 🎨 Carregar `WEB-BUILD-STANDARDS` e `CINEMATIC-WEB-DESIGN`, incluir banner de cookies, ícones Lucide e acessibilidade |
-| 🍪 "Coloca um banner de cookies LGPD no meu site" | 📜 Carregar `COOKIE-BANNER-ANPD-SPEC`, bloquear scripts opcionais até o consentimento e testar na aba Rede |
-| 🔐 "Audita as permissões desse backend" | 🛡️ Carregar `SECURITY-AUDIT` e pedir autorização antes de qualquer teste ativo |
-| 🎞️ "Faz um roteiro de Shorts de 45 segundos" | 🎬 Carregar `VIDEO-FROM-ZERO` e entregar roteiro, storyboard e checklist de QA |
-| 📄 "Resume esse PDF e compara com o anexo" | 📑 Carregar `DOCUMENT-PROCESSING` e citar onde cada ponto aparece |
-| 🔌 "Instala essa skill do GitHub" | 🧐 Carregar `SKILL-MCP-AND-PLUGIN-VETTING`, verificar origem, licença e permissões antes de pedir autorização |
+Exemplos de uso por tipo de tarefa:
+
+Pedidos realistas, os módulos que o roteamento tende a carregar, a entrega esperada e o limite que a skill deve respeitar. É o comportamento esperado, não uma garantia: depende do modelo, das ferramentas e das permissões do ambiente.
+
+| Tipo de tarefa | Exemplo de pedido | Módulos típicos | Entrega esperada | Limite/parada |
+| --- | --- | --- | --- | --- |
+| 🐛 API/software | "Esse endpoint retorna 500 às vezes; investiga com os logs que anexei" | `SPECIALISTS/API-INTELLIGENCE.md`, `SPECIALISTS/SOFTWARE-ENGINEERING.md` | Hipóteses separadas de fatos, passos de reprodução, correção proposta e como validar | Sem acesso ao ambiente, não afirma a causa nem que testou |
+| 🌐 Site de cliente externo | "Monta o prompt completo de uma landing page para a empresa X" | `WEB/WEB-BUILD-STANDARDS.md`, `PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md`, `SPECIALISTS/CINEMATIC-WEB-DESIGN.md` | Prompt de implementação completo, com Lucide, cookies/LGPD, acessibilidade e SEO; dados faltantes como `[PREENCHER]` | Site de cliente vira prompt, não código entregue como se fosse o site pronto |
+| 🏠 Site/protótipo próprio | "Faz uma página demo com scroll animado neste projeto" | `WEB/WEB-BUILD-STANDARDS.md`, `WEB/ICONS-LUCIDE.md`, `WORKFLOWS/WEBSITE-PRODUCTION.md` | Código executado no projeto, com banner de cookies e fallback de movimento reduzido | Publicar/deploy só com autorização |
+| 🍪 Privacidade/LGPD | "Audita os cookies e a política de privacidade do meu site" | `WORKFLOWS/PRIVACY-AND-COOKIE-AUDIT.md`, `WEB/LEGAL-COMPLIANCE/` | Inventário, lacunas contra a spec da ANPD e correções priorizadas | Não é parecer jurídico nem certificação de conformidade |
+| 🛡️ Segurança defensiva | "Audita as permissões deste backend que é meu" | `SPECIALISTS/SECURITY-AUDIT.md`, `CHECKLISTS/SECURITY.md` | Achados com evidência, impacto, severidade e reteste | Sistema de terceiro sem autorização: para e pede autorização |
+| 🔐 Engenharia reversa | "Analisa o comportamento deste APK do meu próprio app" | `SPECIALISTS/REVERSE-ENGINEERING.md`, `WORKFLOWS/REVERSE-ENGINEERING.md` | Inspeção estática/dinâmica documentada, com o que foi e não foi verificado | Sem prova de autorização/propriedade, não prossegue |
+| 📱 Android | "O app fecha ao girar a tela; corrige no projeto" | `SPECIALISTS/ANDROID.md`, `SPECIALISTS/SOFTWARE-ENGINEERING.md` | Diagnóstico do ciclo de vida, correção e validação possível no ambiente | Sem SDK/dispositivo, declara o que não pôde compilar/testar |
+| 🎬 Vídeo | "Roteiro e plano de um Shorts de 45 segundos sobre o produto" | `VIDEO/VIDEO-FROM-ZERO.md`, `VIDEO/PLATFORM-EXPORT-PRESETS.md`, `CHECKLISTS/VIDEO-PRODUCTION.md` | Roteiro, storyboard, plano de áudio/legendas e QA | Não promete controle exato de geração por IA; revisão humana prevista |
+| 📄 Documentos/imagem | "Resume este PDF e compara com o anexo, citando as páginas" | `SPECIALISTS/DOCUMENT-PROCESSING.md`, `WORKFLOWS/IMAGE-DOCUMENT-PIPELINE.md` | Resumo com citações de onde cada ponto aparece e divergências | Não inventa trecho que não está no documento |
+| 🔎 Pesquisa | "Compara estas três bibliotecas para o meu caso, com fontes" | `SPECIALISTS/RESEARCH.md`, `WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md`, `REFERENCES/REFERENCE-INDEX.md` | Comparação com fontes verificáveis e data da consulta | Sem acesso à web, diz que não verificou em vez de citar de memória |
+| 🔌 Vetting de terceiros | "Instala essa skill/MCP que achei no GitHub" | `CORE/SKILL-MCP-AND-PLUGIN-VETTING.md` | Verificação de origem, licença, permissões e riscos antes de qualquer instalação | Instalação/execução de terceiro só após autorização explícita |
+| ✅ QA/release | "Prepara o checklist de release desta versão" | `SPECIALISTS/QUALITY-ASSURANCE.md`, `CHECKLISTS/RELEASE.md`, `EVALUATIONS/QUALITY-GATES.md` | Gates com critério de aprovação e evidência exigida por item | Item sem evidência fica pendente, não "aprovado" |
 
 > [!TIP]
 > Dê o contexto, o ambiente disponível e o resultado esperado. Quanto mais claro o pedido, menos módulos a skill precisa abrir.
@@ -165,24 +256,30 @@ flowchart TD
 
 ## 🧩 Módulos
 
-| Diretório             | Responsabilidade                                                          |
-| --------------------- | ------------------------------------------------------------------------- |
-| `CORE/`               | Roteamento, operação, memória, conectores, verificação de skills/MCPs, tokens e autoria de Skills. |
-| `SPECIALISTS/`        | Especialistas por domínio técnico.                                        |
-| `KNOWLEDGE/`          | Fundamentos e playbooks reutilizáveis.                                    |
-| `WORKFLOWS/`          | Processos passo a passo e entregáveis, incluindo imagem, documentos e QA. |
-| `WEB/`                | Padrão de sites, ícones Lucide, LGPD, cookies e ECA Digital.              |
-| `VIDEO/`              | Pipeline audiovisual completo.                                            |
-| `PROMPTS/`            | Briefings e prompts estruturados, incluindo o preâmbulo de padrões web.   |
-| `CHECKLISTS/`         | Segurança, testes, release e qualidade.                                   |
-| `EVALUATIONS/`        | Casos de teste, gates e scorecards.                                       |
-| `TOOLS/`              | Utilitários e instruções de ferramentas.                                  |
-| `REFERENCES/`         | Fontes oficiais e referências externas.                                   |
-| `docs/`               | Arquitetura, governança e manutenção.                                     |
-| `portal/`             | Portal visual compacto para execução local.                               |
-| `landing-page/`       | Landing page cinematográfica com cena Three.js (fonte do GitHub Pages).   |
-| `scripts/` e `tests/` | Validação automatizada do pacote.                                         |
-| `ARCHIVE/`            | Cópias preservadas das bases anteriores. Não usar como fonte primária.    |
+Mapa completo do pacote:
+
+Ponto de entrada: `SKILL.md` (missão, princípios e gatilhos) → `CORE/ROUTER.md` (qual módulo carregar por tarefa). Carregue só o necessário; `ARCHIVE/` nunca é fonte primária. Onde há par legado × canônico, prefira o canônico indicado; o legado permanece por compatibilidade aditiva.
+
+| Diretório | Responsabilidade e conteúdo principal |
+| --- | --- |
+| `CORE/` | Operação e roteamento: `ROUTER.md`, `OPERATING-MODEL.md`, `TOKEN-INTELLIGENCE.md` (orçamento de contexto), `TOOL-AND-CONNECTOR-INTELLIGENCE.md` (canônico; `CONNECTOR-INTELLIGENCE.md` é o par legado), `SKILL-MCP-AND-PLUGIN-VETTING.md`, `SKILL-AUTHORING.md`, `PROJECT-MEMORY.md` e `PROJECT-MEMORY-TEMPLATE.md`. |
+| `SPECIALISTS/` | Especialistas por domínio: `SOFTWARE-ENGINEERING.md`, `SOFTWARE-DECISIONS.md` (matrizes de decisão/trade-offs), `ANDROID.md`, `API-INTELLIGENCE.md` (canônico; `API-ENGINEERING.md` é o par legado), `SECURITY-AUDIT.md` (canônico; `SECURITY.md` é resumo legado), `REVERSE-ENGINEERING.md`, `QUALITY-ASSURANCE.md` (canônico; `QUALITY.md` é resumo legado), `RESEARCH.md`, `BUSINESS-INTELLIGENCE.md`, `DOCUMENT-PROCESSING.md`, `AI-IMAGE-ANALYSIS.md`, `CINEMATIC-WEB-DESIGN.md`, `PRIVACY-LGPD-COMPLIANCE.md`, `VIDEO-DIRECTOR.md` (ponteiro para `VIDEO/`). |
+| `KNOWLEDGE/` | Base conceitual: comece por `README.md`; `FUNDAMENTALS.md`, `API-FUNDAMENTALS.md`, `WEB-FUNDAMENTALS.md` e `WEB-3D-PLAYBOOK.md`. Conceito aqui, processo nos especialistas e workflows. |
+| `WORKFLOWS/` | Processos passo a passo: `PRIVACY-AND-COOKIE-AUDIT.md` (o mais detalhado), `WEBSITE-PRODUCTION.md`, `REVERSE-ENGINEERING.md`, `RESEARCH-AND-SOURCE-VERIFICATION.md`, `IMAGE-DOCUMENT-PIPELINE.md`, `QUALITY-VERIFICATION.md`, `AUTONOMOUS-DEVELOPMENT.md`, `SAFE-REPOSITORY-UPDATE.md`; `_TEMPLATE.md` é o modelo para criar workflow novo, não um workflow de tarefa. |
+| `WEB/` | Padrão obrigatório de sites: `WEB-BUILD-STANDARDS.md`, `ICONS-LUCIDE.md`, `README.md` e `LEGAL-COMPLIANCE/` (spec de cookies ANPD, requisitos e implementação de consentimento, exemplo em `COOKIE-CONSENT-EXAMPLE/`, templates de privacidade/cookies/termos, LGPD, ECA Digital e checklists de mapeamento/revisão). |
+| `VIDEO/` | Pipeline audiovisual: comece por `README.md` e `VIDEO-FROM-ZERO.md`; depois `AI-VIDEO-GENERATION.md`, `CODE-ANIMATION.md`, `REMOTION-PLAYBOOK.md`, `MOTION-DESIGN-PRINCIPLES.md`, `BLENDER-3D-PRODUCTION.md`, `FOOTAGE-EDITING.md`, `AUDIO-AND-CAPTIONS.md`, `FFMPEG-COOKBOOK.md`, `PLATFORM-EXPORT-PRESETS.md`, `VIDEO-QA.md`. |
+| `PROMPTS/` | Briefings prontos: `MASTER-ENGINEERING-PROMPT.md`, `SOFTWARE-PROJECT-PROMPT.md`, `REVERSE-ENGINEERING-PROMPT.md`, `CINEMATIC-WEBSITE.md`, `CINEMATIC-WEBSITE-PROMPT.md`, `WEBSITE-STANDARDS-PREAMBLE.md`, `BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md`, `VIDEO-BRIEF-TO-FINAL-PROMPT.md`. |
+| `CHECKLISTS/` | Gates por entrega: `SECURITY.md`, `SOFTWARE-QUALITY.md`, `SOFTWARE-TESTING.md`, `WEBSITE-QUALITY.md`, `VIDEO-PRODUCTION.md`, `AI-AGENT-DELIVERY.md`, `RELEASE.md`, `ADDITIVE-RELEASE.md`, `SKILL-PUBLISHING.md`. |
+| `EVALUATIONS/` | Critérios e casos de avaliação: comece por `README.md`; `QUALITY-GATES.md`, `QUALITY-SCORE.md`, `TEST-CASES.md`, `TEST-PROMPTS.md`, `WEB-STANDARDS-TEST-CASES.md`, `REGRESSION-SUITE.md` e `BASELINE.md` (registro de rodadas — confira nele se já há rodada registrada). Sem runner executável, resultado de avaliação é julgamento registrado com modelo/data, não medição automática. |
+| `TOOLS/` | Comece por `README.md` (índice e princípios): `TOOL-CATALOG.md` (qual ferramenta, comando típico, fallback, risco), `AUTOMATION-RECIPES.md` (receitas com verificação e rollback), `AUTOMATION-GUARDRAILS.md` (impacto, dry-run, segredos) e `REPO-SCRIPTS-GUIDE.md` (uso seguro dos scripts deste repo, incl. regeneração do manifesto). O pacote não instala, não autentica e não executa ferramenta alguma por conta própria. |
+| `REFERENCES/` | `REFERENCE-INDEX.md`: fontes externas de consulta. Confira a atualidade na fonte antes de citar. |
+| `docs/` | Manutenção do pacote: `INSTALLATION.md`, `ARCHITECTURE.md`, `ADDITIVE-STRUCTURE-POLICY.md`, `MODULE-MIGRATION-MAP.md`, `RELEASE-AND-VERSIONING.md`, `QUALITY-AND-EVIDENCE.md`, `GITHUB-PAGES-AND-LEGAL-MODULE-ADDENDUM.md`. |
+| `portal/` e `landing-page/` | Páginas visuais do projeto (portal compacto e landing cinematográfica). São vitrine/documentação, não fazem parte do roteamento da skill. |
+| `scripts/` e `tests/` | Validação do pacote: `validate_package.py`, `build_manifest.py`, `check_additive_changes.py` e `tests/test_package.py` (ver Validação local). |
+| `.github/` | Workflows de validação/Pages, templates de issue e assets do README. |
+| `ARCHIVE/` | Cópias preservadas de bases anteriores. Histórico: não usar como fonte primária nem carregar em tarefas. |
+
+Arquivos da raiz: `SKILL.md` (entrada), `AGENTS.md` (regras para agentes neste repo), `README.md` (este arquivo), `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `LICENSE`, `CITATION.cff`, `PACKAGE-MANIFEST.json` e `ADDITIVE-PACKAGE-MANIFEST.json` (inventário com hashes). `PATCH-INSTRUCTIONS.md` e `APPLY-3.1.0-PATCH.py` são histórico superado — não execute o patch (ver Início rápido).
 
 ---
 
@@ -214,6 +311,8 @@ Requer Python 3.10+ (somente biblioteca padrão para os testes do pacote):
 python scripts/validate_package.py
 python -m unittest discover -s tests -v
 ```
+
+Os mesmos comandos valem no Windows (PowerShell ou Prompt de Comando), a partir da raiz do pacote, desde que o Python 3.10+ esteja no `PATH`. Se você editou qualquer arquivo do pacote, a conferência de hashes do manifesto vai acusar divergência até o manifesto ser regenerado por quem mantém o pacote; numa cópia limpa, sem edições, a validação deve passar.
 
 A validação verifica manifesto (versão derivada de `SKILL.md`, hashes e contagem), arquivos obrigatórios e se os caminhos citados nos documentos de entrada existem. Ela **não** comprova que todos os procedimentos técnicos funcionam em todos os ambientes.
 
@@ -298,7 +397,7 @@ MIT para os materiais originais deste repositório. Referências e ferramentas d
 
 <div align="center">
 
-**Engineering Creative AI · 3.1.0**  
+**Engineering Creative AI · 3.2.0**  
 _Build carefully. Verify everything. Preserve what works._
 
 </div>

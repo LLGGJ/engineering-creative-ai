@@ -16,10 +16,16 @@
 .eca-consent__dialog { position: fixed; z-index: 100000; inset: 0; display: grid; place-items: center; padding: 16px; background: #07130dcc; }
 .eca-consent__panel { width: min(100%, 520px); max-height: 90vh; overflow: auto; padding: 24px; border-radius: 16px; background: #fff; box-shadow: 0 18px 60px #0005; }
 .eca-consent__panel h2 { margin: 0; font-size: 22px; }
-.eca-category { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #e1e7e3; }
-.eca-category span { display: grid; gap: 3px; }
+.eca-category { padding: 14px 0; border-bottom: 1px solid #e1e7e3; }
+.eca-category__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.eca-category__head span, .eca-category__head label { display: grid; gap: 3px; }
 .eca-category small { color: #59665e; }
-.eca-category input { width: 24px; height: 24px; accent-color: #145d46; }
+.eca-category input { width: 24px; height: 24px; flex: none; accent-color: #145d46; }
+/* Segunda camada: finalidade, prazo e fornecedores por categoria. */
+.eca-category__details { display: grid; gap: 4px; margin: 10px 0 0; font-size: 13px; }
+.eca-category__details > div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; }
+.eca-category__details dt { font-weight: 600; color: #33413a; }
+.eca-category__details dd { margin: 0; color: #48554e; overflow-wrap: anywhere; }
 .eca-consent__panel form { margin-top: 18px; }
 .eca-consent__panel .eca-consent__actions { justify-content: flex-end; margin-top: 18px; }
 @media (max-width: 720px) {

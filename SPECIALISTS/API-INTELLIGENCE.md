@@ -1,5 +1,24 @@
 # Specialist: API Intelligence
 
+## Quando carregar
+
+- Consumir ou integrar API de terceiro; diagnosticar erro de integração;
+  projetar a própria API ou cliente robusto (auth, paginação, rate limit,
+  webhook, idempotência, versionamento).
+- Não carregar para: análise de artefato sem documentação/autorização (ver
+  `SPECIALISTS/REVERSE-ENGINEERING.md`) nem auditoria de segurança completa
+  (somar `SPECIALISTS/SECURITY-AUDIT.md`). O legado `API-ENGINEERING.md` é
+  ponteiro histórico e não é carregado junto deste arquivo.
+
+## Escopo e limites
+
+- Só documentação oficial, sandbox e sistemas próprios ou autorizados. Não
+  enumerar nem testar endpoints privados sem autorização; nunca inventar
+  endpoint, campo ou limite a partir de suposição — sem fonte, é
+  `[PREENCHER: campo]` e a integração é provisória.
+- Segredo nunca aparece em código, log, exemplo ou entrega; exemplo usa
+  placeholder explícito.
+
 ## Aprenda e avalie
 HTTP, métodos, status codes, headers, JSON, REST, GraphQL, WebSocket, OpenAPI, autenticação, autorização, paginação, rate limits, webhooks, idempotência, versionamento e tratamento de erros.
 
@@ -57,3 +76,21 @@ Semântica HTTP: consulte a RFC 9110. Erros padronizados: RFC 9457 (Problem Deta
 
 ## Entrega
 Contrato entendido (com fonte), exemplos sem segredo, casos negativos testados, riscos e o que não foi verificado.
+
+## Critério de pronto
+
+- [ ] Cada endpoint, campo e limite usado aponta para a fonte oficial (ou está
+      marcado como observação de sandbox, não como contrato).
+- [ ] Fluxo principal e casos negativos relevantes (auth, validação, limite,
+      repetição/idempotência quando aplicável) executados em sandbox ou
+      ambiente autorizado, com resultado registrado; o não testado está listado.
+- [ ] Nenhum segredo real em código, log ou exemplo; escopos mínimos conferidos.
+- [ ] Versão da API fixada e dependências de comportamento registradas.
+
+## Referências
+
+- Especificação oficial do provedor e changelog/depreciação (fontes de verdade acima).
+- RFC 9110 (HTTP), RFC 9457 (Problem Details), RFC 6749/7636 (OAuth 2.0/PKCE);
+  OWASP API Security Top 10 vigente — confirmar versão na data do uso.
+- `SPECIALISTS/SECURITY-AUDIT.md` — auditoria; `SPECIALISTS/SOFTWARE-DECISIONS.md`
+  — decisão de integração com alternativas.

@@ -34,6 +34,15 @@ Confirme o comando e a tag vigentes em https://lucide.dev/guide/installation ant
 - A documentação do `lucide-static` desaconselha sprites e fontes de ícones em produção, porque carregam o conjunto inteiro. Use apenas em protótipos.
 - Em HTML sem bundler, prefira colar o SVG inline dos poucos ícones usados, principalmente os visíveis na primeira dobra, para evitar salto de layout.
 - Se usar CDN, fixe a versão exata (a documentação do Lucide recomenda ancorar a versão em vez de `@latest`). Para privacidade e desempenho, prefira hospedar o arquivo no próprio domínio, pois um CDN de terceiros recebe o IP do visitante.
+- "Versão exata" significa `x.y.z` na URL: `@latest`, `@1` e `@0` são proibidos porque trocam o arquivo sem mudança no código. Com CDN, some `integrity` (SRI) calculado do arquivo exato e `crossorigin="anonymous"`. Modelo (não copiar sem preencher e verificar — hash não se inventa nem se reaproveita de outra versão; sem verificação possível, hospede o arquivo ou registre a pendência na entrega):
+
+  ```html
+  <script src="https://cdn.example.invalid/lucide@[PREENCHER: x.y.z]/dist/umd/lucide.min.js"
+          integrity="[PREENCHER: hash SRI verificado desse arquivo]"
+          crossorigin="anonymous" defer></script>
+  ```
+
+  O caminho do arquivo dentro do pacote muda entre linhas de versão: confirme na documentação da versão fixada, não presuma o caminho acima.
 
 ## Exemplos
 
@@ -60,11 +69,23 @@ HTML com SVG inline (ícone `cookie`, verificado no pacote oficial):
 </svg>
 ```
 
-JavaScript puro com a biblioteca `lucide` (confira a API atual na documentação):
+JavaScript puro com a biblioteca `lucide` (confira a API atual na documentação). A biblioteca precisa estar carregada antes — hospedada no próprio domínio ou via CDN com versão exata e SRI, conforme a seção Desempenho; o trecho abaixo não carrega nada sozinho:
 
 ```html
 <i data-lucide="mail" aria-hidden="true"></i>
 <script>lucide.createIcons();</script>
+```
+
+Errado × certo (mesmo botão):
+
+```html
+<!-- ERRADO: emoji de envelope como ícone, sem nome acessível -->
+<button type="button">[emoji]</button>
+
+<!-- CERTO: Lucide, nome acessível, ícone decorativo oculto do leitor de tela -->
+<button type="button" aria-label="Enviar e-mail">
+  <i data-lucide="mail" aria-hidden="true"></i>
+</button>
 ```
 
 ## Consistência visual

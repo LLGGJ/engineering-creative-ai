@@ -12,6 +12,44 @@ Mantenha um **master** de alta qualidade (por exemplo, ProRes, ou H.264 com CRF 
 | Quadrado ou feed (1:1, 4:5) | 1080x1080 ou 1080x1350 | 30 | H.264, `yuv420p` | AAC 128 a 192 kbps |
 | Web (hero em loop, sem áudio) | 1280x720 ou 1920x1080 | 24 a 30 | H.264 e WebM (VP9 ou AV1) | sem faixa de áudio |
 
+## Orçamento numérico por formato (bitrate e tamanho)
+
+CRF controla qualidade, não tamanho: sem teto, um vídeo com muito movimento pode estourar o limite da plataforma. Use a tabela como **orçamento de partida** (bitrate total de vídeo, H.264) e confirme o limite atual da plataforma antes de entregar: `[PREENCHER: limite de tamanho/duração da plataforma]`.
+
+| Formato | Resolução/FPS | Bitrate de vídeo de partida | Áudio AAC | Tamanho estimado do exemplo |
+| --- | --- | --- | --- | --- |
+| Vertical 9:16 | 1080x1920, 30 FPS | 8 a 12 Mbps | 160 kbps | 30 s a 10 Mbps ≈ 38 MB |
+| Vertical 9:16 | 1080x1920, 60 FPS | 12 a 16 Mbps | 160 kbps | 30 s a 14 Mbps ≈ 53 MB |
+| Horizontal 16:9 | 1280x720, 30 FPS | 5 Mbps | 128 kbps | 60 s ≈ 38 MB |
+| Horizontal 16:9 | 1920x1080, 30 FPS | 8 a 12 Mbps | 192 kbps | 60 s a 12 Mbps ≈ 91 MB |
+| Horizontal 16:9 | 1920x1080, 60 FPS | 12 a 16 Mbps | 192 kbps | 60 s a 16 Mbps ≈ 121 MB |
+| Horizontal 16:9 | 3840x2160, 30 FPS | 35 a 45 Mbps | 192 kbps | 60 s a 40 Mbps ≈ 301 MB |
+| Quadrado 1:1 | 1080x1080, 30 FPS | 6 a 10 Mbps | 160 kbps | 30 s a 8 Mbps ≈ 31 MB |
+| Feed 4:5 | 1080x1350, 30 FPS | 8 a 10 Mbps | 160 kbps | 30 s a 10 Mbps ≈ 38 MB |
+| Web hero em loop (sem áudio) | 1280x720, 24–30 FPS | 1,5 a 3 Mbps | — | Loop de 10 s a 2,5 Mbps ≈ 3,1 MB |
+
+Conta do tamanho (vale para qualquer linha):
+
+```text
+tamanho (MB) ≈ (bitrate de vídeo + bitrate de áudio, em Mbps) × duração (s) ÷ 8
+exemplo vertical: (10 + 0,16) × 30 ÷ 8 ≈ 38,1 MB
+```
+
+Regras de uso do orçamento:
+
+- **Master sem teto de tamanho** (CRF baixo ou ProRes); teto de bitrate só nas cópias de plataforma.
+- Para impor teto mantendo qualidade adaptativa, combine CRF com `-maxrate` e `-bufsize` (ponto de partida: `bufsize` = 2x o `maxrate`) e keyframe a cada 2 s (`-g` = 2 × FPS; ex.: `-g 60` a 30 FPS) quando a plataforma pedir GOP regular.
+- Vídeo parado (texto, tela) comprime muito abaixo do orçamento — normal. Vídeo com grão, confete ou câmera tremida estoura: se o arquivo passar do orçamento, baixe resolução/FPS antes de esmagar o bitrate até virar bloco.
+- H.265/VP9/AV1 costumam atingir qualidade parecida com bitrate menor que H.264, mas compatibilidade e tempo de encode variam: só troque com suporte confirmado no destino.
+- Conferir o resultado medido (bitrate e tamanho reais) contra o orçamento em `VIDEO/VIDEO-QA.md`; estimativa não é evidência.
+
+Exemplo com teto (vertical 30 s, orçamento de 10 Mbps):
+
+```bash
+ffmpeg -i master.mov -c:v libx264 -preset slow -crf 19 -maxrate 10M -bufsize 20M -g 60 \
+  -pix_fmt yuv420p -c:a aac -b:a 160k -ar 48000 -movflags +faststart vertical.mp4
+```
+
 ## Comandos de partida
 
 H.264 compatível em quase todo lugar:

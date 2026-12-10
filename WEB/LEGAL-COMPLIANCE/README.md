@@ -18,6 +18,7 @@ Este módulo orienta agentes a projetar e revisar sites institucionais e empresa
 ## Conteúdo
 
 - `LGPD-BRAZIL.md`: fundamentos e processo de análise.
+- `COOKIE-BANNER-ANPD-SPEC.md`: especificação do banner em duas camadas (categorias necessária, funcional, estatística e marketing).
 - `PRIVACY-POLICY-TEMPLATE.md`: modelo de política de privacidade com campos obrigatórios.
 - `COOKIE-POLICY-TEMPLATE.md`: modelo de inventário e política de cookies.
 - `COOKIE-CONSENT-REQUIREMENTS.md`: requisitos funcionais e UX para consentimento.
@@ -26,6 +27,25 @@ Este módulo orienta agentes a projetar e revisar sites institucionais e empresa
 - `TERMS-OF-USE-TEMPLATE.md`: modelo de termos de uso.
 - `DATA-MAPPING-CHECKLIST.md`: inventário de dados e terceiros.
 - `COMPLIANCE-REVIEW-CHECKLIST.md`: checklist antes da publicação.
+- `ECA-DIGITAL-MINORS.md`: sites acessíveis a menores — **revisão de fonte pendente** (ver o próprio documento antes de afirmar qualquer obrigação).
+
+## Governança de atualidade jurídica
+
+Afirmação legal sem fonte oficial datada é hipótese de trabalho, não fato: marque `[PREENCHER fonte]` e trate como pendência até a conferência. Cada documento deste módulo carrega o bloco abaixo no topo; o registro central é esta tabela.
+
+| Documento | Última revisão | Responsável | Fontes oficiais conferidas (URL + data de acesso) |
+| --- | --- | --- | --- |
+| `LGPD-BRAZIL.md` | [PREENCHER: AAAA-MM-DD] | [PREENCHER: nome/papel] | [PREENCHER fonte] |
+| `COOKIE-BANNER-ANPD-SPEC.md` | [PREENCHER: AAAA-MM-DD] | [PREENCHER: nome/papel] | [PREENCHER fonte] |
+| `ECA-DIGITAL-MINORS.md` | [PREENCHER: AAAA-MM-DD] | [PREENCHER: nome/papel] | [PREENCHER fonte — revisão pendente] |
+| Modelos e checklists (`*-TEMPLATE.md`, `*-CHECKLIST.md`, `COOKIE-CONSENT-*.md`) | [PREENCHER: AAAA-MM-DD] | [PREENCHER: nome/papel] | [PREENCHER fonte] |
+
+Regras:
+
+1. Quem altera uma afirmação legal registra data, responsável e fonte oficial conferida (texto da lei, regulamento ou guia da ANPD) no documento e nesta tabela, na mesma mudança.
+2. Gatilhos de revisão fora do ciclo: nova lei/regulamento/guia da ANPD, mudança de fornecedor ou finalidade no projeto, ou [PREENCHER: periodicidade definida pelo responsável, ex.: semestral].
+3. Documento com `[PREENCHER]` na linha de revisão não foi revisado: o agente pode usar o processo e os modelos, mas não deve apresentar as afirmações legais dele como verificadas nem declarar conformidade.
+4. Reportagem, blog ou resumo de terceiro não é fonte para obrigação legal; serve, no máximo, como pista para localizar a fonte oficial.
 
 ## Fontes oficiais para validação
 

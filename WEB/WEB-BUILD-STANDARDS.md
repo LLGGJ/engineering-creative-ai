@@ -26,8 +26,8 @@ Os itens jurídicos são boas práticas técnicas. Não constituem parecer jurí
 
 1. **Mapeie antes de escrever políticas.** Liste cookies, SDKs, formulários, embeds e fornecedores realmente usados (`WEB/LEGAL-COMPLIANCE/DATA-MAPPING-CHECKLIST.md`).
 2. **Classifique** cada tecnologia: necessária, funcional, estatística ou marketing. Só as necessárias carregam sem escolha.
-3. **Banner** com a primeira camada contendo três ações de mesmo peso visual: Rejeitar opcionais, Configurar e Aceitar opcionais. Segunda camada com categorias, finalidades e como bloquear no navegador.
-4. **Botão persistente** "Preferências de cookies" (ícone Lucide `cookie`) para alterar ou retirar o consentimento a qualquer momento.
+3. **Banner** com a primeira camada contendo três ações de mesmo peso visual: Rejeitar opcionais, Configurar e Aceitar opcionais. Segunda camada com as quatro categorias (necessária, funcional, estatística e marketing), finalidade, prazo e fornecedores de cada uma — iguais aos da política de cookies — e como bloquear no navegador. Campo sem inventário fica `[PREENCHER]` e é pendência de publicação.
+4. **Botão persistente** "Preferências de cookies" (ícone Lucide `cookie`) para alterar ou retirar o consentimento a qualquer momento, inclusive parcialmente (uma categoria por vez, sem precisar revogar todas).
 5. **Carregamento condicional.** Scripts opcionais entram por um gerenciador que só injeta a tag depois do consentimento (exemplo em `WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-EXAMPLE/`).
 6. **Formulários.** Colete o mínimo, explique a finalidade junto ao campo, não pré-marque consentimentos de marketing e ofereça canal para direitos do titular.
 7. **Terceiros.** Prefira hospedar fontes e bibliotecas no próprio domínio. Embeds (YouTube, mapas, redes sociais) carregam por clique ou após consentimento (padrão "facade").
@@ -58,7 +58,19 @@ Os itens jurídicos são boas práticas técnicas. Não constituem parecer jurí
 
 - HTTPS obrigatório com HSTS.
 - Cabeçalhos: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`.
-- Scripts de terceiros com versão fixada e `integrity` (SRI) quando servidos por CDN; prefira hospedar.
+- Scripts de terceiros: prefira hospedar no próprio domínio. Se vier de CDN, a URL traz a **versão exata** (`x.y.z`) — proibido `@latest`, `@1`, `@0` ou qualquer faixa que mude o arquivo sem mudança no código — e `integrity` (SRI) calculado do arquivo exato, com `crossorigin="anonymous"`. Modelo (não copiar sem preencher e verificar):
+
+  ```html
+  <!-- PENDÊNCIA até preencher: versão exata conferida na documentação do
+       fornecedor e hash SRI calculado desse arquivo. Hash não se inventa
+       nem se reaproveita de outra versão; sem verificação possível,
+       hospede o arquivo ou registre o risco residual na entrega. -->
+  <script src="https://cdn.example.invalid/biblioteca@[PREENCHER: x.y.z]/arquivo.min.js"
+          integrity="[PREENCHER: hash SRI verificado]"
+          crossorigin="anonymous" defer></script>
+  ```
+
+  Script dinâmico de fornecedor, sem versão na URL nem SRI possível, entra na entrega como risco residual documentado, com CSP restrita aos domínios contratados — nunca como se estivesse fixado.
 - Nenhum segredo, chave de API ou token no código do navegador ou no repositório.
 - Formulários com validação no servidor, limite de taxa e proteção contra spam. Não registrar dados pessoais em logs sem necessidade.
 - Cookies próprios com `Secure`, `HttpOnly` quando possível e `SameSite`.
@@ -75,7 +87,7 @@ Os itens jurídicos são boas práticas técnicas. Não constituem parecer jurí
 ## 7. Evidências de verificação (não declarar sem executar)
 
 1. Abrir o site com cache limpo e aba Rede aberta: nenhuma requisição a domínios de analytics, anúncios ou embeds antes da escolha.
-2. Clicar em Rejeitar: continuar sem requisições opcionais. Clicar em Aceitar: elas começam. Retirar o consentimento: recarregar e confirmar que cessam.
+2. Clicar em Rejeitar: continuar sem requisições opcionais. Clicar em Aceitar: elas começam. Retirar o consentimento: recarregar e confirmar que cessam. Revogar só uma categoria (ex.: marketing): após recarregar, só os scripts dela cessam; funcional e estatística seguem como escolhidas.
 3. Auditoria Lighthouse (acessibilidade, SEO, boas práticas, desempenho) e uma ferramenta automática de acessibilidade, como axe.
 4. Teste manual por teclado e em celular.
 5. Validação de HTML, verificação de links e envio real de formulários em ambiente de teste.
@@ -83,4 +95,13 @@ Os itens jurídicos são boas práticas técnicas. Não constituem parecer jurí
 
 ## 8. Entrega
 
-Relate: o que foi implementado, quais pendências `[PREENCHER]` restam, quais verificações rodaram e com qual resultado, e o que exige decisão ou revisão jurídica. Não declare conformidade legal.
+Relate: o que foi implementado, quais pendências `[PREENCHER]` restam, quais verificações rodaram e com qual resultado, e o que exige decisão ou revisão jurídica. Não declare conformidade legal. Afirmação legal só entra na entrega com fonte oficial datada e revisão registrada (governança em `WEB/LEGAL-COMPLIANCE/README.md`); sem isso, vai como pendência `[PREENCHER fonte]`.
+
+Exemplo de registro de evidência (formato ilustrativo; números e resultados são os medidos no projeto real, nunca copiados daqui):
+
+| Verificação | Método | Resultado observado |
+| --- | --- | --- |
+| Bloqueio prévio | Aba Rede, cache limpo, primeira visita | Nenhuma requisição a domínios opcionais antes da escolha |
+| Revogação parcial | Aceitar tudo → Configurar → desligar marketing → recarregar | Scripts de marketing cessaram; estatística permaneceu |
+| Acessibilidade | Teclado completo + ferramenta automática | Foco visível em banner e diálogo; [PREENCHER: achados e correções] |
+| Desempenho | Medição em [PREENCHER: ferramenta/condições] | LCP/INP/CLS medidos contra as metas da seção 4: [PREENCHER: valores reais] |

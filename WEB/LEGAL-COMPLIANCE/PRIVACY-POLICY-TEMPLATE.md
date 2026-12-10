@@ -1,6 +1,8 @@
 # Política de Privacidade — [NOME DA ORGANIZAÇÃO]
 
 > MODELO. Substitua todos os campos entre colchetes e valide cada afirmação com o controlador e com a implementação técnica. Não publique este documento com lacunas ou informações presumidas.
+>
+> **Governança de atualidade jurídica (do modelo, não da política publicada)** — Última revisão deste documento: [PREENCHER: AAAA-MM-DD] · Responsável: [PREENCHER: nome/papel] · Fontes oficiais conferidas: [PREENCHER fonte: URLs + data de acesso] · Próxima revisão/gatilho: [PREENCHER]. Registro central em `README.md` deste diretório.
 
 **Última atualização:** [DD/MM/AAAA]
 
@@ -28,6 +30,12 @@ Não inclua categorias que o site não coleta.
 | [FINALIDADE REAL] | [DADOS] | [HIPÓTESE VALIDADA] | [PRAZO/CRITÉRIO] |
 
 Explique cada operação de forma clara. Não use consentimento como justificativa genérica para todas as atividades.
+
+Exemplo do **formato** (operação hipotética; a hipótese legal é campo a validar com o responsável/jurídico, não conclusão deste modelo):
+
+| Finalidade | Dados necessários | Hipótese legal | Retenção |
+| --- | --- | --- | --- |
+| Responder a pedido de orçamento enviado pelo formulário de contato | Nome, e-mail e mensagem informados pelo titular | [PREENCHER: hipótese validada para esta operação] | [PREENCHER: prazo ou critério de descarte definido pelo controlador] |
 
 ## 4. Compartilhamento
 

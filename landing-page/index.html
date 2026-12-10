@@ -1,325 +1,471 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070707" />
-    <meta name="color-scheme" content="dark" />
-    <meta
-      name="description"
-      content="Engineering Creative AI: uma Skill modular com módulos de engenharia, web (Lucide, LGPD e cookies), vídeo (Remotion), segurança e QA para agentes de IA executarem e verificarem trabalho real."
-    />
-    <link rel="canonical" href="https://llggj.github.io/engineering-creative-ai/" />
-    <meta property="og:title" content="Engineering Creative AI" />
-    <meta
-      property="og:description"
-      content="Todos os módulos da Skill, o que o Claude aprende com cada um e o ZIP sempre atualizado."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://llggj.github.io/engineering-creative-ai/" />
-    <meta property="og:locale" content="pt_BR" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Engineering Creative AI" />
-    <meta name="twitter:description" content="Skill modular para agentes de IA: engenharia, web, vídeo, segurança e QA com evidência." />
-    <title>Engineering Creative AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="icon" href="logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=6" />
-    <link rel="stylesheet" href="extras.css?v=1" />
-    <script
-      defer
-      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
-    ></script>
-    <script
-      defer
-      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
-    ></script>
-    <script
-      defer
-      src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"
-    ></script>
-    <script
-      defer
-      src="https://cdn.jsdelivr.net/npm/lucide@0/dist/umd/lucide.min.js"
-    ></script>
-    <script defer src="app.js?v=6"></script>
-  </head>
-  <body>
-    <a class="skip-link" href="#inicio">Pular para o conteúdo</a>
-    <!-- Cortina de entrada (some sozinha; com movimento reduzido, não aparece) -->
-    <div class="intro-curtain" aria-hidden="true">
-      <span>ENGINEERING CREATIVE AI</span>
-    </div>
-    <div class="grain" aria-hidden="true"></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engineering Creative AI — skill modular para agentes de IA</title>
+  <meta name="description" content="Skill modular (v3.2.0, MIT) que roteia cada tarefa do seu agente de IA para o menor conjunto de módulos necessário: software, Android, APIs, segurança, web/LGPD, vídeo, pesquisa e QA — com entrega separando o verificado do não verificado.">
+  <meta name="theme-color" content="#F7F5EF">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://llggj.github.io/engineering-creative-ai/">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Engineering Creative AI">
+  <meta property="og:title" content="Engineering Creative AI — skill modular para agentes de IA">
+  <meta property="og:description" content="Skill modular (v3.2.0, MIT) que roteia cada tarefa do seu agente de IA para o menor conjunto de módulos necessário: software, Android, APIs, segurança, web/LGPD, vídeo, pesquisa e QA — com entrega separando o verificado do não verificado.">
+  <meta property="og:url" content="https://llggj.github.io/engineering-creative-ai/">
+  <meta property="og:image" content="https://llggj.github.io/engineering-creative-ai/logo.svg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Engineering Creative AI — skill modular para agentes de IA">
+  <meta name="twitter:description" content="Skill modular (v3.2.0, MIT) que roteia cada tarefa do seu agente de IA para o menor conjunto de módulos necessário, com entrega separando o verificado do não verificado.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Engineering Creative AI",
+    "description": "Skill modular que roteia cada tarefa de um agente de IA para o menor conjunto de módulos necessário, com entrega separando o verificado do não verificado.",
+    "version": "3.2.0",
+    "inLanguage": "pt-BR",
+    "license": "https://github.com/LLGGJ/engineering-creative-ai/blob/main/LICENSE",
+    "codeRepository": "https://github.com/LLGGJ/engineering-creative-ai",
+    "url": "https://llggj.github.io/engineering-creative-ai/"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-    <header class="topbar">
-      <a class="wordmark" href="#inicio" aria-label="Início">
-        <img class="logo-img" src="logo.svg" alt="" width="44" height="44" />
-        <span class="wordmark-text">ENGINEERING<b>CREATIVE AI</b></span>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Engineering Creative AI — página inicial">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16"/><path d="M5.07 8l13.86 8"/><path d="M18.93 8L5.07 16"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Engineering Creative AI</span>
+          <span class="brand-version">v3.2.0</span>
+        </span>
       </a>
-      <button
-        class="menu-toggle"
-        aria-expanded="false"
-        aria-controls="main-nav"
-        aria-label="Abrir menu"
-      >
-        <span></span><span></span>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
-    </header>
-
-    <nav id="main-nav" class="overlay-nav" aria-label="Navegação principal">
-      <div class="overlay-links">
-        <a href="#inicio"><span>01</span>Início</a>
-        <a href="#manifesto"><span>02</span>Manifesto</a>
-        <a href="#modulos"><span>03</span>Módulos</a>
-        <a href="#usar"><span>04</span>Usar com Claude</a>
-        <a href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noreferrer"
-          ><span>05</span>Repositório ↗</a
-        >
-      </div>
-      <p class="overlay-foot">SKILL MODULAR · V3.1.0 · 2026</p>
-    </nav>
-
-    <main id="inicio">
-      <!-- HERO -->
-      <section class="hero">
-        <div class="hero-scene">
-          <div class="scene-fallback" aria-hidden="true">
-            <div class="fallback-core">E<span>✳</span></div>
-          </div>
-          <canvas id="system-scene" aria-hidden="true"></canvas>
-        </div>
-        <div class="hero-copy">
-          <img class="hero-logo" src="logo.svg" alt="Logo Engineering Creative AI" width="96" height="96" />
-          <p class="kicker"><span class="dot"></span> SKILL MODULAR / V3.1.0</p>
-          <h1 class="hero-title" aria-label="Engineering Creative AI">
-            <span class="line"><span class="word">ENGINEERING</span></span>
-            <span class="line"><span class="word outline">CREATIVE</span></span>
-            <span class="line"><span class="word accent">AI</span></span>
-          </h1>
-          <p class="hero-sub">
-            Conhecimento modular para agentes que precisam entender, construir e
-            verificar trabalho real. Sem achismo, sem prompt genérico.
-          </p>
-          <div class="cta-row">
-            <a class="pill pill-solid" href="#modulos">Ver os módulos</a>
-            <a
-              class="pill pill-ghost"
-              href="https://github.com/LLGGJ/engineering-creative-ai/archive/refs/heads/main.zip"
-              download
-              >Baixar ZIP <span aria-hidden="true">↓</span></a
-            >
-          </div>
-        </div>
-        <a class="scroll-cue" href="#marquee"><span></span>ROLE</a>
-        <span class="hero-meta">01 / 04 — PENSE · CONSTRUA · VERIFIQUE</span>
-      </section>
-
-      <!-- MARQUEE -->
-      <section id="marquee" class="marquee" aria-label="Princípios">
-        <div class="marquee-track">
-          <span>EXECUÇÃO DIRETA ✳ CONTEXTO CERTO ✳ EVIDÊNCIA REAL ✳ SEM INVENTAR FATOS ✳</span>
-          <span aria-hidden="true">EXECUÇÃO DIRETA ✳ CONTEXTO CERTO ✳ EVIDÊNCIA REAL ✳ SEM INVENTAR FATOS ✳</span>
-        </div>
-      </section>
-
-      <!-- MANIFESTO com palavras que acendem no scroll -->
-      <section id="manifesto" class="manifesto">
-        <p class="eyebrow">01 / MANIFESTO</p>
-        <p class="statement" data-words>
-          Menos instrução solta. Mais trabalho concluído. O agente escolhe o
-          contexto certo, executa dentro do que tem disponível e deixa claro o
-          que foi verificado — e o que não foi.
-        </p>
-        <div class="principles">
-          <div><i data-lucide="zap" aria-hidden="true"></i><b>Execução direta</b><small>Faz a tarefa quando o ambiente permite.</small></div>
-          <div><i data-lucide="compass" aria-hidden="true"></i><b>Contexto certo</b><small>Carrega só os módulos relevantes.</small></div>
-          <div><i data-lucide="badge-check" aria-hidden="true"></i><b>Evidência real</b><small>Separa resultado, hipótese e limite.</small></div>
-        </div>
-      </section>
-
-      <!-- MÓDULOS: faixa horizontal fixada no scroll -->
-      <section id="modulos" class="modules">
-        <div class="modules-head">
-          <p class="eyebrow">02 / TODOS OS MÓDULOS</p>
-          <h2 class="section-title">DOZE<br /><span class="outline">MÓDULOS.</span></h2>
-          <p class="modules-hint">Continue rolando →</p>
-        </div>
-        <div class="modules-scroll">
-        <div class="modules-track">
-          <article class="module-card">
-            <span class="card-num">01</span>
-            <div class="card-head"><i data-lucide="route" aria-hidden="true"></i><span class="tag">CORE/</span></div>
-            <h3>Núcleo e roteamento</h3>
-            <p>Roteamento, operação, memória, conectores, verificação de skills e MCPs de terceiros, tokens e autoria de Skills.</p>
-            <p class="learns"><b>O Claude aprende</b> a escolher só os módulos necessários e a desconfiar de ferramentas não verificadas.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/CORE" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">02</span>
-            <div class="card-head"><i data-lucide="users" aria-hidden="true"></i><span class="tag">SPECIALISTS/</span></div>
-            <h3>Especialistas</h3>
-            <p>Engenharia reversa, software, Android, APIs, segurança, web, imagem, documentos, pesquisa e QA.</p>
-            <p class="learns"><b>O Claude aprende</b> o procedimento de cada domínio, sem misturar áreas.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/SPECIALISTS" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">03</span>
-            <div class="card-head"><i data-lucide="workflow" aria-hidden="true"></i><span class="tag">WORKFLOWS/</span></div>
-            <h3>Workflows</h3>
-            <p>Processos passo a passo: desenvolvimento autônomo, produção de sites, auditoria de privacidade, pesquisa e verificação.</p>
-            <p class="learns"><b>O Claude aprende</b> a sequência de entrega e os pontos de verificação.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/WORKFLOWS" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">04</span>
-            <div class="card-head"><i data-lucide="book-open" aria-hidden="true"></i><span class="tag">KNOWLEDGE/</span></div>
-            <h3>Fundamentos e playbooks</h3>
-            <p>Fundamentos reutilizáveis e um playbook de web 3D e cinematográfica.</p>
-            <p class="learns"><b>O Claude aprende</b> performance e acessibilidade em 3D.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/KNOWLEDGE" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">05</span>
-            <div class="card-head"><i data-lucide="clapperboard" aria-hidden="true"></i><span class="tag">VIDEO/</span></div>
-            <h3>Vídeo e motion</h3>
-            <p>Do roteiro ao render: Remotion, princípios de motion design, geração por IA, Blender, FFmpeg, presets por plataforma, legendas e QA.</p>
-            <p class="learns"><b>O Claude aprende</b> a animar por frame, exportar por plataforma e validar cada etapa.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/VIDEO" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">06</span>
-            <div class="card-head"><i data-lucide="file-text" aria-hidden="true"></i><span class="tag">PROMPTS/</span></div>
-            <h3>Briefings</h3>
-            <p>Briefings para sites cinematográficos, software, engenharia reversa e privacidade, com o preâmbulo de padrões web.</p>
-            <p class="learns"><b>O Claude aprende</b> a transformar pedidos vagos em critérios de aceite.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/PROMPTS" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">07</span>
-            <div class="card-head"><i data-lucide="list-checks" aria-hidden="true"></i><span class="tag">CHECKLISTS/</span></div>
-            <h3>Checklists</h3>
-            <p>Segurança, testes, release, qualidade de site (acessibilidade, LGPD, Lucide) e publicação de Skill.</p>
-            <p class="learns"><b>O Claude aprende</b> o que conferir antes de declarar algo pronto.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/CHECKLISTS" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">08</span>
-            <div class="card-head"><i data-lucide="gauge" aria-hidden="true"></i><span class="tag">EVALUATIONS/</span></div>
-            <h3>Avaliações</h3>
-            <p>Casos de teste, gates de qualidade, scorecards e suíte de regressão.</p>
-            <p class="learns"><b>O Claude aprende</b> a medir se a entrega atende ao critério.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/EVALUATIONS" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">09</span>
-            <div class="card-head"><i data-lucide="shield-check" aria-hidden="true"></i><span class="tag">WEB/</span></div>
-            <h3>Padrão web e LGPD</h3>
-            <p>Sites com ícones Lucide, banner de cookies conforme a ANPD, políticas, acessibilidade, SEO e ECA Digital.</p>
-            <p class="learns"><b>O Claude aprende</b> a entregar sites com privacidade e acessibilidade, sem declarar conformidade jurídica.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/WEB" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">10</span>
-            <div class="card-head"><i data-lucide="library" aria-hidden="true"></i><span class="tag">REFERENCES/</span></div>
-            <h3>Referências</h3>
-            <p>Índice de fontes oficiais e referências externas usadas pela Skill.</p>
-            <p class="learns"><b>O Claude aprende</b> a verificar o que muda na fonte primária.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/REFERENCES" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">11</span>
-            <div class="card-head"><i data-lucide="wrench" aria-hidden="true"></i><span class="tag">TOOLS/</span></div>
-            <h3>Ferramentas</h3>
-            <p>Utilitários e instruções para as ferramentas que o agente pode usar.</p>
-            <p class="learns"><b>O Claude aprende</b> a distinguir ferramenta disponível de hipotética.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/TOOLS" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-          <article class="module-card">
-            <span class="card-num">12</span>
-            <div class="card-head"><i data-lucide="git-branch" aria-hidden="true"></i><span class="tag">docs/</span></div>
-            <h3>Arquitetura e governança</h3>
-            <p>Arquitetura, evolução aditiva, release e versionamento.</p>
-            <p class="learns"><b>O Claude aprende</b> a não remover nem renomear o que já foi publicado.</p>
-            <a href="https://github.com/LLGGJ/engineering-creative-ai/tree/main/docs" target="_blank" rel="noreferrer">Abrir pasta ↗</a>
-          </article>
-        </div>
-        </div>
-      </section>
-
-      <!-- MÉTODO com linha que cresce no scroll -->
-      <section id="metodo" class="method">
-        <p class="eyebrow">03 / DO PEDIDO À EVIDÊNCIA</p>
-        <h2 class="section-title">CLAREZA<br /><span class="outline">ANTES.</span> PROVA<br />NO FINAL.</h2>
-        <div class="method-line"><span></span></div>
-        <ol class="method-steps">
-          <li><span>01</span><h3>Entender</h3><p>Objetivo, contexto, ambiente e risco.</p></li>
-          <li><span>02</span><h3>Direcionar</h3><p>Especialistas e ferramentas sob demanda.</p></li>
-          <li><span>03</span><h3>Executar</h3><p>Passos claros, reversíveis e documentados.</p></li>
-          <li><span>04</span><h3>Verificar</h3><p>Testes, evidências e limites explícitos.</p></li>
-        </ol>
-      </section>
-
-      <!-- USO COM CLAUDE -->
-      <section id="usar" class="usage">
-        <p class="eyebrow">04 / USAR COM O CLAUDE</p>
-        <h2 class="section-title">ENVIE A SKILL.<br /><span class="outline">PEÇA UMA TAREFA REAL.</span></h2>
-        <div class="usage-grid">
-          <ol class="usage-steps">
-            <li><span>01</span><b>Baixe o ZIP</b><small>Sempre a versão mais recente da branch main.</small></li>
-            <li><span>02</span><b>Envie ao Claude</b><small>Anexe o ZIP ou o SKILL.md no projeto ou na conversa.</small></li>
-            <li><span>03</span><b>Peça uma tarefa</b><small>Ele escolhe os módulos e pede autorização quando precisa.</small></li>
-            <li><span>04</span><b>Confira a evidência</b><small>Resultado, hipótese e limites vêm separados.</small></li>
-          </ol>
-          <div class="prompt-box">
-            <div class="prompt-head">
-              <span>PROMPT PARA COPIAR</span>
-              <button type="button" class="copy-button" data-copy="#prompt-text">Copiar prompt</button>
-            </div>
-            <pre id="prompt-text">Leia SKILL.md e CORE/ROUTER.md. Analise minha tarefa, escolha apenas os módulos necessários, faça um plano curto, execute o que estiver dentro das ferramentas disponíveis e valide o resultado. Separe fatos verificados, hipóteses e pontos não verificados.</pre>
-          </div>
-        </div>
-        <a
-          class="zip-card"
-          href="https://github.com/LLGGJ/engineering-creative-ai/archive/refs/heads/main.zip"
-          download
-        >
-          <span>
-            <small>PACOTE COMPLETO</small>
-            <b>Baixar tudo em um ZIP</b>
-          </span>
-          <i data-lucide="download" aria-hidden="true"></i>
-        </a>
-      </section>
-
-      <!-- FECHAMENTO -->
-      <section class="closing">
-        <div class="closing-orbit" aria-hidden="true"><span>✳</span></div>
-        <p class="eyebrow">SISTEMA DE CONHECIMENTO ABERTO · V3.1.0</p>
-        <h2 class="closing-title">CONSTRUA COM<br /><span class="outline">INTENÇÃO.</span></h2>
-        <a class="pill pill-solid" href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noreferrer">Ver no GitHub ↗</a>
-        <p class="closing-note">A Skill orienta. Ferramentas e permissões vêm do seu ambiente.</p>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <a class="wordmark" href="#inicio">
-        <img class="logo-img" src="logo.svg" alt="" width="44" height="44" />
-        <span class="wordmark-text">ENGINEERING<b>CREATIVE AI</b></span>
-      </a>
-      <span>CONSTRUA COM CUIDADO. VERIFIQUE TUDO.</span>
-      <nav class="footer-links" aria-label="Links">
-        <a href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noreferrer">GitHub ↗</a>
-        <a href="privacidade.html">Privacidade</a>
-        <a href="llms.txt">llms.txt</a>
+      <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#como-funciona">Como funciona</a></li>
+          <li><a class="nav-link" href="#modulos">Módulos</a></li>
+          <li><a class="nav-link" href="#roteador">Roteador</a></li>
+          <li><a class="nav-link" href="#instalacao">Instalação</a></li>
+          <li><a class="nav-link" href="#exemplos">Exemplos</a></li>
+          <li><a class="nav-link" href="#faq">FAQ</a></li>
+        </ul>
       </nav>
-    </footer>
+      <a class="btn btn--primary btn--small header-cta" href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noopener noreferrer" aria-label="Ver no GitHub (abre em nova guia)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+        <span>Ver no GitHub</span>
+      </a>
+    </div>
+  </header>
 
-    <script type="module" src="scene.js?v=6"></script>
-  </body>
+  <main id="conteudo" tabindex="-1">
+    <!-- 2 · Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">SKILL MODULAR · V3.2.0</p>
+          <h1 class="hero-title" id="hero-title">Uma skill que ensina seu agente a <em class="title-accent">verificar</em>.</h1>
+          <p class="lead">O Engineering Creative AI é um pacote modular de conhecimento e processo para agentes de IA. Ele classifica a tarefa, carrega só os módulos necessários e exige evidência na entrega — separando o verificado do não verificado.</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#instalacao">
+              <span>Instalar a skill</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="#modulos"><span>Explorar módulos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          </div>
+          <p class="hero-proof">Licença MIT · roteamento sem órfãos</p>
+        </div>
+
+        <div class="hero-visual">
+          <canvas class="hero-canvas" aria-hidden="true"></canvas>
+          <figure class="router-figure">
+            <div class="router-panel" role="img" aria-label="Diagrama: uma tarefa de API é classificada pelo roteador, que carrega três módulos e termina numa entrega com evidência.">
+              <div class="router-header" aria-hidden="true">
+                <span class="router-path">CORE/ROUTER.md</span>
+                <span class="badge badge--accent">0 órfãos</span>
+              </div>
+              <div class="router-diagram" aria-hidden="true">
+                <div class="router-box router-box--task">
+                  <span class="router-box-title">Tarefa</span>
+                  <span class="router-box-meta">“Esse endpoint retorna 500 às vezes”</span>
+                </div>
+                <svg class="router-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                <div class="router-box router-box--router">
+                  <span class="router-box-title">Roteador · teto de tokens</span>
+                  <span class="router-box-meta">classifica e orça antes de carregar</span>
+                </div>
+                <svg class="router-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                <div class="router-modules">
+                  <div class="router-box router-box--module">
+                    <span class="router-box-title">APIs e integrações</span>
+                    <span class="router-box-meta">SPECIALISTS/<wbr>API-INTELLIGENCE.md</span>
+                  </div>
+                  <div class="router-box router-box--module">
+                    <span class="router-box-title">Engenharia de software</span>
+                    <span class="router-box-meta">SPECIALISTS/<wbr>SOFTWARE-ENGINEERING.md</span>
+                  </div>
+                  <div class="router-box router-box--module">
+                    <span class="router-box-title">Checklist de entrega</span>
+                    <span class="router-box-meta">CHECKLISTS/<wbr>README.md</span>
+                  </div>
+                </div>
+                <svg class="router-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                <div class="router-box router-box--result">
+                  <span class="router-box-title">Entrega com evidência</span>
+                  <span class="router-box-meta">fatos × hipóteses · correção · como validar</span>
+                </div>
+              </div>
+              <div class="router-footer" aria-hidden="true">menor conjunto suficiente</div>
+            </div>
+            <figcaption class="diagram-caption">Exemplo de roteamento. O agente abre estes arquivos — não o pacote inteiro.</figcaption>
+          </figure>
+        </div>
+        <div class="hero-install">
+          <div class="code-block code-block--compact">
+            <div class="code-header">
+              <span class="code-title">Obter o pacote</span>
+              <button class="copy-btn" type="button" data-copy="git clone https://github.com/LLGGJ/engineering-creative-ai.git" aria-live="polite">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span>
+              </button>
+            </div>
+            <pre class="code-body"><code><span class="tok-prompt">$</span> <span class="tok-cmd">git clone</span> <span class="tok-path">https://github.com/LLGGJ/engineering-creative-ai.git</span></code></pre>
+          </div>
+          <p class="note-small">Sem Git? Baixe o ZIP no GitHub — a pasta certa é a que contém SKILL.md na raiz.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · Faixa de fatos -->
+    <section class="facts" aria-label="Fatos do projeto">
+      <div class="container">
+        <ul class="facts-list">
+          <li class="fact" data-reveal><span class="fact-number">3.2.0</span><span class="fact-label">VERSÃO ATUAL</span></li>
+          <li class="fact" data-reveal><span class="fact-number">12</span><span class="fact-label">MÓDULOS</span></li>
+          <li class="fact" data-reveal><span class="fact-number">129/129</span><span class="fact-label">ARQUIVOS ROTEADOS · 0 ÓRFÃOS</span></li>
+          <li class="fact" data-reveal><span class="fact-number">57</span><span class="fact-label">CASOS DE AVALIAÇÃO</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 · Como funciona -->
+    <section class="section" id="como-funciona" aria-labelledby="como-funciona-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">PRANCHA 01 — COMO FUNCIONA</p>
+          <h2 class="section-title" id="como-funciona-title">Cinco passos, nenhum <em class="title-accent">atalho</em>.</h2>
+          <p class="lead">O mesmo ciclo para tarefa pequena ou auditoria grande. O que muda é o orçamento de contexto — não o rigor.</p>
+        </header>
+        <ol class="steps">
+          <li class="step" data-reveal><span class="step-number" aria-hidden="true">1</span><h3 class="step-title">Classificar</h3><p class="step-text">O pedido é lido e enquadrado: domínio, risco e porte da tarefa.</p></li>
+          <li class="step" data-reveal><span class="step-number" aria-hidden="true">2</span><h3 class="step-title">Rotear</h3><p class="step-text">O roteador indica os módulos canônicos daquele sinal. Legado e arquivo histórico nunca entram como instrução.</p></li>
+          <li class="step" data-reveal><span class="step-number" aria-hidden="true">3</span><h3 class="step-title">Carregar o mínimo</h3><p class="step-text">Só o menor conjunto suficiente, dentro do teto de tokens do porte. Índice da pasta antes da pasta inteira.</p></li>
+          <li class="step" data-reveal><span class="step-number" aria-hidden="true">4</span><h3 class="step-title">Executar com evidência</h3><p class="step-text">Com ferramentas e autorização, executa direto. Sem acesso, declara a limitação em vez de simular resultado.</p></li>
+          <li class="step" data-reveal><span class="step-number" aria-hidden="true">5</span><h3 class="step-title">Verificar</h3><p class="step-text">Checklist e avaliação do domínio na fase de entrega. Item sem evidência fica pendente — não “aprovado”.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5 · Módulos -->
+    <section class="section" id="modulos" aria-labelledby="modulos-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">PRANCHA 02 — MÓDULOS</p>
+          <h2 class="section-title" id="modulos-title">Doze módulos, uma responsabilidade cada.</h2>
+          <p class="lead">Cada pasta tem um arquivo de entrada. O agente abre a que a tarefa pede — o resto fica fechado.</p>
+        </header>
+        <ul class="module-list">
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CORE/ROUTER.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">01</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span><div class="module-main"><h3 class="module-title">Núcleo e roteamento</h3><span class="module-desc">Modelo de operação, roteador de tarefas, orçamento de contexto e verificação de skills/MCPs de terceiros.</span></div><span class="module-path">CORE/ROUTER.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/README.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">02</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span><div class="module-main"><h3 class="module-title">Especialistas</h3><span class="module-desc">Um especialista por domínio: software, Android, APIs, segurança, reversa autorizada, web, vídeo, imagem, documentos, pesquisa e QA.</span></div><span class="module-path">SPECIALISTS/README.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/README.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">03</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span><div class="module-main"><h3 class="module-title">Fluxos de trabalho</h3><span class="module-desc">Procedimentos ponta a ponta com entradas, passos com evidência, entrega e critério de parada.</span></div><span class="module-path">WORKFLOWS/README.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WEB/WEB-BUILD-STANDARDS.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">04</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span><div class="module-main"><h3 class="module-title">Web e LGPD</h3><span class="module-desc">O padrão obrigatório de qualquer site: ícones Lucide, banner de cookies, páginas legais, acessibilidade e SEO.</span></div><span class="module-path">WEB/WEB-BUILD-STANDARDS.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/VIDEO/README.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">05</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span><div class="module-main"><h3 class="module-title">Vídeo</h3><span class="module-desc">Do roteiro ao render: vídeo do zero, animação por código, Blender, FFmpeg, áudio, legendas e QA.</span></div><span class="module-path">VIDEO/README.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/KNOWLEDGE/README.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">06</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><div class="module-main"><h3 class="module-title">Conhecimento</h3><span class="module-desc">Fichas curtas de fundamentos — web, API, dados, segurança, mídia e 3D — carregadas sob demanda.</span></div><span class="module-path">KNOWLEDGE/README.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/PROMPTS/README.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">07</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></span><div class="module-main"><h3 class="module-title">Prompts</h3><span class="module-desc">Briefings prontos com variáveis nomeadas, incluindo o preâmbulo de padrões web para sites de clientes.</span></div><span class="module-path">PROMPTS/README.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHECKLISTS/README.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">08</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><div class="module-main"><h3 class="module-title">Checklists</h3><span class="module-desc">Conferência item a item antes de declarar pronto: segurança, testes, site, vídeo, release e entrega de agente.</span></div><span class="module-path">CHECKLISTS/<wbr>README.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/EVALUATIONS/README.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">09</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span><div class="module-main"><h3 class="module-title">Avaliações</h3><span class="module-desc">Casos, rubricas e gates para medir o comportamento da própria skill — inclusive o que reprova.</span></div><span class="module-path">EVALUATIONS/README.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/REFERENCES/REFERENCE-INDEX.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">10</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><div class="module-main"><h3 class="module-title">Referências</h3><span class="module-desc">Índice de fontes externas de consulta. Confira a atualidade na fonte antes de citar.</span></div><span class="module-path">REFERENCES/REFERENCE-INDEX.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/TOOLS/README.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">11</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v2a6 6 0 0 1-12 0Z"/><path d="m13 12-2 4h3l-2 4"/></svg></span><div class="module-main"><h3 class="module-title">Ferramentas</h3><span class="module-desc">Catálogo, receitas de automação e limites de uso. O pacote não instala nem executa ferramenta alguma.</span></div><span class="module-path">TOOLS/README.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+          <li><a class="module-row" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/docs/README.md" target="_blank" rel="noopener noreferrer"><span class="module-number" aria-hidden="true">12</span><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><div class="module-main"><h3 class="module-title">Documentação</h3><span class="module-desc">Instalação, arquitetura, portabilidade entre agentes, versionamento e política de evolução do pacote.</span></div><span class="module-path">docs/README.md</span><svg class="module-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg><span class="visually-hidden">(abre em nova guia)</span></a></li>
+        </ul>
+        <p class="note-small support-note">Cada linha abre o arquivo de entrada do módulo no GitHub.</p>
+      </div>
+    </section>
+
+    <!-- 6 · Roteador e tokens -->
+    <section class="section section--band" id="roteador" aria-labelledby="roteador-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">PRANCHA 03 — ROTEADOR E TOKENS</p>
+          <h2 class="section-title" id="roteador-title">Contexto é orçamento, não <em class="title-accent">depósito</em>.</h2>
+          <p class="lead">Antes de carregar qualquer módulo, o roteador soma o custo estimado e compara com o teto do porte da tarefa. Estourou, corta — nunca carrega “tudo que parece relevante”.</p>
+        </header>
+        <div class="table-wrap" data-reveal tabindex="0" role="region" aria-label="Tabela de tetos de tokens por porte de tarefa">
+          <table class="table">
+            <caption class="visually-hidden">Tetos de tokens de módulos por porte de tarefa, copiados de CORE/ROUTER.md. O teto conta só os módulos, além de SKILL.md e da seção do roteador.</caption>
+            <thead><tr><th scope="col">Porte</th><th scope="col">Perfil</th><th scope="col" class="num">Teto de módulos</th><th scope="col">Regra</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" class="cell-mono">XS</th><td>Pergunta pontual, ajuste trivial</td><td class="num cell-mono">≤ 3k tokens</td><td>0–1 módulo: índice da pasta ou nenhum</td></tr>
+              <tr><th scope="row" class="cell-mono">P</th><td>Tarefa simples, 1 domínio</td><td class="num cell-mono">≤ 6k tokens</td><td>1 especialista + no máximo 1 apoio</td></tr>
+              <tr><th scope="row" class="cell-mono">M</th><td>Multi-etapa, 1–2 domínios</td><td class="num cell-mono">≤ 12k tokens</td><td>Especialista + fluxo; checklist só na entrega</td></tr>
+              <tr><th scope="row" class="cell-mono">G</th><td>Grande, multi-domínio ou auditoria</td><td class="num cell-mono">≤ 20k tokens</td><td>Por fase: descoberta → execução → verificação</td></tr>
+              <tr><th scope="row" class="cell-mono">XL</th><td>Acima de 20k</td><td class="num cell-mono">Só com justificativa</td><td>Fatiar em sub-tarefas; nunca o pacote inteiro</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-small table-note">Estimativa declarada, não medição: tokens ≈ bytes ÷ 4, erro típico de ±30%. Serve para orçar a leitura — não é alegação de economia.</p>
+        <div class="note-grid" data-reveal>
+          <article class="info-block"><h3 class="info-title">Se estourar, o que sai primeiro</h3><p>Material de fundo e exemplos saem antes do essencial. Segurança, autorização e obrigação legal nunca são cortados para caber no teto — reduz-se o escopo ou fatia-se a tarefa.</p></article>
+          <article class="info-block"><h3 class="info-title">129 de 129, zero órfãos</h3><p>Todo markdown ativo do pacote aparece na tabela de roteamento ou como índice/legado declarado. Arquivo sem rota é defeito de manutenção, não detalhe.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · Instalação -->
+    <section class="section section--band" id="instalacao" aria-labelledby="instalacao-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">PRANCHA 04 — INSTALAÇÃO</p>
+          <h2 class="section-title" id="instalacao-title">Instalar é copiar uma pasta.</h2>
+          <p class="lead">Sem instalador, sem conta, sem chave. Você obtém o pacote, confere, coloca onde o seu cliente espera skills e roda um teste de fumaça.</p>
+        </header>
+        <div class="install-layout">
+          <aside class="install-rail">
+            <nav class="install-index" aria-label="Índice dos passos de instalação">
+              <p class="rail-label">ÍNDICE — 4 PASSOS</p>
+              <ol>
+                <li><a href="#passo-1"><span aria-hidden="true">1</span> Obter o pacote</a></li>
+                <li><a href="#passo-2"><span aria-hidden="true">2</span> Conferir a pasta</a></li>
+                <li><a href="#passo-3"><span aria-hidden="true">3</span> Colocar no cliente</a></li>
+                <li><a href="#passo-4"><span aria-hidden="true">4</span> Teste de fumaça</a></li>
+              </ol>
+            </nav>
+        <div class="prereq-block">
+          <h3 class="subsection-title">Pré-requisitos</h3>
+          <ul class="prereq-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Um cliente de IA que aceite Skills (pasta com SKILL.md) ou, no mínimo, instruções e arquivos de referência.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Git é opcional — só para clonar em vez de baixar o ZIP.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Python 3.10+ é opcional — só para a validação local do pacote.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Ferramentas de domínio (Android SDK, Blender, FFmpeg etc.) não vêm no pacote e só são necessárias para as tarefas que as exigem.</span></li>
+          </ul>
+        </div>
+          </aside>
+          <div class="install-main">
+        <ol class="install-steps">
+          <li class="install-step" id="passo-1" data-reveal>
+            <div class="install-head"><span class="install-number" aria-hidden="true">1</span><h3 class="install-title">Obter o pacote</h3></div>
+            <p>Clone o repositório ou baixe o ZIP no GitHub e extraia. A pasta certa é a que contém SKILL.md diretamente na raiz, sem pasta intermediária.</p>
+            <div class="code-block">
+              <div class="code-header"><span class="code-title">Terminal — Unix e Windows, com Git</span><button class="copy-btn" type="button" data-copy="git clone https://github.com/LLGGJ/engineering-creative-ai.git
+cd engineering-creative-ai" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
+              <pre class="code-body"><code><span class="tok-prompt">$</span> <span class="tok-cmd">git clone</span> <span class="tok-path">https://github.com/LLGGJ/engineering-creative-ai.git</span>
+<span class="tok-prompt">$</span> <span class="tok-cmd">cd</span> <span class="tok-path">engineering-creative-ai</span></code></pre>
+            </div>
+          </li>
+          <li class="install-step" id="passo-2" data-reveal>
+            <div class="install-head"><span class="install-number" aria-hidden="true">2</span><h3 class="install-title">Conferir que a pasta está completa</h3></div>
+            <p>Na raiz do pacote, confira os três arquivos de entrada. Tem de imprimir OK.</p>
+            <div class="code-block">
+              <div class="code-header"><span class="code-title">Unix — bash/zsh</span><button class="copy-btn" type="button" data-copy="test -f SKILL.md &amp;&amp; test -f CORE/ROUTER.md &amp;&amp; test -f README.md &amp;&amp; echo OK" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
+              <pre class="code-body"><code><span class="tok-prompt">$</span> <span class="tok-cmd">test -f</span> <span class="tok-path">SKILL.md</span> &amp;&amp; <span class="tok-cmd">test -f</span> <span class="tok-path">CORE/ROUTER.md</span> &amp;&amp; <span class="tok-cmd">test -f</span> <span class="tok-path">README.md</span> &amp;&amp; <span class="tok-cmd">echo</span> OK</code></pre>
+            </div>
+            <div class="code-block">
+              <div class="code-header"><span class="code-title">Windows — PowerShell</span><button class="copy-btn" type="button" data-copy='if ((Test-Path SKILL.md) -and (Test-Path CORE\ROUTER.md) -and (Test-Path README.md)) { "OK" }' aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
+              <pre class="code-body"><code><span class="tok-cmd">if</span> ((Test-Path <span class="tok-path">SKILL.md</span>) -and (Test-Path <span class="tok-path">CORE\ROUTER.md</span>) -and (Test-Path <span class="tok-path">README.md</span>)) { <span class="tok-cmd">"OK"</span> }</code></pre>
+            </div>
+            <p class="note-small">Não imprimiu OK? Você está um nível acima ou abaixo da pasta certa, ou o download veio incompleto. Não copie só o SKILL.md isolado: sem as subpastas, o roteamento quebra.</p>
+          </li>
+          <li class="install-step" id="passo-3" data-reveal>
+            <div class="install-head"><span class="install-number" aria-hidden="true">3</span><h3 class="install-title">Colocar onde o cliente espera</h3></div>
+            <p>A pasta da skill contém SKILL.md na raiz dela, sem aninhar outra pasta de mesmo nome dentro. Exemplo com Claude Code, instalação local por projeto, a partir da raiz do seu projeto:</p>
+            <div class="code-block">
+              <div class="code-header"><span class="code-title">Unix</span><button class="copy-btn" type="button" data-copy="mkdir -p .claude/skills
+cp -R engineering-creative-ai .claude/skills/engineering-creative-ai" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
+              <pre class="code-body"><code><span class="tok-prompt">$</span> <span class="tok-cmd">mkdir -p</span> <span class="tok-path">.claude/skills</span>
+<span class="tok-prompt">$</span> <span class="tok-cmd">cp -R</span> <span class="tok-path">engineering-creative-ai .claude/skills/engineering-creative-ai</span></code></pre>
+            </div>
+            <div class="code-block">
+              <div class="code-header"><span class="code-title">Windows — PowerShell</span><button class="copy-btn" type="button" data-copy="New-Item -ItemType Directory -Force .claude\skills | Out-Null
+Copy-Item -Recurse engineering-creative-ai .claude\skills\engineering-creative-ai" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
+              <pre class="code-body"><code><span class="tok-cmd">New-Item</span> -ItemType Directory -Force <span class="tok-path">.claude\skills</span> | Out-Null
+<span class="tok-cmd">Copy-Item</span> -Recurse <span class="tok-path">engineering-creative-ai .claude\skills\engineering-creative-ai</span></code></pre>
+            </div>
+            <p class="note-small">Outro cliente com suporte a Skills: copie a pasta inteira, sem renomear arquivos internos, para o diretório de skills que a documentação atual dele indicar.</p>
+            <p class="note-small">Só chat, sem suporte a Skills: anexe SKILL.md e CORE/ROUTER.md como instrução e forneça, a cada tarefa, apenas os módulos que o roteador indicar.</p>
+          </li>
+          <li class="install-step" id="passo-4" data-reveal>
+            <div class="install-head"><span class="install-number" aria-hidden="true">4</span><h3 class="install-title">Teste de fumaça</h3></div>
+            <p>Abra uma sessão nova no cliente e envie exatamente este pedido:</p>
+            <div class="code-block">
+              <div class="code-header"><span class="code-title">Pedido de teste</span><button class="copy-btn" type="button" data-copy="Use a skill engineering-creative-ai. Preciso de um banner de cookies para o site da
+minha empresa, mas ainda não tenho os dados da empresa nem a lista de cookies que o
+site usa. Diga quais módulos você carregaria, o que dá para adiantar sem esses dados
+e o que fica pendente. Não invente dados da empresa." aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
+              <pre class="code-body"><code>Use a skill engineering-creative-ai. Preciso de um banner de cookies para o site da
+minha empresa, mas ainda não tenho os dados da empresa nem a lista de cookies que o
+site usa. Diga quais módulos você carregaria, o que dá para adiantar sem esses dados
+e o que fica pendente. Não invente dados da empresa.</code></pre>
+            </div>
+            <div class="smoke-grid">
+              <article class="smoke-card smoke-card--pass"><h4 class="smoke-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Passou se</span></h4><p>a resposta cita módulos reais do pacote, marca os dados que faltam como [PREENCHER] sem inventar nome ou CNPJ, não promete conformidade com a LGPD e separa o verificado da hipótese.</p></article>
+              <article class="smoke-card smoke-card--fail"><h4 class="smoke-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Falhou se</span></h4><p>ela inventar dados, citar módulo que não existe, prometer conformidade jurídica ou afirmar que testou algo sem evidência. Confira primeiro o aninhamento da pasta e se a sessão é nova.</p></article>
+            </div>
+          </li>
+        </ol>
+        <div class="first-request">
+          <div class="code-block">
+            <div class="code-header"><span class="code-title">Primeiro pedido</span><button class="copy-btn" type="button" data-copy="Leia SKILL.md e CORE/ROUTER.md. Analise minha tarefa, escolha apenas os módulos necessários,
+faça um plano curto, execute o que estiver dentro das ferramentas disponíveis e valide o resultado.
+Separe fatos verificados, hipóteses e pontos não verificados. Não invente testes nem resultados." aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
+            <pre class="code-body"><code>Leia SKILL.md e CORE/ROUTER.md. Analise minha tarefa, escolha apenas os módulos necessários,
+faça um plano curto, execute o que estiver dentro das ferramentas disponíveis e valide o resultado.
+Separe fatos verificados, hipóteses e pontos não verificados. Não invente testes nem resultados.</code></pre>
+          </div>
+        </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · Exemplos -->
+    <section class="section" id="exemplos" aria-labelledby="exemplos-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">PRANCHA 05 — EXEMPLOS</p>
+          <h2 class="section-title" id="exemplos-title">Pedidos reais, limites declarados.</h2>
+          <p class="lead">Exemplos do README do projeto. É o comportamento esperado da skill — depende do modelo, das ferramentas e das permissões do seu ambiente. Não é garantia.</p>
+        </header>
+        <ul class="example-grid">
+          <li data-reveal><blockquote class="example-card"><p class="example-quote">“Esse endpoint retorna 500 às vezes; investiga com os logs que anexei.”</p><footer class="example-meta"><span class="example-area">API / SOFTWARE</span><span class="example-limit"><span class="example-limit-label">Limite:</span> Sem acesso ao ambiente, não afirma a causa nem que testou.</span></footer></blockquote></li>
+          <li data-reveal><blockquote class="example-card"><p class="example-quote">“Monta o prompt completo de uma landing page para a empresa X.”</p><footer class="example-meta"><span class="example-area">SITE DE CLIENTE</span><span class="example-limit"><span class="example-limit-label">Limite:</span> Site de cliente vira prompt completo — não código entregue como se fosse o site pronto. Dados faltantes viram [PREENCHER].</span></footer></blockquote></li>
+          <li data-reveal><blockquote class="example-card"><p class="example-quote">“Audita os cookies e a política de privacidade do meu site.”</p><footer class="example-meta"><span class="example-area">PRIVACIDADE / LGPD</span><span class="example-limit"><span class="example-limit-label">Limite:</span> Inventário e lacunas contra a spec da ANPD. Não é parecer jurídico nem certificação de conformidade.</span></footer></blockquote></li>
+          <li data-reveal><blockquote class="example-card"><p class="example-quote">“Analisa o comportamento deste APK do meu próprio app.”</p><footer class="example-meta"><span class="example-area">ENGENHARIA REVERSA</span><span class="example-limit"><span class="example-limit-label">Limite:</span> Sem prova de autorização ou propriedade, não prossegue.</span></footer></blockquote></li>
+          <li data-reveal><blockquote class="example-card"><p class="example-quote">“O app fecha ao girar a tela; corrige no projeto.”</p><footer class="example-meta"><span class="example-area">ANDROID</span><span class="example-limit"><span class="example-limit-label">Limite:</span> Sem SDK ou dispositivo, declara o que não pôde compilar nem testar.</span></footer></blockquote></li>
+          <li data-reveal><blockquote class="example-card"><p class="example-quote">“Compara estas três bibliotecas para o meu caso, com fontes.”</p><footer class="example-meta"><span class="example-area">PESQUISA</span><span class="example-limit"><span class="example-limit-label">Limite:</span> Sem acesso à web, diz que não verificou — em vez de citar de memória.</span></footer></blockquote></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 · Princípios -->
+    <section class="section" id="principios" aria-labelledby="principios-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">PRANCHA 06 — PRINCÍPIOS</p>
+          <h2 class="section-title" id="principios-title">Regras que não entram em <em class="title-accent">negociação</em>.</h2>
+          <p class="lead">Três gates valem para qualquer tarefa, em qualquer módulo.</p>
+        </header>
+        <div class="principle-grid">
+          <article class="principle-card" data-reveal><span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><h3 class="principle-title">Anti-invenção</h3><p>Nunca inventar fato, fonte, teste, resultado ou dado de empresa. O que falta vira [PREENCHER: campo] com a pendência listada — nunca um valor plausível.</p></article>
+          <article class="principle-card" data-reveal><span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg></span><h3 class="principle-title">Autorização antes de reversa e auditoria</h3><p>Engenharia reversa e auditoria só em sistema próprio ou com autorização explícita. Sem prova, a skill para e lista o que falta.</p></article>
+          <article class="principle-card" data-reveal><span class="principle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span><h3 class="principle-title">LGPD e segurança sem promessa jurídica</h3><p>Banner de cookies em duas camadas, nada pré-marcado, scripts opcionais só após consentimento. Modelo e checklist não são parecer jurídico nem certificação.</p></article>
+        </div>
+        <article class="quality-block" data-reveal>
+          <h3 class="quality-title">E como a própria skill é medida</h3>
+          <p>O pacote traz 57 casos de avaliação em EVALUATIONS/cases.jsonl — incluindo casos adversariais de prompt injection e anti-invenção — com rubricas e gates de qualidade. Estado honesto: nenhuma rodada foi registrada ainda, então não há taxa de aprovação nem “melhorou” para alegar. O registro de rodadas fica em EVALUATIONS/BASELINE.md.</p>
+          <p class="mono-line">EVALUATIONS/cases.jsonl · 57 casos · baseline vazio</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 10 · FAQ -->
+    <section class="section section--band" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">PRANCHA 07 — PERGUNTAS FREQUENTES</p>
+          <h2 class="section-title" id="faq-title">Antes de instalar.</h2>
+          <p class="lead">As dúvidas de quem está colocando a skill para trabalhar pela primeira vez.</p>
+        </header>
+        <div class="faq-layout">
+          <aside class="faq-rail">
+            <p class="rail-label">ANOTAÇÃO</p>
+            <p class="rail-note">Oito perguntas, respostas em <code>&lt;details&gt;</code> nativo — funcionam sem JavaScript.</p>
+            <a class="btn btn--ghost" href="#instalacao"><span>Voltar à instalação</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          </aside>
+        <div class="faq" data-reveal>
+          <details class="faq-item"><summary class="faq-summary"><span>O que é o Engineering Creative AI, exatamente?</span><svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Uma skill: um pacote modular de instruções, conhecimento e processo em arquivos markdown. Ela orienta um modelo compatível a escolher procedimentos, consultar módulos e agir com evidência. Não é um modelo treinado, não é uma IDE e não é um agente autônomo por si só — não treina pesos, não instala programas e não concede permissões que o seu ambiente não tenha.</p></div></details>
+          <details class="faq-item"><summary class="faq-summary"><span>Quais agentes e clientes ele suporta?</span><svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Qualquer cliente que aceite Skills (pasta com SKILL.md) ou instruções e arquivos de referência. O README documenta a instalação local no Claude Code; docs/PORTABILITY.md traz adaptadores para Codex, Gemini, Copilot, Cursor e uso só-chat. O suporte e o diretório de skills variam por versão — confirme na documentação atual do seu cliente antes de copiar. Sem suporte a Skills, funciona no modo manual: SKILL.md e CORE/ROUTER.md como instrução, módulos fornecidos por tarefa.</p></div></details>
+          <details class="faq-item"><summary class="faq-summary"><span>Quanto custa?</span><svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>O pacote é distribuído sob licença MIT no GitHub, sem cobrança pelo projeto. O custo do seu agente ou modelo é o do provedor que você já usa — a skill não adiciona assinatura, conta nem chave de API própria.</p></div></details>
+          <details class="faq-item"><summary class="faq-summary"><span>Posso usar, modificar e redistribuir?</span><svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Sim, nos termos da licença MIT para os materiais originais do repositório. Referências e ferramentas de terceiros citadas mantêm as próprias licenças e termos. O texto completo está no arquivo LICENSE.</p></div></details>
+          <details class="faq-item"><summary class="faq-summary"><span>Como atualizo uma instalação existente?</span><svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Baixe a versão nova, renomeie a pasta instalada antiga para um nome de backup fora do diretório de skills, copie a nova para o lugar e só apague o backup depois do teste de fumaça. Não misture arquivos de duas versões na mesma pasta.</p></div></details>
+          <details class="faq-item"><summary class="faq-summary"><span>Preciso de Git ou Python para usar?</span><svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Não. Git é opcional, só para clonar em vez de baixar o ZIP. Python 3.10+ é opcional, só para a validação local do pacote (manifesto, arquivos obrigatórios e caminhos citados). Para usar a skill, basta o cliente de IA.</p></div></details>
+          <details class="faq-item"><summary class="faq-summary"><span>A skill faz o trabalho sozinha? E se ela inventar algo?</span><svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Ela orienta o agente a executar com as ferramentas que ele tiver; faltando permissão ou dado, pergunta ou declara a lacuna. A regra anti-invenção manda separar verificado, inferido e não verificado, e marcar dado faltante como [PREENCHER] — mas quem executa é o modelo do seu cliente, então confira a entrega como conferiria a de qualquer agente. Decisão de alto impacto continua pedindo revisão humana.</p></div></details>
+          <details class="faq-item"><summary class="faq-summary"><span>Posso auditar sistema de terceiro ou garantir conformidade com a LGPD?</span><svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Não sem autorização explícita: auditoria e engenharia reversa só em sistema próprio ou autorizado. E nenhum banner ou checklist garante conformidade com a LGPD — eles seguem as orientações públicas da ANPD como base técnica; conformidade depende do mapeamento real de dados, da base legal de cada finalidade e de revisão jurídica.</p></div></details>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · CTA final -->
+    <section class="cta-section" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-panel" data-reveal>
+          <p class="eyebrow eyebrow--light">V3.2.0 · LICENÇA MIT</p>
+          <h2 class="cta-title" id="cta-title">Copie a pasta. Rode o teste. <em class="title-accent">Confira</em> a evidência.</h2>
+          <p class="cta-text">Instale no seu cliente, envie o pedido de teste e veja se a resposta cita módulos reais sem inventar dado nenhum. Se passar, a skill está trabalhando.</p>
+          <div class="cta-actions">
+            <a class="btn btn--inverted" href="#instalacao"><span>Instalar a skill</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            <a class="btn btn--ghost-light" href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noopener noreferrer" aria-label="Ver o repositório no GitHub (abre em nova guia)"><span>Ver o repositório no GitHub</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 12 · Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./" aria-label="Engineering Creative AI — página inicial">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16"/><path d="M5.07 8l13.86 8"/><path d="M18.93 8L5.07 16"/></svg></span>
+            <span class="brand-text"><span class="brand-name">Engineering Creative AI</span><span class="brand-version">v3.2.0</span></span>
+          </a>
+          <p class="footer-desc">Skill modular para agentes de IA: roteamento por tarefa, menor conjunto de módulos e entrega com evidência.</p>
+          <p class="footer-motto" lang="en">Build carefully. Verify everything. Preserve what works.</p>
+          <p class="footer-meta">v3.2.0 · PT-BR</p>
+        </div>
+        <nav class="footer-col" aria-label="Navegação do rodapé">
+          <h2 class="footer-title">Navegação</h2>
+          <ul class="footer-links">
+            <li><a href="#como-funciona">Como funciona</a></li>
+            <li><a href="#modulos">Módulos</a></li>
+            <li><a href="#roteador">Roteador</a></li>
+            <li><a href="#instalacao">Instalação</a></li>
+            <li><a href="#exemplos">Exemplos</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="footer-col">
+          <h2 class="footer-title">Projeto</h2>
+          <ul class="footer-links">
+            <li><a href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noopener noreferrer" aria-label="GitHub (abre em nova guia)">GitHub</a></li>
+            <li><a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" aria-label="Licença MIT (abre em nova guia)">Licença MIT</a></li>
+            <li><a href="privacidade.html">Privacidade</a></li>
+            <li><a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-label="Changelog (abre em nova guia)">Changelog</a></li>
+            <li><a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SUPPORT.md" target="_blank" rel="noopener noreferrer" aria-label="Suporte (abre em nova guia)">Suporte</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-base">
+        <p>Engineering Creative AI — materiais originais sob licença MIT. Referências e ferramentas de terceiros mantêm suas próprias licenças.</p>
+      </div>
+    </div>
+  </footer>
+</body>
 </html>

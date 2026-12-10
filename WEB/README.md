@@ -10,7 +10,7 @@ Conhecimento e exemplos para criar sites de forma consistente, acessível, rápi
 | `WEB/ICONS-LUCIDE.md` | Sempre que o site tiver ícones. Lucide é o padrão. |
 | `WEB/LEGAL-COMPLIANCE/README.md` | Privacidade, LGPD, cookies, políticas e termos. |
 | `WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md` | Implementar ou auditar o banner de cookies. |
-| `WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md` | O público pode incluir menores de 18 anos. |
+| `WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md` | O público pode incluir menores de 18 anos. **Revisão de fonte pendente**: usar o processo, não afirmar as obrigações do panorama. |
 | `PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md` | Escrever prompt de site para outra IA. |
 
 ## Fluxo resumido
@@ -22,6 +22,12 @@ Conhecimento e exemplos para criar sites de forma consistente, acessível, rápi
 5. Verificar com `CHECKLISTS/WEBSITE-QUALITY.md` e `WEB/LEGAL-COMPLIANCE/COMPLIANCE-REVIEW-CHECKLIST.md`.
 6. Entregar com evidências, pendências `[PREENCHER]` e recomendação de revisão jurídica.
 
+## Exemplo de roteamento
+
+- "Site institucional com formulário e analytics": `WEB-BUILD-STANDARDS.md` + `ICONS-LUCIDE.md` + mapeamento de dados + spec do banner (quatro categorias, segunda camada com finalidade/prazo/fornecedores) + modelos de políticas.
+- "Só revisar o banner existente": `COOKIE-BANNER-ANPD-SPEC.md` + `COOKIE-CONSENT-REQUIREMENTS.md`, conferindo inclusive revogação parcial de uma categoria.
+- "Página para escola/curso com alunos menores": fluxo acima + `ECA-DIGITAL-MINORS.md` (processo e práticas protetivas; obrigações específicas só após revisão de fonte e jurídica).
+
 ## Limites
 
-Os modelos e checklists não são parecer jurídico nem certificação. Normas e orientações mudam: confirme nas fontes oficiais listadas em cada documento.
+Os modelos e checklists não são parecer jurídico nem certificação. Normas e orientações mudam: confirme nas fontes oficiais listadas em cada documento. A atualidade jurídica de cada documento legal (data de revisão, responsável e fonte conferida) é governada pelo registro em `WEB/LEGAL-COMPLIANCE/README.md`; documento com `[PREENCHER]` nesse registro está não revisado e não sustenta afirmação legal em entrega.

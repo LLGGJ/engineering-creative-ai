@@ -1,5 +1,5 @@
 /*
- * Engineering Creative AI — portal de módulos (v3.2.0)
+ * Planta Azul — portal de módulos (v3.2.0)
  * Conceito: "Prancheta de engenharia" (ver DESIGN.md / COPY.md, seção B).
  *
  * Vanilla, sem dependências, leve no celular.
@@ -726,6 +726,7 @@
        nunca move a grade que contém o foco (mover nó focado pode
        derrubar o foco no celular). */
     function reorderGrids(hasQuery) {
+      var changed = false;
       var byGrid = new Map();
       entries.forEach(function (entry) {
         if (!byGrid.has(entry.grid)) byGrid.set(entry.grid, []);
@@ -749,10 +750,12 @@
         ) {
           return;
         }
+        changed = true;
         desired.forEach(function (entry) {
           grid.appendChild(entry.card);
         });
       });
+      return changed;
     }
 
     /* Âncora de rolagem: antes de filtrar, guarda os primeiros cards
@@ -839,7 +842,7 @@
         }
       });
 
-      reorderGrids(queryTokens.length > 0);
+      var reordered = reorderGrids(queryTokens.length > 0);
 
       entries.forEach(function (entry) {
         if (entry.visible) {
@@ -874,7 +877,13 @@
          Na carga inicial quem anima é o CSS puro (cascata nth-child);
          aqui só marcamos .is-load-anim-done p/ ela nunca reiniciar
          quando .is-entering sair. Reduced-motion: nada anima. */
-      var toAnimate = staggerAll ? visibleCards : entered;
+      var toAnimate = staggerAll
+        ? visibleCards
+        : entered.length
+          ? entered
+          : queryTokens.length && reordered
+            ? visibleCards
+            : entered;
       if (prefersReducedMotion()) {
         $$('.module-card.is-entering').forEach(function (card) {
           card.classList.remove('is-entering');
@@ -1080,11 +1089,222 @@
      não reiniciar ao filtrar (ver apply). Sem JS, ela roda uma vez
      e o estado final é o natural: tudo visível. */
 
+
+  /* ---------- portal vivo: reveal, área acompanhando, progresso ----------
+     Reveal por área via IntersectionObserver (estados escondidos só
+     existem com .reveal-ready, armado aqui — se algo falhar antes,
+     nada some). Mini-barra sticky por seção (contida no container),
+     barra de ferramentas mobile que encolhe ao rolar fundo,
+     progresso de leitura (CSS scroll-timeline quando há suporte;
+     aqui só o fallback) e voltar-ao-topo. Um único handler de
+     rolagem estrangulado por rAF cuida de tudo. */
+
+  function initScrollExperience() {
+    var sections = $$('.area-section');
+    var tools = $('.portal-tools');
+    var header = $('.site-header');
+    var mainEl = $('main');
+    var toTop = $('[data-to-top]');
+    var progressBar = $('.reading-progress span');
+    var supportsTimeline =
+      window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
+
+    /* --- reveal por área, direção alternando --- */
+    var revealDirs = [
+      { x: '-20px', r: '-.7deg' },
+      { x: '0px', r: '0deg' },
+      { x: '20px', r: '.7deg' }
+    ];
+    sections.forEach(function (section, i) {
+      var dir = revealDirs[i % revealDirs.length];
+      section.style.setProperty('--reveal-x', dir.x);
+      section.style.setProperty('--reveal-r', dir.r);
+      $$('.module-card', section).forEach(function (card, j) {
+        card.style.setProperty('--card-i', String(j));
+      });
+    });
+
+    function settle(section) {
+      section.classList.add('is-revealed', 'is-settled');
+    }
+    function reveal(section) {
+      if (section.classList.contains('is-revealed')) return;
+      section.classList.add('is-revealed');
+      /* 650ms + atraso máximo (8 x 70ms) + folga: aposenta a
+         animação p/ filtrar nunca reiniciá-la. */
+      window.setTimeout(function () {
+        section.classList.add('is-settled');
+      }, 1350);
+    }
+
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      sections.forEach(settle);
+    } else {
+      document.documentElement.classList.add('reveal-ready');
+      var revealObserver = new IntersectionObserver(
+        function (observed) {
+          observed.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              reveal(entry.target);
+              revealObserver.unobserve(entry.target);
+            } else if (entry.boundingClientRect.top < 0) {
+              /* Já passou (âncora/URL filtrada): mostra sem animar */
+              settle(entry.target);
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: '0px 0px -10% 0px', threshold: 0.01 }
+      );
+      sections.forEach(function (section) {
+        revealObserver.observe(section);
+      });
+    }
+
+    /* --- mini-barra de área acompanhando (sticky contido) --- */
+    var bars = sections.map(function (section) {
+      var container = $('.container', section) || section;
+      var head = $('.area-head', section);
+      var eyebrow = $('.eyebrow', section);
+      var title = $('.area-title', section);
+      if (!head || !title) return null;
+      var parts = eyebrow ? eyebrow.textContent.split('·') : [];
+      var bar = document.createElement('div');
+      bar.className = 'area-sticky';
+      bar.setAttribute('aria-hidden', 'true');
+      var num = document.createElement('span');
+      num.className = 'area-sticky__num';
+      num.textContent = (parts[0] || '').trim();
+      var name = document.createElement('span');
+      name.className = 'area-sticky__title';
+      name.textContent = title.textContent.trim();
+      var count = document.createElement('span');
+      count.className = 'area-sticky__count';
+      count.textContent = (parts[1] || '').trim();
+      var prog = document.createElement('span');
+      prog.className = 'area-sticky__progress';
+      bar.appendChild(num);
+      bar.appendChild(name);
+      bar.appendChild(count);
+      bar.appendChild(prog);
+      container.insertBefore(bar, head);
+      return { section: section, head: head, title: title, bar: bar };
+    }).filter(Boolean);
+
+    /* --- voltar ao topo --- */
+    if (toTop) {
+      toTop.hidden = false;
+      toTop.addEventListener('click', function () {
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+        });
+        /* O botão some ao chegar no topo: o foco vai p/ o título,
+           não cai no body. */
+        var heading = $('#titulo-portal');
+        if (heading) {
+          heading.setAttribute('tabindex', '-1');
+          heading.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    var compact = false;
+    var ticking = false;
+
+    function update() {
+      ticking = false;
+      var y = window.scrollY || 0;
+      var vh = window.innerHeight || 1;
+
+      /* Barra mobile encolhe ao rolar fundo, volta perto do topo
+         (histerese: 520 p/ encolher, 200 p/ expandir). */
+      if (tools) {
+        if (!compact && y > 520) compact = true;
+        else if (compact && y < 200) compact = false;
+        tools.classList.toggle('is-compact', compact);
+
+        /* Fim do catálogo: a barra sticky é contida pelo <main> e,
+           sem isto, o rodapé a empurra para cima fatiando a
+           fileira de chips sob o header. Quando o fim do <main>
+           alcança a pilha sticky, a barra estaciona (some com
+           fade, CSS .is-parked) em vez de fatiar; rolar p/ cima
+           traz de volta. Com o foco dentro dela (teclado na
+           busca/chips) ela fica — esconder roubaria o foco. */
+        var parked = false;
+        if (mainEl && window.innerWidth < 1024) {
+          var stackBottom =
+            (header ? header.getBoundingClientRect().height : 64) +
+            tools.getBoundingClientRect().height;
+          parked =
+            mainEl.getBoundingClientRect().bottom <= stackBottom + 24 &&
+            !tools.contains(document.activeElement);
+        }
+        tools.classList.toggle('is-parked', parked);
+      }
+
+      if (toTop) {
+        toTop.classList.toggle('is-on', y > Math.max(900, vh * 1.2));
+      }
+
+      if (progressBar && !supportsTimeline) {
+        var max = document.documentElement.scrollHeight - vh;
+        var ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+        progressBar.style.transform = 'scaleX(' + ratio + ')';
+      }
+
+      /* Área atual: cabeçalho já passou sob o sticky e a seção
+         ainda não acabou. Só a barra dela acende. */
+      /* Faixa de área colada na pilha (sem vão): o topo dela é
+         header+ferramentas, e ela acende quando o título passa
+         para baixo desse ponto. */
+      var stickyTop = header ? header.getBoundingClientRect().height : 64;
+      if (tools && window.innerWidth < 1024) {
+        stickyTop += tools.getBoundingClientRect().height;
+      }
+      bars.forEach(function (item) {
+        if (item.section.hidden) {
+          item.bar.classList.remove('is-on');
+          return;
+        }
+        var rect = item.section.getBoundingClientRect();
+        /* Acende quando o título da área passa sob o sticky
+           (a descrição ainda pode estar saindo por baixo dela) */
+        var titleRect = item.title.getBoundingClientRect();
+        /* Desliga quando a seção já está saindo (último terço da
+           tela): no fim da página a faixa não fica acesa sobre a
+           nota do catálogo/rodapé, e a passagem p/ a próxima área
+           acontece sem duas faixas disputando a pilha. */
+        var on =
+          titleRect.bottom <= stickyTop + 4 &&
+          rect.bottom > Math.max(stickyTop + 56, vh * 0.35);
+        item.bar.classList.toggle('is-on', on);
+        if (on) {
+          var span = Math.max(1, rect.height - vh * 0.4);
+          var done = Math.min(1, Math.max(0, (stickyTop - rect.top) / span));
+          item.bar.style.setProperty('--area-progress', String(done));
+        }
+      });
+    }
+
+    function requestUpdate() {
+      if (ticking) return;
+      ticking = true;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(update);
+      else update();
+    }
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    update();
+  }
+
   /* ---------- arranque ---------- */
 
   function init() {
     initMeasure();
     initMenu();
+    initScrollExperience();
     initCatalog();
     /* Cascata de carga dos cards: 650ms + atraso máximo de 640ms.
        Aos 1,5s ela já acabou; marcar o fim impede reinício quando

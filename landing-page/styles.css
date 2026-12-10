@@ -1,5 +1,5 @@
 /* ============================================================
-   Engineering Creative AI — landing page
+   Planta Azul — landing page
    Conceito: "Prancheta de engenharia" (DESIGN.md).
    Papel pautado, tinta grafite-azulada, anotações em mono nas
    margens, numeração de prancha e diagrama de roteamento.
@@ -86,8 +86,8 @@ body{
 }
 p{text-wrap:pretty} /* evita órfã de 1 palavra na última linha */
 @media (max-width:480px){
-  /* Sem hifenização automática no mobile: quebrava "Codex" e
-     "Engineering" no meio (Co-dex, Enginee-ring). Texto à
+  /* Sem hifenização automática no mobile: quebrava "Codex"
+     no meio (Co-dex). Texto à
      esquerda (nunca justificado) e palavra longa quebra só
      em emergência, sem hífen inventado. */
   p,li,h1,h2,h3,.lead,.step-text,.example-quote{
@@ -100,7 +100,8 @@ svg{flex:none}
 /* TETO GLOBAL DE ÍCONE (defensivo): svg de ícone nunca estica,
    mesmo se a regra específica dele sumir ou o HTML mudar — foi
    assim que o "+" do acordeão virou um sinal gigante no celular.
-   Cada contexto tem tamanho explícito nas suas regras (brand 20,
+   Cada contexto tem tamanho explícito nas suas regras (logo da
+   marca 36 com teto próprio de 36 — fora da rede de 32 abaixo,
    menu 24, btn/back-link/smoke 18, copy 16, badge 14, prereq 26,
    accordion/faq 32, module-arrow 20); aqui vai a rede de
    segurança de 32px + os dois ícones cujo svg interno não tinha
@@ -109,7 +110,7 @@ svg{flex:none}
    (largura da palavra), .router-arrow (diagrama, 20×32) e
    canvas/guias/logo grande. */
 summary svg,.module-row>svg,.smoke-title svg,.copy-btn svg,
-.btn svg,.brand-mark svg,.menu-toggle svg,.principle-icon svg,
+.btn svg,.menu-toggle svg,.principle-icon svg,
 .module-icon svg,.prereq-list svg,.back-link svg,.badge svg{
   max-width:32px;max-height:32px;flex:none;
 }
@@ -305,12 +306,14 @@ code{font-family:var(--font-mono);font-size:max(12px,.92em)} /* piso de 12px */
   display:inline-flex;align-items:center;gap:10px;min-height:44px;
   text-decoration:none;color:var(--ink);margin-right:auto;min-width:0;
 }
+/* Logo Planta Azul (folha conferida): o tile cobalto é parte do
+   símbolo — sem fundo atrás, 36px com teto explícito próprio. */
 .brand-mark{
   width:36px;height:36px;flex:none;border-radius:var(--r-sm);
-  background:var(--ink);color:var(--on-ink);
   display:grid;place-items:center;
 }
-.brand-mark svg{width:20px;height:20px}
+.brand-mark svg{width:36px;height:36px;max-width:36px;max-height:36px}
+.brand-name-azul{color:var(--accent)}
 .brand-text{display:flex;flex-direction:column;min-width:0}
 .brand-name{
   display:block;font-weight:700;font-size:clamp(15px,4.4vw,17px);line-height:1.15;
@@ -321,10 +324,12 @@ code{font-family:var(--font-mono);font-size:max(12px,.92em)} /* piso de 12px */
   color:var(--muted);white-space:nowrap;
 }
 @media (max-width:639px){
-  .brand-version{display:none}
   .header-inner{gap:var(--s2)}
   .brand{gap:var(--s2)}
-  .brand-name{font-size:14px} /* nome inteiro cabe em 320px ao lado do menu */
+  /* 320px: logo 36 + gap 8 + nome/versão empilhados (~90) + gap 8
+     + hambúrguer 44 cabem nos 280 do container, sem ellipsis */
+  .brand-name{font-size:15px}
+  .brand-version{line-height:1.35}
 }
 
 .site-nav{display:none}
@@ -1031,7 +1036,7 @@ html:not(.js) .os-toggle{display:none}
 }
 .footer-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s10);padding-bottom:var(--s12)}
 .footer-brand .brand{color:var(--on-ink);margin-right:0}
-.footer-brand .brand-mark{background:var(--on-ink);color:var(--ink)}
+.footer-brand .brand-name-azul{color:var(--on-ink-blue)}
 .footer-brand .brand-version{color:var(--on-ink-blue)}
 .footer-desc{margin-top:var(--s4);font-size:15px;line-height:1.6;color:var(--on-ink);max-width:38ch}
 .footer-motto{
@@ -1039,6 +1044,11 @@ html:not(.js) .os-toggle{display:none}
   font-weight:600;font-size:15px;line-height:1.55;color:var(--on-ink-blue);
 }
 .footer-meta{margin-top:var(--s3);font-family:var(--font-mono);font-size:13px;line-height:1.6;color:var(--on-ink-blue)}
+/* Selo conferido (44px, nunca abaixo de ~40) ao lado da tagline;
+   sobre o ink ele usa o signal clareado (--on-ink-signal, AA) */
+.footer-seal{display:flex;align-items:center;gap:12px;margin-top:var(--s4)}
+.footer-seal .seal-verified{flex:none;width:44px;height:44px;max-width:44px;max-height:44px}
+.footer-seal .footer-motto{margin-top:0}
 .footer-title{
   font-family:var(--font-mono);font-size:12px;font-weight:500;line-height:1.4;
   letter-spacing:.14em;text-transform:uppercase;color:var(--on-ink-signal);
@@ -1731,11 +1741,8 @@ html.js-reveal .split-ready.is-inview .word{
   color:var(--on-ink-blue);text-decoration:none;
 }
 .footer-links a:focus-visible::after{transform:scaleX(1)}
-.brand-mark{transition:background-color var(--dur) ease-out,
-  transform var(--dur-icon) ease-out}
-.brand:focus-visible .brand-mark{
-  background:var(--accent);transform:rotate(-4deg);
-}
+.brand-mark{transition:transform var(--dur-icon) ease-out}
+.brand:focus-visible .brand-mark{transform:rotate(-4deg)}
 
 /* --- 22.10 Botões: seta desliza, pressão no :active --- */
 .btn svg{transition:transform var(--dur-icon) ease-out}
@@ -1857,7 +1864,7 @@ html.js-reveal .split-ready.is-inview .word{
     transform:translateY(-2px);
   }
   .btn:active{transform:translateY(1px) scale(.98)}
-  .brand:hover .brand-mark{background:var(--accent);transform:rotate(-4deg)}
+  .brand:hover .brand-mark{transform:rotate(-4deg)}
   .section p a:hover,.faq-answer a:hover,.privacy-block a:hover,
   .note-small a:hover,.mono-line a:hover,.back-link:hover{
     background-size:100% 2px;
@@ -2057,7 +2064,6 @@ html.js-reveal .cta-panel.is-visible::after{
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
 }
 .site-header.is-scrolled::after{transform:scaleX(1)}
-.site-header.is-scrolled .brand-mark{background:var(--accent-deep)}
 .site-header.is-scrolled .brand-version{color:var(--ink-2)}
 .brand-version{transition:color var(--dur) ease-out}
 
@@ -2765,4 +2771,951 @@ a:active{color:var(--accent-deep);text-decoration-thickness:2px}
     grid-area:url;font-family:var(--font-mono);font-size:9pt;
   }
   a{color:#000}
+}
+
+/* ============================================================
+   26. Scroll experience (agente i) — cota, folha, sticky,
+   progresso, manifesto, empilhamento. CSS-first:
+   animation-timeline view()/scroll() em @supports; fora dele
+   (sem JS, sem suporte, reduced-motion, print, viewport de
+   captura full-page) vale o estado final. Só transform,
+   opacity e stroke-dashoffset animam. Sem scroll-jacking:
+   tudo acompanha a rolagem natural e pode ser interrompido.
+   ============================================================ */
+
+/* --- 26.1 Régua de progresso cobalto + scrollspy ÚNICO ---
+   A régua sob o header É o progresso (scroll()); a antiga
+   linha cheia do .is-scrolled sai, e o scrollspy indica só
+   no link (sublinhado cobalto) — seção não ganha borda nem
+   banda mais funda, p/ não haver dois indicadores. */
+.site-header.is-scrolled::after{transform:scaleX(0)}
+.scroll-progress{
+  position:absolute;left:0;right:0;bottom:-1px;height:3px;z-index:2;
+  background:var(--accent);transform-origin:left;transform:scaleX(0);
+  pointer-events:none;
+}
+.nav-link.is-active::after{background:var(--accent)}
+.section.is-current,.cta-section.is-current{border-top-color:var(--line)}
+.section--band.is-current{background-color:var(--band)}
+@media (max-width:1023px){
+  .js .nav-link.is-active{box-shadow:inset 3px 0 0 var(--accent)}
+}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .scroll-progress{
+      animation:scroll-progress linear both;
+      animation-timeline:scroll(root block);
+    }
+    @keyframes scroll-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+
+/* --- 26.2 Voltar ao topo ---
+   Sem suporte a scroll(): botão sempre visível (estado final).
+   Com suporte: surge depois de ~630px de rolagem. */
+.back-to-top{
+  position:fixed;right:16px;bottom:16px;z-index:90;
+  width:48px;height:48px;display:grid;place-items:center;
+  background:var(--surface);color:var(--ink);
+  border:1.5px solid var(--ink);border-radius:50%;
+  box-shadow:var(--offset-md);
+  transition:transform var(--dur) ease-out,background-color var(--dur) ease-out;
+}
+.back-to-top svg{width:20px;height:20px}
+.back-to-top:visited{color:var(--ink)}
+.back-to-top:hover{background:var(--surface-2)}
+.back-to-top:active{transform:translateY(1px) scale(.96)}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .back-to-top{
+      animation:back-to-top-in linear both;
+      animation-timeline:scroll(root block);
+      animation-range:0 900px;
+    }
+    @keyframes back-to-top-in{
+      0%,70%{opacity:0;transform:translateY(16px);visibility:hidden}
+      100%{opacity:1;transform:none;visibility:visible}
+    }
+  }
+}
+
+/* --- 26.3 Hero mobile com vida na 1ª tela ---
+   Cota vertical na margem (já nasce ~55% desenhada e completa
+   ao rolar), respiro menor p/ o comando espiar na 1ª tela e
+   dica de rolagem com linha que se desenha + chevron. */
+.hero-cota{
+  position:absolute;left:6px;top:24px;z-index:1;pointer-events:none;
+  width:14px;height:460px;max-height:72%;color:var(--accent);opacity:.55;
+}
+.hero-cota-path{stroke-dasharray:1;stroke-dashoffset:0}
+@media (min-width:768px){.hero-cota{left:14px}}
+@media (min-width:1200px){.hero-cota{left:24px}}
+@media (max-width:639px){
+  .hero{padding-top:24px}
+  .hero-grid{gap:var(--s5)}
+  .hero .lead{margin-top:var(--s3)}
+  .hero-actions{margin-top:var(--s5)}
+}
+.scroll-cue{
+  display:flex;align-items:center;gap:var(--s3);margin-top:var(--s5);
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);
+}
+.scroll-cue-line{
+  flex:0 1 72px;height:2px;background:var(--accent);transform-origin:left;
+}
+.scroll-cue svg{width:16px;height:16px;color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .scroll-cue-line{animation:cue-line 900ms var(--ease) 700ms backwards}
+  @keyframes cue-line{from{transform:scaleX(0)}}
+  .scroll-cue svg{animation:cue-bob 1.6s ease-in-out 1.6s infinite alternate}
+  @keyframes cue-bob{from{transform:translateY(0)}to{transform:translateY(4px)}}
+}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .hero-cota-path{
+      animation:hero-cota-draw linear both;
+      animation-timeline:scroll(root block);
+      animation-range:0 720px;
+    }
+    @keyframes hero-cota-draw{from{stroke-dashoffset:.45}to{stroke-dashoffset:0}}
+  }
+}
+
+/* --- 26.4 Reveal "folha que assenta" + máscara nos H2 ---
+   Folha: sobe 30px girando .7deg e assenta (sem blur).
+   Stagger pela posição no lote (--i do JS ou --stagger de
+   grade), deslocando o range da timeline — sem delay morto.
+   H2: palavra sobe de trás da máscara da linha (padding de
+   compensação p/ acento/cedilha/sublinhado não cortarem). */
+@keyframes reveal-in{
+  from{opacity:0;transform:translateY(30px) rotate(.7deg) scale(.985)}
+  to{opacity:1;transform:none}
+}
+@keyframes word-in{from{transform:translateY(112%)}to{transform:none}}
+.split-title .line{
+  overflow:hidden;padding:.1em .07em;margin:-.1em -.07em;
+}
+html.js-reveal .split-ready:not(.is-inview) .word{
+  opacity:1;transform:translateY(112%);filter:none;
+}
+html.js-reveal .split-ready.is-inview .word{
+  opacity:1;transform:none;filter:none;
+  transition:transform var(--dur-reveal) var(--ease);
+  transition-delay:calc(min(var(--i,0),10)*55ms);
+}
+.module-list>li:nth-child(3n+2),.example-grid>li:nth-child(3n+2){--stagger:1}
+.module-list>li:nth-child(3n),.example-grid>li:nth-child(3n){--stagger:2}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    [data-reveal]{
+      transform-origin:50% 100%;
+      animation-range:
+        entry calc(min(var(--i,var(--stagger,0)),5)*26px)
+        entry calc(190px + min(var(--i,var(--stagger,0)),5)*26px);
+    }
+    .split-title .word{animation-range:entry 0% entry 150px}
+  }
+}
+
+/* --- 26.5 Linha de cota dos 5 passos + checks que desenham ---
+   A tracejada cobalto dos passos agora se desenha pela
+   timeline da própria lista (vertical no mobile/desktop
+   storytelling, horizontal no tablet 3+2), por cima das
+   fichas e por baixo dos círculos numerados. Checks dos
+   pré-requisitos e do teste de fumaça idem (dashoffset). */
+.step{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-md);box-shadow:var(--offset-md);
+}
+.accordion[open] .accordion-summary,
+.accordion[open] .accordion-panel{background:transparent;box-shadow:none}
+.accordion[open] .accordion-summary{box-shadow:inset 3px 0 0 var(--accent)}
+.steps::before,.steps::after{z-index:2}
+.accordion-summary .step-number{position:relative;z-index:3}
+.prereq-list svg path,.smoke-title svg path{
+  stroke-dasharray:26;stroke-dashoffset:0;
+}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .steps::after{
+      animation:cota-y linear both;
+      animation-timeline:view();
+      animation-range:entry 5% cover 55%;
+    }
+    @keyframes cota-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    @keyframes cota-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @media (min-width:768px) and (max-width:1023px){
+      .steps::after{animation-name:cota-x}
+    }
+    .prereq-list svg path,.smoke-title svg path{
+      animation:check-draw linear both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 30%;
+    }
+    @keyframes check-draw{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+  }
+}
+
+/* --- 26.6 Sticky storytelling: Como funciona (≥1024) ---
+   Cabeçalho da prancha fica pinado à esquerda enquanto as
+   5 fichas passam à direita, assentando uma a uma sobre a
+   cota vertical. No mobile nada pina (sem armadilha). */
+@media (min-width:1024px){
+  #como-funciona .container{
+    display:grid;grid-template-columns:380px minmax(0,1fr);
+    column-gap:64px;align-items:start;
+  }
+  #como-funciona .section-head{
+    position:sticky;top:calc(var(--header-h) + 56px);
+    margin-bottom:0;max-width:none;
+  }
+  #como-funciona .steps{
+    grid-template-columns:minmax(0,1fr);gap:var(--s5);
+  }
+  #como-funciona .step,#como-funciona .step:nth-child(n+4){grid-column:auto}
+  #como-funciona .steps::before,#como-funciona .steps::after{
+    left:29px;right:auto;top:29px;bottom:29px;
+  }
+  #como-funciona .steps::before{
+    border-top:0;border-left:1px dashed var(--line-strong);
+  }
+  #como-funciona .steps::after{
+    border-top:0;border-left:2px dashed var(--accent);
+    transform-origin:top;
+  }
+  #como-funciona .accordion-summary{
+    grid-template-columns:44px minmax(0,1fr) 32px;
+    grid-template-areas:none;row-gap:0;align-items:center;
+  }
+  #como-funciona .accordion-summary .step-number,
+  #como-funciona .accordion-summary .step-title,
+  #como-funciona .accordion-icon{grid-area:auto}
+  #como-funciona .accordion-panel{
+    padding-left:calc(44px + var(--s3) + 8px);
+  }
+}
+@media (min-width:1280px){
+  #como-funciona .container{grid-template-columns:420px minmax(0,1fr)}
+}
+
+/* --- 26.7 Cards empilhando: Princípios (3 ≤ 5) ---
+   Cada princípio gruda sob o header com deslocamento de
+   12px, o próximo cobre o anterior deixando a borda à
+   vista. Exemplos (6) fica em grade c/ stagger — empilhar
+   6 esconderia conteúdo demais. */
+.principle-grid{display:block;border-bottom:0}
+.principle-card{
+  position:sticky;z-index:1;
+  top:calc(var(--header-h) + 18px + var(--stack,0)*12px);
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-md);box-shadow:var(--offset-md);
+  padding:24px 20px;margin:0 auto var(--s5);
+}
+.principle-card:nth-child(2){--stack:1;z-index:2}
+.principle-card:nth-child(3){--stack:2;z-index:3;margin-bottom:0}
+.principle-card::after{display:none} /* régua marginal some no empilhamento */
+@media (min-width:1024px){
+  .principle-card{padding:32px 28px}
+  .example-grid{row-gap:var(--s5)}
+  .example-card{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r-md);box-shadow:var(--offset-md);
+    padding:24px;height:100%;
+  }
+}
+
+/* --- 26.8 Manifesto: tinta palavra a palavra ---
+   Cada palavra entra de 13% p/ 100% de opacidade no seu
+   trecho da entrada do parágrafo. Sem suporte/reduced/
+   print: texto cheio desde o início. */
+.manifesto{
+  margin-top:var(--s12);max-width:26ch;
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(1.625rem,1.3rem + 1.6vw,2.375rem);line-height:1.25;
+  color:var(--ink);text-wrap:balance;
+}
+.mword--accent{color:var(--signal);font-style:italic}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .mword{
+      animation:ink-in linear both;
+      animation-timeline:view();
+      animation-range:
+        entry calc(4% + var(--i,0)*3.4%)
+        entry calc(22% + var(--i,0)*3.4%);
+    }
+    @keyframes ink-in{from{opacity:.13}to{opacity:1}}
+  }
+}
+
+/* --- 26.9 Parallax contido da pauta ---
+   Banda: ±10px na travessia (era ±14). Hero mantém o drift
+   lento de 1 tile. Nada mais se desloca em parallax. */
+@keyframes pauta-drift{
+  from{transform:translate(-50%,-10px)}
+  to{transform:translate(-50%,10px)}
+}
+
+/* --- 26.10 Correções de auditoria: instalação e 768px ---
+   Instalação ≥1024: linhas explícitas da grade — pré-
+   requisitos na linha 1 (largura inteira), índice sticky e
+   passos na linha 2. Antes o índice caía na linha 1 e, ao
+   grudar, sobrepunha o bloco de pré-requisitos. */
+@media (min-width:1024px){
+  .prereq-block{grid-row:1}
+  .install-index{
+    grid-row:2;z-index:2;background:var(--band);
+    padding-bottom:var(--s4);
+  }
+  .install-main{grid-row:2}
+}
+/* 768–1023 (tablet): coluna de leitura centrada em vez de
+   mobile esticado de borda a borda; fatos em 4 colunas. */
+@media (min-width:768px) and (max-width:1023px){
+  .hero-grid{max-width:680px;margin-inline:auto}
+  .section-head{max-width:640px}
+  .install-layout,.faq-layout{max-width:760px;margin-inline:auto}
+  .example-grid,.principle-grid,.quality-block,.manifesto{
+    max-width:760px;margin-inline:auto;
+  }
+  .manifesto{margin-top:var(--s12)}
+  .facts-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fact{padding:var(--s6) var(--s4);border-top:0}
+  .fact:nth-child(n+2){border-left:1px solid var(--line)}
+  .fact:first-child{padding-left:0}
+  .fact:last-child{padding-right:0}
+}
+
+/* --- 26.11 Estados finais garantidos ---
+   Viewport altíssima = captura full-page (a página inteira
+   vira a "tela"): reveal nenhum pode deixar seção em
+   branco. Print/reduced-motion idem, com sticky desligado. */
+@media (min-height:2000px){
+  [data-reveal],.split-title .word,.mword,
+  .section::before,.cta-section::before,.facts::before,
+  .section::after,.cta-section::after,
+  .cta-panel::before,.cta-panel::after{
+    animation:none!important;opacity:1!important;transform:none!important;
+  }
+  .cta-panel::after{opacity:.92!important;transform:rotate(-8deg)!important}
+  .steps::after{animation:none!important;transform:none!important}
+  .hero-cota-path,.prereq-list svg path,.smoke-title svg path{
+    animation:none!important;stroke-dashoffset:0!important;
+  }
+  .back-to-top{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .scroll-progress{display:none}
+  .back-to-top{animation:none;opacity:1;transform:none;visibility:visible}
+  .hero-cota-path,.prereq-list svg path,.smoke-title svg path{
+    animation:none;stroke-dashoffset:0;
+  }
+  .steps::after{animation:none;transform:none}
+  .mword{animation:none;opacity:1}
+  .scroll-cue-line,.scroll-cue svg{animation:none;transform:none}
+  [data-reveal],.split-title .word{animation:none;opacity:1;transform:none}
+}
+@media (forced-colors:active){
+  .scroll-progress{background:Highlight;forced-color-adjust:none}
+  .back-to-top{border:1px solid ButtonText}
+  .hero-cota{color:Highlight;opacity:1}
+  .principle-card,.step,.example-card{border:1px solid ButtonText}
+}
+@media print{
+  .scroll-progress,.back-to-top,.scroll-cue,.hero-cota{display:none!important}
+  [data-reveal],.split-title .word,.mword{
+    animation:none!important;opacity:1!important;transform:none!important;
+  }
+  .steps::after{animation:none!important;transform:none!important}
+  .prereq-list svg path,.smoke-title svg path{
+    animation:none!important;stroke-dashoffset:0!important;
+  }
+  .principle-card,#como-funciona .section-head,.install-index{
+    position:static!important;
+  }
+  .principle-card,.step,.example-card{box-shadow:none}
+  #como-funciona .container{display:block}
+}
+
+/* 26.12 Correção pós-render: timeline nomeada no pai.
+   Palavra como sujeito da própria view() entrava de uma vez
+   (stagger nulo) e o range em px não completava; quem manda
+   é o título/parágrafo inteiro, palavras só deslocam o range. */
+.split-title .line{padding:.12em .07em;margin:-.06em -.07em}
+@media (min-width:768px) and (max-width:1023px){
+  .hero h1{max-width:18ch;font-size:3.25rem}
+  .hero .lead{max-width:52ch}
+}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .split-title{view-timeline-name:--split-title}
+    .split-title .word{
+      animation-timeline:--split-title;
+      animation-range:
+        entry calc(2% + min(var(--i,0),10)*4%)
+        entry calc(42% + min(var(--i,0),10)*4%);
+    }
+    .hero .hero-title .word{animation-timeline:auto}
+    .manifesto{view-timeline-name:--manifesto}
+    .mword{
+      animation-timeline:--manifesto;
+      animation-range:
+        entry calc(6% + var(--i,0)*3.2%)
+        entry calc(26% + var(--i,0)*3.2%);
+    }
+    .prereq-list li,.smoke-card{view-timeline-name:--check}
+    .prereq-list svg path,.smoke-title svg path{
+      animation-timeline:--check;
+      animation-range:entry 15% entry 95%;
+    }
+  }
+}
+
+/* 26.13 Ranges em cover: tinta/máscara acompanham ~meia tela
+   de rolagem, não só os ~100px da fase entry. */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .split-title .word{
+      animation-range:
+        cover calc(min(var(--i,0),10)*1.2%)
+        cover calc(12% + min(var(--i,0),10)*1.2%);
+    }
+    .mword{
+      animation-range:
+        cover calc(var(--i,0)*1.6%)
+        cover calc(18% + var(--i,0)*1.6%);
+    }
+  }
+}
+
+/* 26.14 Full-page sem seção em branco: a captura full-page
+   não muda a viewport (min-height não dispara nela), então
+   o estado inicial do reveal é parcial, nunca invisível —
+   folha a 28% de opacidade, palavra a 58% da máscara, cota
+   12% pré-desenhada. Rolando, o gesto continua óbvio; na
+   captura/print, tudo legível. */
+@keyframes reveal-in{
+  from{opacity:.28;transform:translateY(30px) rotate(.7deg) scale(.985)}
+  to{opacity:1;transform:none}
+}
+@keyframes word-in{from{transform:translateY(58%)}to{transform:none}}
+html.js-reveal .split-ready:not(.is-inview) .word{transform:translateY(58%)}
+@keyframes cota-y{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
+@keyframes cota-x{from{transform:scaleX(.12)}to{transform:scaleX(1)}}
+@keyframes check-draw{from{stroke-dashoffset:12}to{stroke-dashoffset:0}}
+@keyframes seam-in{from{transform:scaleX(.18)}}
+@keyframes ink-in{from{opacity:.22}to{opacity:1}}
+@media (max-width:480px){
+  .hero{padding-top:18px}
+  .hero .lead{font-size:17px;line-height:1.52}
+  .hero-actions .btn{min-height:48px}
+  .scroll-cue{margin-top:var(--s4)}
+}
+@media (max-width:480px){
+  .scroll-cue{white-space:nowrap;font-size:11px}
+  .scroll-cue-line{flex-basis:40px}
+}
+
+/* 26.15 Sem JS = estado final em tudo (as timelines de
+   scroll só ligam com html.js, posto pelo app.js). */
+html:not(.js) [data-reveal],html:not(.js) .split-title .word,
+html:not(.js) .mword,html:not(.js) .section::before,
+html:not(.js) .cta-section::before,html:not(.js) .facts::before,
+html:not(.js) .section::after,html:not(.js) .cta-section::after{
+  animation:none!important;opacity:1!important;transform:none!important;
+}
+html:not(.js) .steps::after{animation:none!important;transform:none!important}
+html:not(.js) .hero-cota-path,html:not(.js) .prereq-list svg path,
+html:not(.js) .smoke-title svg path{
+  animation:none!important;stroke-dashoffset:0!important;
+}
+html:not(.js) .scroll-progress{display:none}
+html:not(.js) .back-to-top,
+.back-to-top{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){
+  .back-to-top{animation:none!important;opacity:1!important;visibility:visible!important;transform:none!important}
+}
+html:not(.js) .back-to-top{animation:none!important;opacity:1!important;visibility:visible!important;transform:none!important}
+
+/* ============================================================
+   27. Hero com vida na 1ª tela + ritmo do miolo (agente k)
+   Conceito: a prancheta se prova na primeira tela — demo viva
+   compacta do roteamento (tarefa → roteador → 3 módulos →
+   selo verificado) entre o lead e os CTAs no mobile/tablet,
+   onde o diagrama completo só aparece abaixo da dobra.
+   No desktop o diagrama já está ao lado do texto: a demo some
+   p/ não duplicar. Miolo: cada prancha ganha composição,
+   escala ou cor própria (número-fantasma, catálogo deslocado,
+   cota de tokens desenhada, ficha em destaque, regras com
+   tinta própria) sem esconder conteúdo nem travar a rolagem.
+   Animações só sob html.js + no-preference; sem JS/reduced/
+   print vale o estado final legível. Só transform/opacity/
+   dashoffset. Ícones com teto explícito próprio.
+   ============================================================ */
+
+/* --- 27.1 Logo e selo com presença --- */
+.brand-mark{width:40px;height:40px}
+.brand-mark svg{width:40px;height:40px;max-width:40px;max-height:40px}
+.brand-name{font-size:clamp(16px,4.4vw,18px)}
+.footer-seal .seal-verified{width:56px;height:56px;max-width:56px;max-height:56px}
+.footer-brand .brand-mark{width:44px;height:44px}
+.footer-brand .brand-mark svg{width:44px;height:44px;max-width:44px;max-height:44px}
+
+/* --- 27.2 Demo viva compacta do roteador (<1024) --- */
+.hero-live{
+  margin-top:var(--s5);padding:12px 14px 14px;
+  background:var(--surface);border:1.5px solid var(--ink);
+  border-radius:var(--r-md);box-shadow:var(--offset-md);
+}
+.hero-live-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:var(--s3);padding-bottom:10px;margin-bottom:12px;
+  border-bottom:1px dashed var(--line-strong);
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--signal);
+}
+.hero-live-badge{
+  flex:none;padding:3px 8px;border:1px solid var(--accent);
+  border-radius:var(--r-pill);color:var(--accent-deep);
+  letter-spacing:.04em;text-transform:none;font-size:11px;
+  background:rgba(30,64,216,.06);
+}
+.hero-live-flow{
+  display:grid;align-items:center;column-gap:8px;row-gap:10px;
+  grid-template-columns:minmax(0,1.15fr) minmax(18px,.5fr) minmax(0,1fr) auto;
+  grid-template-areas:"tarefa trilho roteador selo" "chips chips chips chips";
+}
+.hero-live-node{
+  display:block;min-width:0;padding:8px 10px;
+  border:1px solid var(--line-strong);border-radius:var(--r-sm);
+  background:var(--paper);
+}
+.hero-live-node--task{grid-area:tarefa}
+.hero-live-node--router{
+  grid-area:roteador;border:1.5px solid var(--ink);background:var(--band);
+}
+.hero-live-node small{
+  display:block;font-family:var(--font-mono);font-size:10px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+}
+.hero-live-node strong{
+  display:block;margin-top:1px;font-size:13px;line-height:1.3;
+  font-weight:700;color:var(--ink);overflow-wrap:break-word;
+}
+.hero-live-track{
+  grid-area:trilho;position:relative;height:2px;min-width:18px;
+  background-image:linear-gradient(90deg,var(--accent) 55%,transparent 45%);
+  background-size:8px 2px;background-repeat:repeat-x;
+  container-type:inline-size;
+}
+.hero-live-dot{
+  position:absolute;left:0;top:50%;width:9px;height:9px;
+  margin-top:-4.5px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 3px rgba(30,64,216,.18);
+}
+.hero-live-seal{
+  grid-area:selo;display:flex;flex-direction:column;align-items:center;
+  gap:1px;flex:none;
+}
+.hero-live-seal svg{width:48px;height:48px;max-width:48px;max-height:48px}
+.hero-live-seal small{
+  font-family:var(--font-mono);font-size:9px;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--signal);
+}
+.hero-live-chips{grid-area:chips;display:flex;gap:6px}
+.hero-live-chip{
+  flex:1 1 0;display:flex;align-items:center;justify-content:center;
+  min-width:0;padding:6px 4px;text-align:center;
+  border:1px solid var(--accent);border-radius:var(--r-pill);
+  background:rgba(30,64,216,.05);color:var(--accent-deep);
+  font-family:var(--font-mono);font-size:11px;line-height:1.25;
+}
+@media (min-width:1024px){.hero-live{display:none}}
+/* Movimento da demo: ponto viaja a trilha, chips acendem em
+   sequência, selo carimba uma vez e o check se desenha.
+   Gate html.js: sem JS a demo já nasce no estado final. */
+@media (prefers-reduced-motion:no-preference){
+  html.js .hero-live-dot{animation:live-dot 2.6s var(--ease) infinite}
+  @keyframes live-dot{
+    0%{transform:translateX(0);opacity:0}
+    12%{opacity:1}
+    72%{transform:translateX(calc(100cqw - 9px));opacity:1}
+    88%,100%{transform:translateX(calc(100cqw - 9px));opacity:0}
+  }
+  html.js .hero-live-chip{animation:live-chip 3.9s ease-in-out infinite}
+  html.js .hero-live-chip:nth-child(2){animation-delay:1.3s}
+  html.js .hero-live-chip:nth-child(3){animation-delay:2.6s}
+  @keyframes live-chip{
+    0%,100%{background:rgba(30,64,216,.05);transform:translateY(0)}
+    10%,26%{background:rgba(30,64,216,.16);transform:translateY(-2px)}
+    42%{background:rgba(30,64,216,.05);transform:translateY(0)}
+  }
+  html.js .hero-live-seal{animation:live-stamp 640ms var(--ease) 900ms backwards}
+  @keyframes live-stamp{
+    from{opacity:0;transform:scale(1.6) rotate(-10deg)}
+    to{opacity:1;transform:none}
+  }
+  html.js .hero-live .seal-check{
+    stroke-dasharray:40;animation:live-check 520ms var(--ease) 1.25s backwards;
+  }
+  @keyframes live-check{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+  html.js .hero-live-node--router{animation:live-router 2.6s ease-in-out infinite}
+  @keyframes live-router{
+    0%,55%,100%{box-shadow:0 0 0 0 rgba(30,64,216,0)}
+    72%,88%{box-shadow:0 0 0 3px rgba(30,64,216,.18)}
+  }
+}
+
+/* --- 27.3 Hero mobile enxuto: demo + CTA na 1ª tela ---
+   Título e lead menores no celular (a escala grande volta no
+   desktop), CTAs lado a lado a partir de 360px e a dica de
+   rolagem sai onde a demo já mostra o diagrama resumido. */
+@media (max-width:1023px){.scroll-cue{display:none}}
+@media (max-width:639px){
+  .hero{padding-top:16px;padding-bottom:40px}
+  .hero h1{font-size:clamp(2.125rem,9.6vw,2.625rem);line-height:1.06;max-width:none}
+  .hero .lead{font-size:16.5px;line-height:1.52;margin-top:10px}
+  .hero-live{margin-top:14px}
+  .hero-actions{margin-top:16px;gap:10px}
+  .hero-proof{margin-top:12px}
+}
+@media (min-width:360px) and (max-width:639px){
+  .hero-actions{flex-wrap:nowrap}
+  .hero-actions .btn--primary{flex:1.15 1 0;padding-inline:12px}
+  .hero-actions .btn--secondary{flex:1 1 0;padding-inline:12px}
+  .hero-actions .btn{font-size:15px;white-space:nowrap}
+}
+@media (min-width:640px) and (max-width:1023px){
+  .hero{padding-top:36px}
+  .hero h1{font-size:3rem}
+  .hero-live{padding:16px 20px 18px}
+  .hero-live-flow{
+    grid-template-columns:minmax(0,1fr) minmax(28px,.6fr) minmax(0,1fr) minmax(0,1.4fr) auto;
+    grid-template-areas:"tarefa trilho roteador chips selo";
+  }
+  .hero-live-chips{flex-direction:column;gap:5px}
+  .hero-live-chip{flex:none;justify-content:flex-start;padding:4px 10px}
+  .hero-live-seal svg{width:56px;height:56px;max-width:56px;max-height:56px}
+}
+
+/* --- 27.4 Fatos em cobalto: quebra de cor logo após o hero --- */
+.facts{
+  background-color:var(--accent);
+  background-image:var(--pontos-escuros);background-size:22px 22px;
+  border-block-color:var(--accent-deep);
+}
+.facts .fact-number{color:var(--on-ink)}
+.facts .fact-label{color:var(--on-ink-blue)}
+.facts .fact{border-color:rgba(247,245,239,.28)}
+.marquee{background:var(--surface-2)}
+
+/* --- 27.5 Número-fantasma da prancha + guia tracejada ---
+   Cada cabeçalho ganha o número da prancha em contorno atrás
+   do título (lado alterna) e uma guia tracejada que sai da
+   margem — escala e composição variam sem tocar no texto. */
+.section-head::before{
+  position:absolute;top:-.32em;right:0;z-index:0;pointer-events:none;
+  font-family:var(--font-display);font-weight:600;line-height:1;
+  font-size:clamp(5.5rem,14vw,9rem);color:rgba(30,64,216,.07);
+  -webkit-text-stroke:1.5px rgba(30,64,216,.22);
+}
+.section-head>*{position:relative;z-index:1}
+#como-funciona .section-head::before{content:"01"}
+#modulos .section-head::before{content:"02";right:auto;left:0;color:rgba(169,52,13,.06);-webkit-text-stroke-color:rgba(169,52,13,.24)}
+#roteador .section-head::before{content:"03"}
+#instalacao .section-head::before{content:"04";right:auto;left:0}
+#exemplos .section-head::before{content:"05";color:rgba(169,52,13,.06);-webkit-text-stroke-color:rgba(169,52,13,.24)}
+#principios .section-head::before{content:"06";right:auto;left:0}
+#faq .section-head::before{content:"07"}
+.section-head .eyebrow::after{
+  content:"";display:block;margin-top:10px;height:0;
+  border-top:1.5px dashed var(--line-strong);width:min(180px,42%);
+}
+#modulos .section-head .eyebrow::after,
+#instalacao .section-head .eyebrow::after,
+#principios .section-head .eyebrow::after{margin-left:auto}
+
+/* --- 27.6 Composição alternada dos cabeçalhos ---
+   Catálogo e regras deslocam o cabeçalho p/ a direita;
+   exemplos e FAQ mudam de escala. Como funciona já é sticky
+   à esquerda e instalação já tem trilho — ficam como estão. */
+@media (min-width:768px){
+  #modulos .section-head,#principios .section-head{
+    margin-left:auto;text-align:right;
+  }
+  #modulos .section-head .lead,#principios .section-head .lead{margin-left:auto}
+  #modulos .section-head .eyebrow,#principios .section-head .eyebrow{text-align:right}
+  #exemplos .section-title{font-size:clamp(2.375rem,1.9rem + 2.6vw,3.5rem)}
+  #faq .section-head{max-width:560px}
+  #faq .section-title{font-size:clamp(1.875rem,1.5rem + 1.8vw,2.5rem)}
+  #roteador .section-head{max-width:860px}
+}
+.section--catalogo{padding-block:clamp(5rem,3.5rem + 5vw,7.5rem)}
+.section--fichas,.section--anotacao{padding-block:clamp(3.75rem,2.75rem + 4vw,5.5rem)}
+
+/* --- 27.7 Catálogo de módulos: papel que levanta --- */
+.module-row{transition:transform var(--dur) ease-out,background-color var(--dur) ease-out,box-shadow var(--dur) ease-out}
+@media (hover:hover) and (pointer:fine){
+  .module-row:hover{
+    background:var(--surface);transform:translateY(-2px) rotate(-.25deg);
+    box-shadow:var(--offset-md);
+  }
+  .module-list>li:nth-child(even) .module-row:hover{transform:translateY(-2px) rotate(.25deg)}
+}
+.module-list>li:nth-child(4n+1) .module-number{color:var(--accent)}
+.module-list>li:nth-child(4n+3) .module-icon{color:var(--signal)}
+
+/* --- 27.8 Cota de tokens desenhada na tabela --- */
+.token-bar{
+  display:block;margin-top:6px;margin-left:auto;width:88px;height:6px;
+  border:1px solid var(--line-strong);border-radius:3px;
+  background:var(--paper);overflow:hidden;
+}
+.token-bar>span{
+  display:block;height:100%;width:var(--w,0);
+  background:var(--accent);transform-origin:right;
+}
+.token-bar--xl>span{
+  background:repeating-linear-gradient(45deg,var(--signal) 0 5px,rgba(169,52,13,.35) 5px 10px);
+}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    html.js .token-bar>span{
+      animation:token-fill linear both;animation-timeline:view();
+      animation-range:entry 10% entry 90%;
+    }
+    @keyframes token-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+#roteador .table-wrap{box-shadow:var(--offset-lg)}
+#roteador .note-grid .info-block:first-child{border-top:3px solid var(--accent)}
+#roteador .note-grid .info-block:last-child{border-top:3px solid var(--signal)}
+
+/* --- 27.9 Exemplos: primeira ficha em destaque --- */
+.example-grid>li:first-child .example-card{
+  border:1.5px solid var(--ink);box-shadow:var(--offset-lg);
+  background:linear-gradient(rgba(30,64,216,.05),rgba(30,64,216,.05)),var(--surface);
+}
+.example-grid>li:first-child .example-quote{
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(1.375rem,1.15rem + 1vw,1.75rem);line-height:1.3;
+}
+@media (min-width:1280px){
+  .example-grid>li:first-child{grid-column:1 / -1}
+  .example-grid>li:first-child .example-card{padding:32px}
+}
+@media (hover:hover) and (pointer:fine){
+  .example-card{transition:transform var(--dur) ease-out,box-shadow var(--dur) ease-out}
+  .example-grid>li:nth-child(odd) .example-card:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:var(--shadow-hover)}
+  .example-grid>li:nth-child(even) .example-card:hover{transform:translateY(-3px) rotate(.4deg);box-shadow:var(--shadow-hover)}
+}
+
+/* --- 27.10 Princípios: cada regra com a sua tinta --- */
+.principle-card:nth-child(1){background:var(--surface)}
+.principle-card:nth-child(2){background:#EEF1FE;border-color:rgba(30,64,216,.35)}
+.principle-card:nth-child(3){background:#FBEEE7;border-color:rgba(169,52,13,.35)}
+.principle-card:nth-child(2) .principle-icon{color:var(--accent)}
+.principle-card:nth-child(3) .principle-icon{color:var(--signal)}
+.manifesto{border-left:3px solid var(--signal);padding-left:var(--s5)}
+
+/* --- 27.11 FAQ e instalação: hover de papel contido --- */
+@media (hover:hover) and (pointer:fine){
+  .faq-item{transition:background-color var(--dur) ease-out}
+  .faq-item:hover{background:rgba(255,254,250,.65)}
+  .install-step .code-block{transition:transform var(--dur) ease-out,box-shadow var(--dur) ease-out}
+  .install-step .code-block:hover{transform:translateY(-2px);box-shadow:var(--offset-md)}
+}
+
+/* --- 27.12 Estados finais: reduced, sem JS, print, forced --- */
+@media (prefers-reduced-motion:reduce){
+  .hero-live-dot,.hero-live-chip,.hero-live-seal,
+  .hero-live .seal-check,.hero-live-node--router,.token-bar>span{
+    animation:none!important;transform:none!important;opacity:1!important;
+  }
+  .hero-live .seal-check{stroke-dashoffset:0!important}
+}
+html:not(.js) .hero-live-dot,html:not(.js) .hero-live-chip,
+html:not(.js) .hero-live-seal,html:not(.js) .token-bar>span{
+  animation:none!important;transform:none!important;opacity:1!important;
+}
+@media (forced-colors:active){
+  .facts{background:Canvas;border-block:1px solid ButtonText}
+  .facts .fact-number,.facts .fact-label{color:CanvasText}
+  .hero-live,.hero-live-node,.hero-live-chip{border:1px solid ButtonText}
+  .section-head::before{display:none}
+  .token-bar{border:1px solid ButtonText}
+  .token-bar>span{background:Highlight;forced-color-adjust:none}
+}
+@media print{
+  .hero-live{display:none!important}
+  .section-head::before{display:none}
+  .facts{background:#fff}
+  .facts .fact-number,.facts .fact-label{color:#000}
+  .token-bar>span{animation:none!important;transform:none!important}
+}
+
+/* 27.13 Correção pós-render: demo compacta a 320px (selo vira
+   carimbo no canto, nós ganham largura, nada quebra no meio
+   da palavra) e número-fantasma sem colidir com o eyebrow. */
+@media (max-width:639px){
+  .hero-live{margin-top:24px;padding:12px}
+  .hero-live-head{flex-wrap:nowrap;padding-bottom:8px;margin-bottom:10px;padding-right:58px}
+  .hero-live-kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero-live-badge{font-size:10.5px;padding:2px 7px}
+  .hero-live-flow{
+    grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);
+    grid-template-areas:"tarefa trilho roteador" "chips chips chips";
+    row-gap:8px;
+  }
+  .hero-live-node{padding:7px 9px}
+  .hero-live-node strong{font-size:12.5px;overflow-wrap:normal}
+  .hero-live-seal{
+    position:absolute;top:-18px;right:8px;z-index:3;
+    background:rgba(247,245,239,.94);border-radius:10px;padding:2px 4px 0;
+  }
+  .hero-live-seal svg{width:42px;height:42px;max-width:42px;max-height:42px}
+  .hero-live-chip{padding:5px 2px;font-size:10.5px;white-space:nowrap}
+}
+@media (max-width:359px){
+  .hero h1{font-size:2.05rem}
+  .hero .lead{font-size:16px}
+  .hero-live-head{padding-right:52px}
+  .hero-live-kicker{letter-spacing:.08em}
+}
+#roteador .section-head{max-width:min(860px,100%)}
+@media (max-width:767px){
+  .section-head::before{
+    font-size:4.75rem;top:-.18em;right:0;left:auto;
+  }
+  #modulos .section-head::before,#instalacao .section-head::before,
+  #principios .section-head::before{right:0;left:auto}
+  .section-head .eyebrow{max-width:calc(100% - 92px)}
+}
+@media (min-width:768px){
+  #modulos .section-head::before,#instalacao .section-head::before,
+  #principios .section-head::before{top:.05em}
+}
+
+/* 27.14 Selo no canto do cabeçalho da demo (não sobre o nó
+   do roteador): item absoluto da grade ancora no fluxo, daí
+   o top negativo cobrindo a faixa do cabeçalho. */
+@media (max-width:639px){
+  .hero-live-head{justify-content:flex-start;gap:10px;padding-right:64px}
+  .hero-live-seal{top:-56px;right:-2px}
+}
+
+/* 27.15 Ajustes finos: badge some a 320 (kicker inteiro) e
+   eyebrow longo não quebra por causa do número-fantasma. */
+@media (max-width:359px){.hero-live-badge{display:none}}
+@media (max-width:767px){.section-head .eyebrow{max-width:none}}
+
+/* 27.16 Responsividade/a11y (auditoria M): contraste do rótulo
+   sobre a faixa azul (4,02:1 -> 4,7:1), alvo mínimo de 44px nos
+   links curtos de nav/rodapé (FAQ media 29-39px de largura) e
+   área de toque dos links inline de prosa sem mexer no layout
+   (padding compensado por margem negativa; sublinhado volta
+   p/ junto do texto). */
+.facts .fact-label{color:#CDD9FF}
+.nav-link,.footer-links a{min-width:44px}
+main p a:not(.btn){
+  padding-block:.85em;margin-block:-.85em;
+  background-position:0 calc(100% - .85em);
+}
+
+/* ============================================================
+   27.17 Correção pós-julgamento (landing)
+   1) rodapé legal com respiro p/ o voltar-ao-topo fixo;
+   2) código cortado no mobile ganha dica + barra visível;
+   3) CTA desktop em duas colunas, selo pousado na linha;
+   4) pills da demo no tamanho do texto (768) e selos dentro
+      da borda no mobile; 5) paths dos módulos sem quebra
+      no hífen a 1280.
+   ============================================================ */
+
+/* 1) O botão fixo (48px, right/bottom 16) nunca cobre o texto
+   legal: a base do rodapé reserva a faixa dele à direita. */
+.footer-base{padding-right:76px}
+
+/* 2) Affordance do código rolável: dica no cabeçalho do bloco
+   (só onde o corte acontece) + barra de rolagem sempre visível
+   e brilho de borda mais forte no lado que continua. */
+@media (max-width:639px){
+  .code-header::after{
+    content:"deslize para ver o resto";
+    flex:1 1 100%;order:3;text-align:right;
+    font-family:var(--font-mono);font-size:11px;line-height:1.4;
+    letter-spacing:.06em;color:var(--code-amber);
+  }
+  .code-body{
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,196,107,.75) rgba(242,245,247,.14);
+    background-image:
+      linear-gradient(90deg,var(--code-bg) 30%,rgba(20,32,46,0)),
+      linear-gradient(270deg,var(--code-bg) 30%,rgba(20,32,46,0)),
+      linear-gradient(90deg,rgba(242,245,247,.30),rgba(242,245,247,0)),
+      linear-gradient(270deg,rgba(255,196,107,.70),rgba(255,196,107,0));
+    background-size:36px 100%,36px 100%,20px 100%,30px 100%;
+  }
+  .code-body::-webkit-scrollbar{height:6px}
+  .code-body::-webkit-scrollbar-track{background:rgba(242,245,247,.14);border-radius:3px}
+  .code-body::-webkit-scrollbar-thumb{background:rgba(255,196,107,.75);border-radius:3px}
+}
+
+/* 3) CTA final: texto à esquerda, ações na coluna direita —
+   sem metade vazia; o selo cresce e pousa sobre a linha de
+   fecho, logo abaixo das ações, com faixa própria no painel. */
+@media (min-width:1024px){
+  .cta-panel{
+    display:grid;align-items:start;
+    grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);
+    column-gap:64px;padding-bottom:104px;
+  }
+  .cta-panel .eyebrow{grid-column:1 / -1}
+  .cta-title{grid-column:1}
+  .cta-text{grid-column:1}
+  .cta-actions{
+    grid-column:2;grid-row:2 / span 2;align-self:end;
+    flex-direction:column;align-items:stretch;margin-top:0;
+  }
+  .cta-actions .btn{justify-content:center}
+  .cta-panel::after{width:84px;height:50px;right:64px;bottom:10px}
+}
+
+/* 4a) Demo a 768: pills medem o próprio texto, sem esticar
+   pela coluna; a coluna dos chips encolhe p/ o conteúdo. */
+@media (min-width:640px) and (max-width:1023px){
+  .hero-live-flow{
+    grid-template-columns:minmax(0,1fr) minmax(28px,.6fr) minmax(0,1fr) auto auto;
+  }
+  .hero-live-chips{align-items:flex-start}
+  .hero-live-chip{width:auto;padding:4px 12px;white-space:nowrap}
+}
+
+/* 4b) Selos dentro da borda no mobile: o VERIFICADO da demo
+   ganha faixa própria no cabeçalho (altura reservada) e o
+   carimbo do painel pousa numa faixa de assinatura interna,
+   sem pendurar sobre a borda nem cobrir o rodapé do diagrama. */
+@media (max-width:639px){
+  .hero-live-head{min-height:56px;align-items:center}
+  /* O absoluto ancora na caixa do fluxo (79px abaixo do topo
+     da demo: padding + cabeçalho de 56 + margem); -71 pousa o
+     selo a 8px do topo, dentro da borda e fora dos nós. */
+  .hero-live-seal{grid-area:auto;top:-71px;right:10px}
+}
+@media (max-width:1023px){
+  .router-panel{padding-bottom:64px}
+  .hero-stamp{bottom:14px;right:14px}
+  .router-panel::after{bottom:14px;right:14px}
+}
+
+/* 5) Paths a 1280: painel/módulos com respiros menores e fonte
+   um degrau abaixo fazem "API-INTELLIGENCE.md" (e o vizinho
+   "SOFTWARE-ENGINEERING.md") caber inteiro após a barra —
+   quebra só no <wbr>, nunca no hífen. */
+@media (min-width:1280px){
+  .router-panel{padding:20px}
+  .router-modules{gap:8px}
+  .router-panel .router-modules .router-box{padding:12px 10px}
+  .router-modules .router-box-meta{font-size:10px;letter-spacing:-.07em}
 }

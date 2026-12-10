@@ -1,9 +1,11 @@
 ---
-name: engineering-creative-ai
-description: "Use para tarefas técnicas e criativas com entrega verificável: engenharia reversa autorizada (APK, binário, protocolo), desenvolvimento de software e decisões de arquitetura/operação, Android, APIs e integrações, segurança defensiva, criação/revisão de sites (ícones Lucide, LGPD e banner de cookies, acessibilidade, SEO, 3D cinematográfico), privacidade/LGPD, vídeo, análise de imagem, documentos/PDF, pesquisa técnica ou comercial, QA e avaliação de skills/MCPs/plugins de terceiros. Não use para conversa casual, redação ou tradução genérica sem componente do mapa acima, aconselhamento jurídico/médico/financeiro definitivo, exploração ou engenharia reversa sem autorização, spam ou abuso; se uma skill especializada dedicada cobrir melhor a tarefa, prefira ela."
+name: planta-azul
+description: "Planta Azul (formerly engineering-creative-ai). Use para tarefas técnicas e criativas com entrega verificável: engenharia reversa autorizada (APK, binário, protocolo), desenvolvimento de software e decisões de arquitetura/operação, Android, APIs e integrações, segurança defensiva, criação/revisão de sites (ícones Lucide, LGPD e banner de cookies, acessibilidade, SEO, 3D cinematográfico), privacidade/LGPD, vídeo, análise de imagem, documentos/PDF, pesquisa técnica ou comercial, QA e avaliação de skills/MCPs/plugins de terceiros. Não use para conversa casual, redação ou tradução genérica sem componente do mapa acima, aconselhamento jurídico/médico/financeiro definitivo, exploração ou engenharia reversa sem autorização, spam ou abuso; se uma skill especializada dedicada cobrir melhor a tarefa, prefira ela."
 ---
 
-# ENGINEERING CREATIVE AI — Master Skill 3.2.0
+# PLANTA AZUL — Master Skill 3.2.0
+
+_Desenhe na prancheta. Prove na tela._
 
 ## Missão
 

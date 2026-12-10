@@ -1,7 +1,7 @@
 # Portabilidade — usar a Skill em outros clientes de IA
 
 Versão do pacote: **3.2.0** (2026-12-09). Este documento diz como levar a
-Engineering Creative AI para clientes diferentes sem duplicar regras: a fonte
+Planta Azul para clientes diferentes sem duplicar regras: a fonte
 única continua sendo [`../SKILL.md`](../SKILL.md) (entrada e princípios) +
 [`../CORE/ROUTER.md`](../CORE/ROUTER.md) (qual módulo carregar por tarefa).
 Os adaptadores em [`adapters/`](adapters/) são finos de propósito — só dizem

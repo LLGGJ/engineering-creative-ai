@@ -1,6 +1,6 @@
 # Adaptador — Copilot
 
-Adaptador fino da Engineering Creative AI **3.2.0**. Nenhuma regra mora aqui:
+Adaptador fino da Planta Azul **3.2.0**. Nenhuma regra mora aqui:
 a fonte única é [`../../SKILL.md`](../../SKILL.md) + [`../../CORE/ROUTER.md`](../../CORE/ROUTER.md).
 Visão geral e matriz: [`../PORTABILITY.md`](../PORTABILITY.md).
 

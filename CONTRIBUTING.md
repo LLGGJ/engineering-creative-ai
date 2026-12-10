@@ -1,6 +1,6 @@
 # 🤝 Contribuindo
 
-Obrigado por ajudar a melhorar o Engineering Creative AI.
+Obrigado por ajudar a melhorar a Planta Azul.
 
 ## ✨ Antes de propor um módulo
 

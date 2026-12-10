@@ -31,7 +31,7 @@ def check_links() -> None:
 def main() -> None:
     if not MANIFEST.is_file(): fail('PACKAGE-MANIFEST.json is missing')
     data = json.loads(MANIFEST.read_text(encoding='utf-8'))
-    if data.get('name') != 'Engineering Creative AI': fail('unexpected package name')
+    if data.get('name') != 'Planta Azul': fail('unexpected package name')
     version = skill_version()
     if data.get('version') != version: fail(f"manifest version {data.get('version')} must match SKILL.md version {version}")
     for rel in REQUIRED:

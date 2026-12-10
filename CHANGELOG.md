@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Rebrand:** o projeto passa a se chamar **Planta Azul** — _"Desenhe na prancheta. Prove na tela."_ Nome da skill: `planta-azul` (antes `engineering-creative-ai`, mantido na `description` do `SKILL.md` como "formerly engineering-creative-ai" para não quebrar busca). Logo nova (folha conferida: tile cobalto `#1E40D8`, papel `#F7F5EF`, check laranja-sinal `#A9340D`) em `.github/assets/logo.svg` e banner refeito na identidade prancheta, sem neon. Documentação, manifestos e URLs já apontam para o slug `planta-azul` (repositório `LLGGJ/planta-azul`, Pages `llggj.github.io/planta-azul`), cuja renomeação no GitHub acontece após a aprovação deste rebrand — até lá, esses links novos ainda não resolvem. Conteúdo técnico, versão (3.2.0) e histórico abaixo preservados; `ARCHIVE/` intocado.
+
 ## [3.2.0] - 2026-12-09
 
 ### Added

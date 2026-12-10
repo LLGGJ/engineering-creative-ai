@@ -1,4 +1,4 @@
-/* Engineering Creative AI — landing (app.js)
+/* Planta Azul — landing (app.js)
    Vanilla, sem dependências. Melhoria progressiva: sem este
    arquivo a página continua legível e navegável (nav vira lista,
    código selecionável, conteúdo visível, FAQ nativo, painéis de
@@ -15,7 +15,11 @@
    .is-drawn. Sem JS ou com reduced-motion: estado final.
    Sem IO (mas com movimento): contadores contam já na carga e
    o resto nasce no estado final — nada espera um observer que
-   não existe. Marquee é só CSS: nenhum JS pausa a faixa. */
+   não existe. Loops contínuos (marquee, hero) pausam fora da
+   viewport via WAAPI e retomam na fase do relógio de parede
+   (sincronia com o scene.js); voltar-ao-topo nasce do JS após
+   2,5 telas; acordeão/FAQ animam pelo CSS (::details-content)
+   e, onde ele não existe, por WAAPI aqui. */
 (function () {
   'use strict';
 
@@ -326,22 +330,25 @@
     var panel = doc.getElementById('site-nav');
     if (!panel) return;
 
-    /* Agrupa por seção: se dois links apontam p/ a mesma âncora,
-       os dois acendem juntos (antes só o último do lote). */
+    /* UM item ativo, sempre: se dois links apontam p/ a mesma
+       âncora, só o primeiro é gerenciado (o duplicado nunca
+       acende junto) e qualquer .is-active/aria-current=
+       "location" prévio fora do conjunto é limpo na largada. */
     var entries = [];
     qsa('a[href^="#"]', panel).forEach(function (link) {
       if (link.getAttribute('aria-current') === 'page') return;
       var section = targetFromHash(link.getAttribute('href'));
-      if (!section) return;
-      var entry = null;
-      entries.forEach(function (e) {
-        if (e.section === section) entry = e;
+      var duplicate = entries.some(function (e) {
+        return e.section === section;
       });
-      if (!entry) {
-        entry = { links: [], section: section, top: 0 };
-        entries.push(entry);
+      if (!section || duplicate) {
+        link.classList.remove('is-active');
+        if (link.getAttribute('aria-current') === 'location') {
+          link.removeAttribute('aria-current');
+        }
+        return;
       }
-      entry.links.push(link);
+      entries.push({ links: [link], section: section, top: 0 });
     });
     if (!entries.length) return;
 
@@ -383,13 +390,16 @@
     function update() {
       var scrollY = window.scrollY || 0;
       var line = scrollY + headerH + 24;
+      /* Pela posição no documento, não pela ordem do nav:
+         vale a seção mais funda que já cruzou a linha; no fim
+         da página, a mais funda de todas (mesmo curta). */
       var found = null;
+      var deepest = null;
       entries.forEach(function (e) {
-        if (e.top <= line) found = e;
+        if (!deepest || e.top > deepest.top) deepest = e;
+        if (e.top <= line && (!found || e.top > found.top)) found = e;
       });
-      if (viewportH + scrollY >= docHeight - 2) {
-        found = entries[entries.length - 1];
-      }
+      if (viewportH + scrollY >= docHeight - 2) found = deepest;
       setCurrent(found);
     }
 
@@ -614,7 +624,7 @@
       });
     }
 
-    var STORAGE_KEY = 'engineering-creative-ai:os';
+    var STORAGE_KEY = 'planta-azul:os';
 
     function storedOs() {
       try {
@@ -1774,11 +1784,259 @@
     update();
   }
 
+  /* --------------------------------- pausa de loops fora da tela
+     Economia sem dessincronizar: marquee e loops do hero
+     (checks/setas/carimbo/pauta/sublinhado) pausam quando o
+     contêiner sai da viewport e retomam ao voltar. A pausa é
+     por WAAPI (animation.pause()/play()), que alcança também
+     os pseudo-elementos (::after dos checks, ::before da
+     pauta) que style inline não alcança. Na retomada do hero,
+     o currentTime volta p/ o relógio de parede — mesma fase
+     do canvas do scene.js, que nunca pausa o relógio, só o
+     desenho. Sem getAnimations, nada pausa (loop de CSS é
+     transform/opacity no compositor: barato) — nunca quebra.
+     Marquee também pausa com hover/toque segurado: o atributo
+     inert do HTML matava o :hover do CSS (elemento inert não
+     é hit-testável) e dentro não há nada focável, então o JS
+     tira o inert e mantém o aria-hidden decorativo. */
+  function infiniteAnimationsIn(container) {
+    if (!doc.getAnimations) return [];
+    return doc.getAnimations().filter(function (anim) {
+      var effect = anim.effect;
+      if (!effect || !effect.target) return false;
+      var timing = effect.getTiming ? effect.getTiming() : null;
+      if (!timing || timing.iterations !== Infinity) return false;
+      return container.contains(effect.target);
+    });
+  }
+
+  function initLoopPause() {
+    if (!doc.getAnimations || !('IntersectionObserver' in window)) return;
+
+    var zones = [];
+    var marquee = doc.querySelector('.marquee');
+    if (marquee) zones.push({ el: marquee, resync: false, reasons: {} });
+    var hero = doc.querySelector('.hero');
+    if (hero) zones.push({ el: hero, resync: true, reasons: {} });
+    if (!zones.length) return;
+
+    function apply(zone) {
+      var paused = Object.keys(zone.reasons).length > 0;
+      zone.el.classList.toggle('is-loop-paused', paused);
+      infiniteAnimationsIn(zone.el).forEach(function (anim) {
+        try {
+          if (paused) {
+            anim.pause();
+          } else {
+            /* Hero: volta p/ a fase do relógio de parede antes
+               de soltar, senão check de CSS e nó do canvas
+               contam ciclos diferentes p/ sempre. */
+            if (zone.resync) anim.currentTime = nowMs();
+            anim.play();
+          }
+        } catch (e) { /* animação solta: loop segue pelo CSS */ }
+      });
+    }
+    function setReason(zone, reason, on) {
+      var had = !!zone.reasons[reason];
+      if (on === had) return;
+      if (on) zone.reasons[reason] = true;
+      else delete zone.reasons[reason];
+      apply(zone);
+    }
+
+    zones.forEach(function (zone) {
+      try {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            setReason(zone, 'offscreen', !entry.isIntersecting);
+          });
+        }, { threshold: 0, rootMargin: '80px 0px 80px 0px' })
+          .observe(zone.el);
+      } catch (e) { /* sem IO utilizável: loop roda, sem pausa */ }
+    });
+
+    if (marquee) {
+      var zone = zones[0].el === marquee ? zones[0] : null;
+      if (zone) {
+        marquee.removeAttribute('inert');
+        marquee.style.userSelect = 'none';
+        marquee.style.webkitUserSelect = 'none';
+        marquee.addEventListener('pointerenter', function () {
+          setReason(zone, 'hover', true);
+        });
+        marquee.addEventListener('pointerleave', function () {
+          setReason(zone, 'hover', false);
+          setReason(zone, 'hold', false);
+        });
+        /* Toque segurado p/ ler a faixa; soltar retoma. */
+        marquee.addEventListener('pointerdown', function () {
+          setReason(zone, 'hold', true);
+        }, { passive: true });
+        marquee.addEventListener('pointerup', function () {
+          setReason(zone, 'hold', false);
+        }, { passive: true });
+        marquee.addEventListener('pointercancel', function () {
+          setReason(zone, 'hold', false);
+        }, { passive: true });
+      }
+    }
+  }
+
+  /* --------------------------------------- voltar ao topo
+     Aparece depois de 2,5 telas de rolagem, some perto do
+     topo. Se o HTML já traz .back-to-top (âncora #topo, visual
+     do CSS), o JS só assume o mostrar/esconder — determinístico
+     em qualquer navegador, sem depender de animation-timeline
+     (que o CSS usa como realce sem JS) — e o clique/foco. Sem
+     marcação, cria o botão (sem JS, sem botão morto). Escondido
+     = visibility hidden: fora do Tab e do clique. Focado, não
+     some embaixo do dedo/tecla; ao clicar, rola suave (seco em
+     reduced-motion) e o foco vai p/ o <main>, nunca p/ o body. */
+  function initBackToTop() {
+    if (!doc.body) return;
+    var btn = doc.querySelector('.back-to-top');
+    if (!btn) {
+      btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'back-to-top';
+      btn.setAttribute('aria-label', 'Voltar ao topo');
+      btn.title = 'Voltar ao topo';
+      btn.innerHTML =
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" ' +
+        'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+        'stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+        '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>';
+      btn.style.cssText =
+        'position:fixed;right:max(16px,env(safe-area-inset-right));' +
+        'bottom:max(16px,env(safe-area-inset-bottom));z-index:90;' +
+        'width:48px;height:48px;padding:0;display:grid;place-items:center;' +
+        'border:2px solid #17202B;border-radius:10px;background:#1E40D8;' +
+        'color:#FFFEFA;cursor:pointer;' +
+        'box-shadow:0 10px 24px -8px rgba(23,32,43,.45)';
+      doc.body.appendChild(btn);
+    }
+    /* A animação scroll-driven do CSS cede p/ o limiar do JS:
+       animation inline 'none' + opacity/visibility inline
+       vencem a folha sem tocar no visual (fundo/borda/forma). */
+    btn.style.animation = 'none';
+    btn.style.opacity = '0';
+    btn.style.visibility = 'hidden';
+    btn.style.transform = 'translateY(12px)';
+    btn.style.pointerEvents = 'none';
+
+    var visible = false;
+    function apply(next) {
+      if (next === visible) return;
+      visible = next;
+      btn.classList.toggle('is-visible', visible);
+      btn.style.opacity = visible ? '1' : '0';
+      btn.style.transform = visible ? 'none' : 'translateY(12px)';
+      btn.style.visibility = visible ? 'visible' : 'hidden';
+      btn.style.pointerEvents = visible ? 'auto' : 'none';
+      btn.style.transition = reducedMotion ? 'none' :
+        'opacity 240ms ease-out,transform 240ms ease-out' +
+        (visible ? '' : ',visibility 0s linear 240ms');
+    }
+    function update() {
+      var threshold = (window.innerHeight || 0) * 2.5;
+      apply((window.scrollY || 0) > threshold ||
+        doc.activeElement === btn);
+    }
+    addFrameTask({ scroll: update, resize: update });
+    btn.addEventListener('blur', update);
+    btn.addEventListener('click', function (event) {
+      event.preventDefault(); /* âncora #topo: quem rola é o JS */
+      try {
+        window.scrollTo({
+          top: 0,
+          behavior: reducedMotion ? 'auto' : 'smooth'
+        });
+      } catch (e) { window.scrollTo(0, 0); }
+      var main = doc.getElementById('conteudo') ||
+        doc.querySelector('main');
+      if (main) {
+        if (!main.hasAttribute('tabindex')) {
+          main.setAttribute('tabindex', '-1');
+        }
+        focusEl(main);
+      }
+    });
+    update();
+  }
+
+  /* --------------------------- acordeão/FAQ: altura animada
+     Onde ::details-content existe (Chromium), o CSS já anima
+     abrir E fechar em 280ms — o JS não encosta. Onde não
+     existe, o nativo é corte seco: aqui o clique no summary
+     anima a altura do painel por WAAPI (280ms, mesmo gesto),
+     com o estado [open] nativo mandando no fim. Reduced-
+     motion, sem WAAPI ou qualquer erro: comportamento nativo
+     imediato. Clique rápido no meio da animação cancela e
+     crava o destino — nunca fica meio-aberto. */
+  function initDetailsAnimation() {
+    var supportsDetailsContent = false;
+    try {
+      supportsDetailsContent = !!(window.CSS && CSS.supports &&
+        CSS.supports('selector(::details-content)'));
+    } catch (e) { supportsDetailsContent = false; }
+    if (supportsDetailsContent) return;
+
+    qsa('details.accordion, details.faq-item').forEach(function (details) {
+      var summary = details.querySelector('summary');
+      var panel = details.querySelector(
+        '.accordion-panel, .faq-answer');
+      if (!summary || !panel || !panel.animate) return;
+      var animating = false;
+
+      summary.addEventListener('click', function (event) {
+        if (reducedMotion) return; /* nativo seco, estado claro */
+        event.preventDefault();
+        if (animating) {
+          /* Segundo clique: crava o destino da animação em
+             curso em vez de enfileirar outra. */
+          if (panel.getAnimations) {
+            panel.getAnimations().forEach(function (a) {
+              try { a.finish(); } catch (e) { a.cancel(); }
+            });
+          }
+          return;
+        }
+        var opening = !details.open;
+        animating = true;
+        panel.style.overflow = 'hidden';
+        function done() {
+          animating = false;
+          panel.style.overflow = '';
+          panel.style.height = '';
+          if (!opening) details.open = false;
+          scheduleLayoutFrame();
+        }
+        try {
+          if (opening) details.open = true;
+          var full = panel.scrollHeight;
+          var anim = panel.animate([
+            { height: opening ? '0px' : full + 'px',
+              opacity: opening ? '0' : '1' },
+            { height: opening ? full + 'px' : '0px',
+              opacity: opening ? '1' : '0' }
+          ], { duration: 280, easing: 'cubic-bezier(.22,.61,.36,1)' });
+          anim.onfinish = done;
+          anim.oncancel = done;
+        } catch (e) {
+          animating = false;
+          panel.style.overflow = '';
+          details.open = opening; /* fallback nativo */
+        }
+      });
+    });
+  }
+
   onReady(function () {
     /* Cada módulo isolado: erro num não mata menu, copiar,
        toggle Unix/Windows nem os contadores. Acordeão/FAQ são
-       <details> nativos — nenhum JS fecha nem anima a altura,
-       resposta imediata ao toque mesmo se tudo aqui falhar. */
+       <details> nativos: o JS só anima a altura onde o CSS
+       não alcança; sem ele, resposta imediata ao toque. */
     function safe(fn) {
       try { fn(); } catch (e) { /* módulo isolado */ }
     }
@@ -1787,6 +2045,9 @@
     safe(initScrollspy);
     safe(initCopy);
     safe(initOsToggle);
+    safe(initLoopPause);
+    safe(initBackToTop);
+    safe(initDetailsAnimation);
     /* Avançado antes do reveal: quebra os títulos (tirando o
        data-reveal deles) e dispara/observa os contadores. */
     safe(initAdvancedMotion);

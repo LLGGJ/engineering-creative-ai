@@ -1,8 +1,9 @@
 # Portal de módulos
 
-Índice navegável dos módulos do Engineering Creative AI: uma página estática
-com busca, filtros por área e um card por módulo de entrada, cada um com
-descrição curta e link para o arquivo correspondente no repositório.
+Índice navegável dos módulos da Planta Azul — *Desenhe na prancheta.
+Prove na tela.* Uma página estática com busca, filtros por área e um card
+por módulo de entrada, cada um com descrição curta e link para o arquivo
+correspondente no repositório.
 
 O portal é **só o índice**. Ele não executa a Skill, não instala nada e não
 substitui os índices de cada pasta — cada seção linka o índice completo da
@@ -84,14 +85,16 @@ e os resultados são anunciados para leitores de tela.
 Topologia publicada: a landing fica na raiz do site e o portal em
 `/portal/`, ao lado dela — é para isso que os links relativos `../` e
 `../privacidade.html` apontam. A URL canônica é
-`https://llggj.github.io/engineering-creative-ai/portal/`.
+`https://llggj.github.io/planta-azul/portal/`.
 
 O portal exibe a versão do pacote (**v3.2.0**) na marca, no hero, no rodapé
 e nas meta descriptions. Ao subir a versão, atualize todos esses pontos na
 mesma edição, a partir da fonte única de versão do repositório — nunca um
 número digitado só aqui.
 
-Metadados sociais (Open Graph/Twitter) estão no básico no `<head>`, com
-canonical e `og:url` para o endereço acima. Imagem de compartilhamento
-(`og:image`) ainda não há: só adicione quando existir um arquivo real para
-apontar.
+Metadados sociais (Open Graph/Twitter) estão no `<head>`, com canonical
+e `og:url` para o endereço acima. A imagem de compartilhamento é o
+`og.svg` da landing (`https://llggj.github.io/planta-azul/og.svg`,
+`image/svg+xml`, 1200×630), compartilhada com a página inicial. O
+favicon é um data-URI inline da folha conferida simplificada, igual ao
+`logo.svg` da landing.

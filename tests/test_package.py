@@ -44,7 +44,7 @@ class PackageStructureTests(unittest.TestCase):
     def test_skill_has_frontmatter(self):
         text = read('SKILL.md')
         self.assertTrue(text.startswith('---\n'))
-        self.assertIn('name: engineering-creative-ai', text)
+        self.assertIn('name: planta-azul', text)
 
     def test_skill_keeps_direct_execution_and_client_site_prompt_policy(self):
         text = read('SKILL.md').lower()

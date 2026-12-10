@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Engineering Creative AI — Portal de módulos
+   Planta Azul — Portal de módulos
    Conceito: "Prancheta de engenharia" (DESIGN.md). Mesma identidade da
    landing: papel pautado, tinta grafite-azulada, anotações em mono,
    numeração de prancha. Sem framework, mobile-first.
@@ -37,6 +37,9 @@
   --shadow-card:0 1px 2px rgba(23,32,43,.06);
   --shadow-hover:0 12px 28px -12px rgba(23,32,43,.22);
   --ease:cubic-bezier(.22,1,.36,1); --header-h:64px;
+  /* Respiro lateral do container (20/32/48 por breakpoint): a
+     mini-barra de área full-bleed usa p/ alinhar o texto. */
+  --gutter:20px;
   /* Altura das ferramentas sticky: fallback até o JS medir
      header/ferramentas e sobrescrever --header-h/--tools-h em :root.
      Mobile: 4 + busca 48 + gap 6 + contador 16 + gap 4 + chips 44
@@ -81,10 +84,12 @@ body{
 }
 h1,h2,h3,p,ul,ol{margin:0}
 p{text-wrap:pretty} /* evita órfã de 1 palavra na última linha (= landing) */
-@media (max-width:480px){
-  /* 320px: hifeniza (lang=pt-BR) em vez de buracos/estouro (= landing) */
-  p,li{hyphens:auto}
-}
+/* Sem hifenização automática (correção pós-julgamento): o
+   hyphens:auto quebrava feio no mobile ("ar-quivos",
+   "soft-ware", "autori-zação"). Palavra longa quebra sem
+   hífen inventado; caminho de arquivo já usa overflow-wrap
+   anywhere e quebra nos hífens/barras reais do nome. */
+p,li{hyphens:none;overflow-wrap:break-word}
 ul,ol{padding:0;list-style:none}
 a{color:var(--accent);text-underline-offset:4px}
 a:visited{color:var(--accent-deep)} /* idem landing; regras específicas vencem */
@@ -94,11 +99,12 @@ button{cursor:pointer;background:none;border:0;padding:0}
 svg{flex:none}
 /* Teto defensivo de ícone (correção 2026-12-10): mesmo com CSS
    velho/parcial em cache, nenhum svg de ícone (viewBox 24) estica —
-   o HTML também traz width/height explícitos em todos os 128 svg.
-   20px: marca, card, busca, limpar, menu. 18px: link do card,
-   botões e nav. max-* em px trava qualquer regra futura distraída. */
-svg.icon,.brand-mark svg{max-width:20px;max-height:20px}
-.brand-mark svg,.module-card__icon svg,.search-clear svg,
+   o HTML também traz width/height explícitos em todos os svg.
+   20px: card, busca, limpar, menu. 18px: link do card, botões e
+   nav. A logo da marca é 36px com teto próprio (regra da marca).
+   max-* em px trava qualquer regra futura distraída. */
+svg.icon{max-width:20px;max-height:20px}
+.module-card__icon svg,.search-clear svg,
 .search-icon,.menu-toggle svg{width:20px;height:20px}
 .module-card__link svg,.btn svg,.site-nav a svg{
   width:18px;height:18px;max-width:18px;max-height:18px;
@@ -178,22 +184,24 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%;
   min-height:var(--header-h);
 }
-/* Marca: glifo + nome/versão empilhados (brand-text em coluna, como a
-   landing). Em 320px o nome cabe inteiro ao lado do botão de menu
-   (36 + 8 + ~162 + 8 + 44 ≤ 280 do container); com zoom de texto ou
-   nome maior, quem cede é a marca (ellipsis), nunca o botão de menu. */
+/* Marca: logo Planta Azul + nome/versão empilhados (brand-text em
+   coluna, como a landing). Em 320px nome e versão cabem inteiros ao
+   lado do botão de menu (36 + 8 + ~90 + 8 + 44 ≤ 280 do container);
+   com zoom de texto, quem cede é a marca (ellipsis), nunca o menu. */
 .brand{
   display:inline-flex;align-items:center;gap:8px;flex:0 1 auto;
   min-height:44px;min-width:0;margin-right:auto;
   color:var(--ink);text-decoration:none;
 }
 .brand:hover{color:var(--ink)}
+/* Logo Planta Azul (folha conferida): tile cobalto é parte do
+   símbolo — sem fundo atrás, 36px com teto explícito próprio. */
 .brand-mark{
   display:grid;place-items:center;
-  width:36px;height:36px;flex:none;
-  background:var(--ink);color:var(--on-ink);border-radius:var(--r-sm);
+  width:36px;height:36px;flex:none;border-radius:var(--r-sm);
 }
-.brand-mark svg{width:20px;height:20px}
+.brand-mark svg{width:36px;height:36px;max-width:36px;max-height:36px}
+.brand-name-azul{color:var(--accent)}
 .brand-text{display:flex;flex-direction:column;min-width:0}
 .brand-name{
   font-weight:700;font-size:clamp(15px,4.4vw,17px);line-height:1.15;
@@ -295,14 +303,12 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 /* Entrada óbvia na carga, CSS puro (correção 2026-12-10): hero em
    cascata 0/90/180/270ms e ferramentas a 360ms, 650ms cada, fill
    backwards — estado final é o natural, sem JS/IO segurando nada.
-   A marca gira devagar sem parar (14s/volta): movimento contínuo
-   perceptível nos primeiros 2s, desligado em reduced-motion. */
+   A logo não gira (o spin de 14s era do asterisco antigo; folha
+   conferida de cabeça para baixo não é marca). */
 @keyframes rise-in{
   from{opacity:0;transform:translateY(22px)}
   to{opacity:1;transform:translateY(0)}
 }
-@keyframes brand-spin{to{transform:rotate(360deg)}}
-.brand-mark svg{animation:brand-spin 14s linear infinite}
 .portal-hero .eyebrow{animation:rise-in 650ms var(--ease) backwards}
 .portal-hero h1{animation:rise-in 650ms var(--ease) 90ms backwards}
 .portal-hero .lead{animation:rise-in 650ms var(--ease) 180ms backwards}
@@ -339,7 +345,9 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
   /* Sem backdrop-filter: no mobile header+ferramentas sticky com blur
      simultâneo custam repaint a cada frame de rolagem; o blur fica só
      no header e aqui o fundo sobe p/ .97 (quase opaco, mesmo visual). */
-  background:rgba(247,245,239,.97);
+  /* Opaco de verdade: com .97 o texto dos cards vazava legível
+     sob busca/chips durante a rolagem (defeito do juiz). */
+  background:var(--paper);
   box-shadow:inset 0 -1px 0 var(--line);
 }
 .portal-tools>.container{
@@ -819,7 +827,10 @@ html.is-load-anim-done .module-card:not(.is-entering){animation:none}
 /* ---------- Footer (mesmo da landing — DESIGN.md §6) ---------- */
 .site-footer{
   margin-top:72px;
-  padding:56px 0 32px;
+  /* Respiro inferior de 96px: no fim da página o botão fixo de
+     voltar-ao-topo (48px + 16px da borda) pousa nessa faixa
+     vazia, sem cobrir link nem o texto legal (defeito do juiz). */
+  padding:56px 0 96px;
   background-color:var(--ink);color:var(--on-ink);
   /* pauta desligada sobre escuro: grade de pontos a cada 28px */
   background-image:radial-gradient(rgba(247,245,239,.07) 1px,transparent 1.5px);
@@ -828,7 +839,7 @@ html.is-load-anim-done .module-card:not(.is-entering){animation:none}
 .footer-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;min-width:0}
 .site-footer .brand{color:var(--on-ink);margin-right:0}
 .site-footer .brand:hover{color:var(--on-ink)}
-.site-footer .brand-mark{background:var(--on-ink);color:var(--ink)}
+.site-footer .brand-name-azul{color:var(--on-ink-blue)}
 .site-footer .brand-version{color:var(--on-ink-blue)}
 .footer-desc{
   font-size:15px;line-height:1.6;color:var(--on-ink);
@@ -841,6 +852,11 @@ html.is-load-anim-done .module-card:not(.is-entering){animation:none}
 .footer-meta{
   font-family:var(--font-mono);font-size:13px;color:var(--on-ink-blue);margin-top:16px;
 }
+/* Selo conferido (44px) ao lado da tagline, igual à landing;
+   sobre o ink ele usa o signal clareado (--on-ink-signal, AA) */
+.footer-seal{display:flex;align-items:center;gap:12px;margin-top:16px}
+.footer-seal .seal-verified{flex:none;width:44px;height:44px;max-width:44px;max-height:44px}
+.footer-seal .footer-motto{margin-top:0}
 .footer-title{
   font-family:var(--font-mono);font-size:12px;font-weight:500;
   letter-spacing:.14em;text-transform:uppercase;color:var(--on-ink-signal);
@@ -923,17 +939,16 @@ html.is-load-anim-done .module-card:not(.is-entering){animation:none}
   /* Alturas coerentes na fileira: descrição reserva sempre 3 linhas
      e o rodapé (margin-top:auto) alinha entre vizinhos. */
   .module-card__desc{min-height:calc(1.55em * 3)}
-  /* Rodapé volta a uma linha: caminho trunca, link à direita */
-  .module-card__footer{flex-wrap:nowrap;gap:12px}
-  .module-card__path{
-    flex:1 1 auto;
-    display:block;white-space:nowrap;text-overflow:ellipsis;
-    -webkit-line-clamp:none;line-clamp:none;
-  }
-  .module-card__footer .module-card__link{margin-left:0}
+  /* Rodapé segue em duas linhas também aqui (correção
+     pós-julgamento): numa linha só, ao lado do link, o caminho
+     truncava com reticências e sem affordance p/ ver o resto
+     (title não existe no toque). Caminho em largura total,
+     quebrando em até 2 linhas, mostra o nome inteiro — o mais
+     longo (53 caracteres) cabe em 2 linhas já em 640px. */
   .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:768px){
+  :root{--gutter:32px}
   body{font-size:17px}
   .container{width:min(1200px,100% - 64px)}
   /* Respiro do container sobe p/ 32px: sangria, padding e
@@ -992,6 +1007,7 @@ html.is-load-anim-done .module-card:not(.is-entering){animation:none}
   .footer-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
 }
 @media (min-width:1280px){
+  :root{--gutter:48px}
   .container{width:min(1200px,100% - 96px)}
 }
 
@@ -1026,10 +1042,7 @@ a:active{color:var(--accent-deep);text-decoration-thickness:2px}
     color var(--dur) ease-out,transform var(--dur) ease-out;
 }
 .search-clear:active{transform:translateY(-50%) scale(.9)}
-.brand-mark{
-  transition:background-color var(--dur) ease-out,
-    transform var(--dur-icon) ease-out;
-}
+.brand-mark{transition:transform var(--dur-icon) ease-out}
 .brand:active .brand-mark{transform:scale(.94)}
 .site-nav a{
   transition:color var(--dur) ease-out,
@@ -1164,4 +1177,370 @@ a:active{color:var(--accent-deep);text-decoration-thickness:2px}
   .site-footer a,.footer-desc,.footer-motto,.footer-meta,
   .site-footer .brand-version{color:#000}
   .footer-links a::after{content:" (" attr(href) ")"}
+}
+
+/* ==========================================================================
+   Portal vivo (2026-12-10): reveal por área, cabeçalho de área
+   acompanhando (sticky contido na seção), progresso de leitura,
+   barra sticky mobile que encolhe ao rolar e voltar-ao-topo.
+   CSS-first: progresso por scroll-timeline quando há suporte;
+   estados iniciais escondidos só com html.js.reveal-ready (o JS
+   arma o IntersectionObserver antes de esconder qualquer coisa) —
+   sem JS, ou se o script falhar, o catálogo inteiro fica visível.
+   ========================================================================== */
+
+/* ---------- Progresso de leitura ---------- */
+.reading-progress{
+  position:fixed;top:0;left:0;right:0;height:3px;z-index:300;
+  pointer-events:none;background:transparent;
+}
+.reading-progress span{
+  display:block;height:100%;
+  background:linear-gradient(90deg,var(--accent) 82%,var(--signal));
+  transform:scaleX(0);transform-origin:left center;
+}
+@supports (animation-timeline:scroll()){
+  .reading-progress span{
+    animation:reading-progress-grow linear both;
+    animation-timeline:scroll(root block);
+  }
+  @keyframes reading-progress-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+
+/* ---------- Reveal por área (IntersectionObserver) ----------
+   Com JS, quem anima é a entrada da área na tela — não mais a
+   cascata de carga disparando nas 10 áreas de uma vez (as de baixo
+   animavam sem ninguém ver e a parede chegava morta). Direção
+   alterna por área via --reveal-x/--reveal-r (JS), atraso por
+   --card-i com teto. .is-settled aposenta a animação p/ ela nunca
+   reiniciar ao filtrar (display none->flex reinicia animation). */
+html.js .area-head,html.js .module-card{animation:none}
+html.js.reveal-ready .area-section:not(.is-revealed) .area-head{
+  opacity:0;transform:translateY(18px);
+}
+html.js.reveal-ready .area-section:not(.is-revealed) .module-card{
+  opacity:0;
+  transform:translate(var(--reveal-x,0px),26px) rotate(var(--reveal-r,-.6deg)) scale(.985);
+}
+@keyframes area-head-reveal{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes card-reveal{
+  from{opacity:0;transform:translate(var(--reveal-x,0px),26px) rotate(var(--reveal-r,-.6deg)) scale(.985)}
+  to{opacity:1;transform:translateY(0) rotate(0deg) scale(1)}
+}
+html.js.reveal-ready .area-section.is-revealed:not(.is-settled) .area-head{
+  animation:area-head-reveal 560ms var(--ease) backwards;
+}
+html.js.reveal-ready .area-section.is-revealed:not(.is-settled) .module-card{
+  animation:card-reveal 650ms var(--ease) backwards;
+  animation-delay:calc(min(var(--card-i,0),8) * 70ms);
+}
+/* A cascata de filtragem/busca sempre vence o reveal */
+html.js .module-grid>.module-card.is-entering{
+  animation:card-enter 480ms var(--ease) both;
+  animation-delay:calc(var(--enter-i,0) * 45ms);
+}
+/* Destaque da busca acende como marca-texto, sem deslocar o texto */
+@keyframes mark-in{from{background-color:transparent}to{background-color:#F0DACF}}
+.module-card mark{animation:mark-in 320ms ease-out}
+
+/* ---------- Cabeçalho de área acompanhando ----------
+   Mini-barra sticky criada pelo JS dentro do container da seção:
+   gruda sob header+ferramentas enquanto a área passa e para no
+   fim da seção (sticky contido). margin-bottom negativo: ocupa o
+   respiro do cabeçalho, zero layout shift. aria-hidden no JS —
+   é eco visual do cabeçalho real, que continua no fluxo. */
+.area-sticky{
+  position:sticky;
+  top:calc(var(--header-h,64px) + var(--tools-h,126px) + 8px);
+  z-index:85;height:44px;margin-bottom:-44px;
+  display:flex;align-items:center;gap:10px;
+  padding:0 14px;min-width:0;max-width:100%;
+  background:var(--paper);
+  border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:10px;
+  box-shadow:0 10px 24px -14px rgba(23,32,43,.35);
+  opacity:0;transform:translateY(-8px);pointer-events:none;
+  transition:opacity 240ms ease-out,transform 240ms var(--ease),top 240ms var(--ease);
+}
+.area-sticky.is-on{opacity:1;transform:none}
+.area-sticky__num{
+  flex:none;font-family:var(--font-mono);font-size:12px;font-weight:500;
+  letter-spacing:.1em;color:var(--signal);
+}
+.area-sticky__title{
+  flex:0 1 auto;min-width:0;font-weight:700;font-size:15px;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.area-sticky__count{
+  flex:none;margin-left:auto;
+  font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap;
+}
+.area-sticky__progress{
+  position:absolute;left:10px;right:10px;bottom:-1px;height:3px;
+  border-radius:3px;background:var(--accent);
+  transform:scaleX(var(--area-progress,0));transform-origin:left center;
+}
+@media (min-width:1024px){
+  /* Desktop: ferramentas não são sticky, só o header segura */
+  .area-sticky{top:calc(var(--header-h,64px) + 8px)}
+}
+
+/* ---------- Barra sticky mobile que encolhe ao rolar ----------
+   Rolou fundo, a barra devolve tela: busca 48->44, linha do
+   contador colapsa (segue no aria-live, só sai da vista) e os
+   respiros apertam: 126px -> 96px (320px: 122 -> 96). Chips
+   mantêm o alvo de 44px. Histerese no JS p/ não piscar no limiar. */
+@media (max-width:1023px){
+  .portal-tools{transition:padding-block 240ms var(--ease)}
+  .portal-tools>.container{transition:gap 240ms var(--ease)}
+  .search-input{transition:border-color 180ms ease-out,box-shadow 180ms ease-out,height 240ms var(--ease)}
+  .tools-row{transition:gap 240ms var(--ease)}
+  .results-count{
+    max-height:2.7em;overflow:hidden;
+    transition:max-height 240ms var(--ease),opacity 180ms ease-out,min-height 240ms var(--ease);
+  }
+  .portal-tools.is-compact{padding-block:2px}
+  .portal-tools.is-compact>.container{gap:4px}
+  .portal-tools.is-compact .search-input{height:44px}
+  .portal-tools.is-compact .tools-row{gap:0}
+  .portal-tools.is-compact .results-count{
+    max-height:0;min-height:0;opacity:0;
+  }
+}
+
+/* ---------- Marca-texto cobalto dos chips ----------
+   O indicador deslizante ganha cara de marca-texto: pontas
+   irregulares, brilho no topo e o risco signal que já tinha. */
+.chip-indicator{
+  border-radius:var(--r-pill);
+  background:linear-gradient(100deg,var(--accent-deep),var(--accent) 55%,#2B4FE0);
+}
+.chip-indicator::before{
+  content:"";position:absolute;left:14px;right:22px;top:6px;height:5px;
+  border-radius:5px;background:rgba(255,255,255,.28);
+}
+@media (hover:hover) and (pointer:fine){
+  .filter-chip:hover{transform:translateY(-1px)}
+  .filter-chip:active{transform:scale(.96)}
+}
+/* Chip do atalho "/" só no desktop: a regra base o esconde e o
+   breakpoint >=1024 o mostra (nada dele no mobile/tablet). */
+
+/* ---------- Folha que levanta: hover, foco e toque ---------- */
+.module-card{transform-origin:12% 100%}
+.module-card:focus-within{
+  transform:translateY(-6px) rotate(-.5deg);
+  box-shadow:0 18px 36px -14px rgba(23,32,43,.3);
+}
+.module-card:active{
+  transform:translateY(-3px) rotate(-.4deg) scale(1.005);
+  box-shadow:0 16px 32px -14px rgba(23,32,43,.32);
+  transition:transform 120ms var(--ease),border-color 120ms ease-out,box-shadow 120ms ease-out;
+}
+
+/* ---------- Voltar ao topo ---------- */
+.to-top{
+  position:fixed;z-index:95;
+  right:max(16px,env(safe-area-inset-right));
+  bottom:max(16px,env(safe-area-inset-bottom));
+  width:48px;height:48px;border-radius:var(--r-pill);
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent);color:#fff;
+  border:1.5px solid var(--accent-deep);
+  box-shadow:0 14px 30px -12px rgba(23,32,43,.45);
+  opacity:0;visibility:hidden;transform:translateY(14px) scale(.92);
+  transition:opacity 240ms ease-out,transform 240ms var(--ease),
+    visibility 0s linear 240ms,background-color var(--dur) ease-out;
+}
+.to-top svg{width:20px;height:20px;max-width:20px;max-height:20px}
+.to-top.is-on{
+  opacity:1;visibility:visible;transform:none;
+  transition:opacity 240ms ease-out,transform 240ms var(--ease),
+    background-color var(--dur) ease-out;
+}
+.to-top:hover{background:var(--accent-deep);color:#fff}
+.to-top:active{transform:translateY(1px) scale(.94);transition-duration:90ms}
+.to-top:focus-visible{outline-color:var(--signal)}
+
+/* ---------- Movimento reduzido / cores forçadas / impressão ---------- */
+@media (prefers-reduced-motion:reduce){
+  html.js.reveal-ready .area-section:not(.is-revealed) .area-head,
+  html.js.reveal-ready .area-section:not(.is-revealed) .module-card{
+    opacity:1;transform:none;
+  }
+  html.js.reveal-ready .area-section.is-revealed:not(.is-settled) .area-head,
+  html.js.reveal-ready .area-section.is-revealed:not(.is-settled) .module-card,
+  .module-card mark{animation:none}
+  .area-sticky,.to-top{transition:none}
+  .module-card:focus-within,.module-card:active{transform:none}
+  .filter-chip:hover{transform:none}
+}
+@media (forced-colors:active){
+  .area-sticky,.to-top{border:1px solid ButtonText}
+  .area-sticky__progress,.reading-progress span{
+    background:Highlight;forced-color-adjust:none;
+  }
+  .chip-indicator::before{display:none}
+}
+@media print{
+  .reading-progress,.area-sticky,.to-top{display:none !important}
+  html.js.reveal-ready .area-section:not(.is-revealed) .area-head,
+  html.js.reveal-ready .area-section:not(.is-revealed) .module-card{
+    opacity:1 !important;transform:none !important;animation:none !important;
+  }
+}
+
+/* Responsividade/a11y (auditoria M): em movimento reduzido a
+   barra de progresso some (mesmo estado final da landing, sem
+   animação scroll-driven rodando) e o rodapé do card garante
+   os 44px do link (media 43px por arredondamento do flex). */
+@media (prefers-reduced-motion:reduce){
+  .reading-progress{display:none}
+}
+.module-card__footer{min-height:44px}
+.module-card__link{min-height:44px;height:44px}
+
+/* ==========================================================================
+   Correção pós-julgamento (2026-12-10): mini-barra de área como
+   faixa grudada na pilha sticky (não flutua sobre os cards),
+   ferramentas que somem antes de fatiar sob o header no fim da
+   página e prancheta de áreas preenchendo o hero desktop.
+   ========================================================================== */
+
+/* ---------- Mini-barra: faixa full-bleed colada nas ferramentas ----------
+   Antes era um cartão flutuante com respiro em volta: no scroll ele
+   pousava sobre o miolo dos cards, fatiando título/descrição com
+   texto vazando pelos lados e pelo vão de 8px. Agora é uma faixa
+   opaca de borda a borda, colada direto sob header+ferramentas
+   (sem vão): os cards deslizam para baixo da pilha sticky como
+   deslizam sob o header, com corte limpo numa borda só. O texto
+   segue alinhado ao container via --gutter. Fora de cena, ela
+   desliza para cima e some sob as ferramentas (z menor). */
+.area-sticky{
+  top:calc(var(--header-h,64px) + var(--tools-h,126px));
+  width:100vw;margin-left:calc(50% - 50vw);
+  padding-inline:max(var(--gutter),calc((100vw - 1200px) / 2));
+  border:0;border-bottom:1px solid var(--line);border-radius:0;
+  background:var(--paper);
+  box-shadow:inset 4px 0 0 var(--accent),
+    0 14px 24px -20px rgba(23,32,43,.45);
+  transform:translateY(-100%);
+}
+.area-sticky.is-on{transform:none}
+.area-sticky__progress{left:0;right:0}
+@media (min-width:1024px){
+  .area-sticky{top:var(--header-h,64px)}
+}
+
+/* ---------- Ferramentas no fim da página: somem, não fatiam ----------
+   A barra sticky é contida pelo <main>: perto do rodapé ela era
+   empurrada para cima e a fileira de chips aparecia fatiada sob o
+   header (768px). O JS marca .is-parked quando o fim do catálogo
+   alcança a pilha sticky; a barra desvanece deslizando para cima
+   e volta ao rolar para cima. Sem JS ela nem é sticky no fim
+   (html:not(.js) já a deixa estática). */
+@media (max-width:1023px){
+  .portal-tools{
+    transition:padding-block 240ms var(--ease),
+      opacity 200ms ease-out,transform 240ms var(--ease),
+      visibility 0s;
+  }
+  .portal-tools.is-parked{
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(-12px);
+    transition:padding-block 240ms var(--ease),
+      opacity 200ms ease-out,transform 240ms var(--ease),
+      visibility 0s linear 200ms;
+  }
+}
+
+/* ---------- Prancheta de áreas no hero (só desktop) ----------
+   A metade direita do hero desktop era papel vazio. A prancheta
+   ecoa o catálogo (10 áreas, contagens reais dos chips) como
+   diagrama de desenho técnico: régua de ticks no topo, grade de
+   áreas com barra proporcional e escala no pé. Abaixo de 1024px
+   ela some — no mobile a busca vem logo depois do título. */
+.hero-board{display:none}
+@media (min-width:1024px){
+  .hero-grid{
+    display:grid;align-items:center;gap:56px;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  }
+  .hero-board{
+    display:block;min-width:0;
+    padding:16px 20px 14px;
+    background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--r-md);
+    box-shadow:var(--shadow-card);
+    transform:rotate(-.4deg);
+    animation:rise-in 650ms var(--ease) 270ms backwards;
+  }
+  /* Régua: ticks curtos a cada 24px, longos a cada 120px */
+  .hero-board__ruler{
+    height:14px;margin-bottom:12px;
+    border-bottom:1.5px solid var(--line-strong);
+    background-image:
+      repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 120px),
+      repeating-linear-gradient(90deg,rgba(85,98,116,.55) 0 1px,transparent 1px 24px);
+    background-size:100% 13px,100% 8px;
+    background-position:bottom left;
+    background-repeat:no-repeat;
+  }
+  .hero-board__head{
+    display:flex;justify-content:space-between;gap:16px;
+    font-family:var(--font-mono);font-size:12px;font-weight:500;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    margin-bottom:14px;
+  }
+  .hero-board__head span:first-child{color:var(--signal)}
+  .hero-board__grid{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 24px;
+  }
+  .hero-board__cell{
+    display:grid;align-items:baseline;gap:3px 8px;min-width:0;
+    grid-template-columns:auto minmax(0,1fr) auto;
+  }
+  .hero-board__num{
+    font-family:var(--font-mono);font-size:12px;font-weight:500;
+    letter-spacing:.08em;color:var(--signal);
+  }
+  .hero-board__name{
+    font-weight:600;font-size:14px;line-height:1.25;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .hero-board__count{
+    font-family:var(--font-mono);font-size:12px;color:var(--muted);
+  }
+  .hero-board__bar{
+    grid-column:1 / -1;height:5px;border-radius:3px;
+    background:var(--surface-2);overflow:hidden;
+  }
+  .hero-board__bar span{
+    display:block;height:100%;border-radius:3px;
+    background:var(--accent);transform-origin:left center;
+    animation:board-bar 700ms var(--ease) 500ms backwards;
+  }
+  @keyframes board-bar{from{transform:scaleX(0)}}
+  .hero-board__scale{
+    display:flex;justify-content:space-between;gap:16px;
+    margin-top:14px;padding-top:10px;
+    border-top:1px dashed var(--line);
+    font-family:var(--font-mono);font-size:12px;color:var(--muted);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-board,.hero-board__bar span{animation:none}
+  .portal-tools,.portal-tools.is-parked{transition:none}
+  .area-sticky{transform:none}
+}
+@media (forced-colors:active){
+  .hero-board{border:1px solid ButtonText}
+  .hero-board__bar span{background:Highlight;forced-color-adjust:none}
+}
+@media print{
+  .hero-board{display:none}
 }

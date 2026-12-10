@@ -1,8 +1,9 @@
 # Landing page
 
-Página pública da Engineering Creative AI (fonte do GitHub Pages), separada do
-portal informativo em `portal/` (não publicado pelo Pages — a landing não linka
-para ele). É HTML/CSS/JS estático, sem build: o conteúdo vive em `index.html`
+Página pública da Planta Azul — *Desenhe na prancheta. Prove na tela.*
+(fonte do GitHub Pages, https://llggj.github.io/planta-azul/), com o portal
+de módulos em `portal/` publicado ao lado dela, em `/portal/`. É
+HTML/CSS/JS estático, sem build: o conteúdo vive em `index.html`
 e deve refletir apenas fatos do repositório (`README.md` e `SKILL.md` são a
 fonte da copy — sem métricas, depoimentos, preços ou usuários inventados;
 dado faltante vira remoção da afirmação ou `[PREENCHER]`).
@@ -20,7 +21,8 @@ título (no máximo 3 dos 7 H2 de seção) e numeração.
 | `styles.css` | Único CSS da landing e da página de privacidade. |
 | `app.js` | Menu mobile, botões de copiar, reveal e sombra do header. Vanilla, sem dependências. |
 | `scene.js` | Desenho técnico em canvas 2D na faixa em L à direita/abaixo do painel do roteador; quadro estático em movimento reduzido. |
-| `logo.svg` | Favicon e imagem de compartilhamento. |
+| `logo.svg` | Favicon: folha conferida simplificada (tile cobalto, folha papel, check signal), legível a 16px. |
+| `og.svg` | Cartão de compartilhamento 1200×630 (símbolo, tagline, selo conferido). |
 | `privacidade.html` | Aviso de privacidade da página (linkado no rodapé). |
 | `llms.txt` | Resumo do projeto para agentes/LLMs. |
 | `sitemap.xml` | Mapa de URLs públicas para buscadores (página inicial e privacidade). |
@@ -102,6 +104,6 @@ só a pauta do papel.
   inteira no GitHub Pages (requer, uma única vez, Settings → Pages → Source:
   `GitHub Actions`; o workflow não habilita isso sozinho).
 - `.github/workflows/build-landing-page.yml` gera o artifact
-  `engineering-creative-ai-landing-page` copiando todos os arquivos do site:
+  `planta-azul-landing-page` copiando todos os arquivos do site:
   `index.html`, `privacidade.html`, `styles.css`, `app.js`,
-  `scene.js`, `logo.svg`, `llms.txt`, `sitemap.xml` e `robots.txt`.
+  `scene.js`, `logo.svg`, `og.svg`, `llms.txt`, `sitemap.xml` e `robots.txt`.

@@ -1,4 +1,4 @@
-/* Engineering Creative AI — hero vivo (scene.js)
+/* Planta Azul — hero vivo (scene.js)
    Identidade: prancheta de engenharia (papel pautado, grafite,
    cobalto, laranja-sinal). O hero é o produto sendo montado ao
    vivo, em loop ÓBVIO e contínuo: uma cabeça de tinta cobalto
@@ -765,6 +765,14 @@
     onPointerAt(event.clientX, event.clientY,
       !!(event.pointerType && event.pointerType !== 'mouse'));
   }
+  /* Toque dispara pointerleave logo após o pointerup: limpar
+     aqui matava o pulso do toque na hora e o timer de 2,5s
+     nunca valia. Leave só limpa p/ mouse; toque apaga pelo
+     timer de ociosidade (ou pointercancel). */
+  function onPointerLeave(event) {
+    if (event.pointerType && event.pointerType !== 'mouse') return;
+    clearPointer();
+  }
   function onTouchMove(event) {
     var t = event.touches && event.touches[0];
     if (t) onPointerAt(t.clientX, t.clientY, true);
@@ -781,8 +789,13 @@
       if (usePointer) {
         visual.addEventListener('pointermove', onPointerMove, { passive: true });
         visual.addEventListener('pointerdown', onPointerMove, { passive: true });
-        visual.addEventListener('pointerleave', clearPointer, { passive: true });
+        visual.addEventListener('pointerleave', onPointerLeave, { passive: true });
         visual.addEventListener('pointercancel', clearPointer, { passive: true });
+        /* Arrastar p/ rolar cancela o pointer, mas o touchmove
+           continua: o pulso segue o dedo durante a rolagem
+           (passivo, nunca segura o scroll). */
+        visual.addEventListener('touchstart', onTouchMove, { passive: true });
+        visual.addEventListener('touchmove', onTouchMove, { passive: true });
       } else {
         visual.addEventListener('touchstart', onTouchMove, { passive: true });
         visual.addEventListener('touchmove', onTouchMove, { passive: true });
@@ -793,8 +806,10 @@
       if (usePointer) {
         visual.removeEventListener('pointermove', onPointerMove);
         visual.removeEventListener('pointerdown', onPointerMove);
-        visual.removeEventListener('pointerleave', clearPointer);
+        visual.removeEventListener('pointerleave', onPointerLeave);
         visual.removeEventListener('pointercancel', clearPointer);
+        visual.removeEventListener('touchstart', onTouchMove);
+        visual.removeEventListener('touchmove', onTouchMove);
       } else {
         visual.removeEventListener('touchstart', onTouchMove);
         visual.removeEventListener('touchmove', onTouchMove);

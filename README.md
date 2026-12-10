@@ -1,21 +1,23 @@
 <div align="center">
 
-<img src=".github/assets/logo.svg" alt="Logo Engineering Creative AI" width="120">
+<img src=".github/assets/logo.svg" alt="Logo Planta Azul" width="96">
 
-<img src=".github/assets/banner.svg" alt="Engineering Creative AI — banner animado" width="100%">
+<img src=".github/assets/banner.svg" alt="Planta Azul — Desenhe na prancheta. Prove na tela." width="100%">
 
-### 🧠 Um sistema modular de engenharia para agentes de IA
+### Desenhe na prancheta. Prove na tela.
+
+**Um sistema modular de engenharia para agentes de IA**
 
 **Engenharia reversa · Software · Android · APIs · Segurança · Web, LGPD e Lucide · Web cinematográfica · Vídeo · Pesquisa · QA**
 
-[![Version](https://img.shields.io/badge/versão-3.2.0-7c3aed?style=for-the-badge&logo=semanticrelease&logoColor=white)](CHANGELOG.md)
-[![License: MIT](https://img.shields.io/badge/licença-MIT-16a34a?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
-[![Validate](https://img.shields.io/github/actions/workflow/status/LLGGJ/engineering-creative-ai/validate.yml?style=for-the-badge&label=validação&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/engineering-creative-ai/actions/workflows/validate.yml)
-[![Landing](https://img.shields.io/github/actions/workflow/status/LLGGJ/engineering-creative-ai/build-landing-page.yml?style=for-the-badge&label=landing%20page&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/engineering-creative-ai/actions/workflows/build-landing-page.yml)
+[![Version](https://img.shields.io/badge/versão-3.2.0-1E40D8?style=for-the-badge&logo=semanticrelease&logoColor=white)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/licença-MIT-17202B?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![Validate](https://img.shields.io/github/actions/workflow/status/LLGGJ/planta-azul/validate.yml?style=for-the-badge&label=validação&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/planta-azul/actions/workflows/validate.yml)
+[![Landing](https://img.shields.io/github/actions/workflow/status/LLGGJ/planta-azul/build-landing-page.yml?style=for-the-badge&label=landing%20page&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/planta-azul/actions/workflows/build-landing-page.yml)
 
 **Uma base modular de conhecimento, processos e ferramentas para transformar tarefas técnicas complexas em entregas verificáveis.**
 
-🌐 [Página web](https://llggj.github.io/engineering-creative-ai/) · 🧭 [Começar](#-início-rápido) · 🏗️ [Arquitetura](#-arquitetura) · 🧩 [Módulos](#-módulos) · 💬 [Exemplos](#-exemplos-de-pedidos) · 🌐 [Padrão web](#-padrão-obrigatório-para-sites) · 🎬 [Portal](#-portal-visual) · 🤝 [Contribuir](CONTRIBUTING.md)
+🌐 [Página web](https://llggj.github.io/planta-azul/) · 🧭 [Começar](#-início-rápido) · 🏗️ [Arquitetura](#-arquitetura) · 🧩 [Módulos](#-módulos) · 💬 [Exemplos](#-exemplos-de-pedidos) · 🌐 [Padrão web](#-padrão-obrigatório-para-sites) · 🎬 [Portal](#-portal-visual) · 🤝 [Contribuir](CONTRIBUTING.md)
 
 </div>
 
@@ -54,7 +56,7 @@ Use este padrão para tarefas simples e complexas, para reduzir ambiguidades e e
 
 ## 🧩 O que é
 
-Engineering Creative AI é um sistema modular para Claude e outros agentes que aceitem instruções e arquivos de conhecimento. O núcleo roteia cada tarefa para especialistas e workflows específicos, reduzindo leitura desnecessária e mantendo um padrão de qualidade, segurança e honestidade.
+Planta Azul é um sistema modular para Claude e outros agentes que aceitem instruções e arquivos de conhecimento. O núcleo roteia cada tarefa para especialistas e workflows específicos, reduzindo leitura desnecessária e mantendo um padrão de qualidade, segurança e honestidade.
 
 ### Capacidades cobertas
 
@@ -109,8 +111,8 @@ Instalação reproduzível, ponta a ponta: obter, conferir, colocar no lugar cer
 Opção A — clonar (Unix e Windows, com Git instalado):
 
 ```bash
-git clone https://github.com/LLGGJ/engineering-creative-ai.git
-cd engineering-creative-ai
+git clone https://github.com/LLGGJ/planta-azul.git
+cd planta-azul
 ```
 
 Opção B — ZIP: na página do repositório no GitHub, baixe o ZIP do código e extraia. O nome da pasta extraída pode variar conforme a origem do download; **não presuponha um nome fixo**. A pasta certa é aquela que contém `SKILL.md` diretamente na raiz (sem uma pasta intermediária).
@@ -139,7 +141,7 @@ A estrutura final, em qualquer cliente, tem de ser esta (a pasta da skill conté
 
 ```text
 <diretório-de-skills-do-cliente>/
-└── engineering-creative-ai/
+└── planta-azul/
     ├── SKILL.md
     ├── CORE/
     ├── SPECIALISTS/
@@ -152,25 +154,25 @@ Unix:
 
 ```bash
 mkdir -p .claude/skills
-cp -R engineering-creative-ai .claude/skills/engineering-creative-ai
+cp -R planta-azul .claude/skills/planta-azul
 ```
 
 Windows (PowerShell):
 
 ```powershell
 New-Item -ItemType Directory -Force .claude\skills | Out-Null
-Copy-Item -Recurse engineering-creative-ai .claude\skills\engineering-creative-ai
+Copy-Item -Recurse planta-azul .claude\skills\planta-azul
 ```
 
 Se você já estiver **dentro** da pasta do pacote, volte um nível (`cd ..`) e use os comandos acima, ajustando o nome da pasta de origem ao nome real dela. Para instalação global ou outros produtos da família Claude, o diretório pode ser outro: confirme na documentação atual do produto antes de copiar.
 
-**Outro cliente com suporte a Skills** (formato de pasta com `SKILL.md`): copie a pasta inteira, sem renomear arquivos internos, para o diretório de skills que a documentação atual desse cliente indicar. Este README não lista caminhos de clientes que não foram verificados aqui; se o cliente não reconhecer a pasta, o problema costuma ser diretório errado ou aninhamento duplicado (`engineering-creative-ai/engineering-creative-ai/SKILL.md`).
+**Outro cliente com suporte a Skills** (formato de pasta com `SKILL.md`): copie a pasta inteira, sem renomear arquivos internos, para o diretório de skills que a documentação atual desse cliente indicar. Este README não lista caminhos de clientes que não foram verificados aqui; se o cliente não reconhecer a pasta, o problema costuma ser diretório errado ou aninhamento duplicado (`planta-azul/planta-azul/SKILL.md`).
 
 **Cliente sem suporte a Skills (só chat/instruções):** anexe ou cole `SKILL.md` e `CORE/ROUTER.md` como instrução e forneça, a cada tarefa, apenas os módulos que o roteador indicar. Sem acesso aos arquivos, o agente não consegue abrir módulos sozinho — não aceite resposta que finja ter lido um módulo não fornecido.
 
 **Trabalhando dentro deste repositório:** agentes que leem `AGENTS.md` na raiz já encontram as regras essenciais ali; aponte-os também para `SKILL.md` e `CORE/ROUTER.md`.
 
-**Atualizar uma instalação existente:** baixe a versão nova, renomeie a pasta instalada antiga para um nome de backup fora do diretório de skills (ex.: `engineering-creative-ai-backup`), copie a nova para o lugar e só apague o backup depois do teste de fumaça abaixo. Não misture arquivos de duas versões na mesma pasta.
+**Atualizar uma instalação existente:** baixe a versão nova, renomeie a pasta instalada antiga para um nome de backup fora do diretório de skills (ex.: `planta-azul-backup`), copie a nova para o lugar e só apague o backup depois do teste de fumaça abaixo. Não misture arquivos de duas versões na mesma pasta.
 
 > [!NOTE]
 > `PATCH-INSTRUCTIONS.md` e `APPLY-3.1.0-PATCH.py`, na raiz, são **histórico** de uma transição antiga e estão superados (ver `CHANGELOG.md`). Não execute o patch numa instalação nova nem antiga; instale sempre o pacote completo como acima. Eles permanecem no repositório apenas por compatibilidade aditiva.
@@ -182,7 +184,7 @@ Se você já estiver **dentro** da pasta do pacote, volte um nível (`cd ..`) e 
 3. **Comportamento:** abra uma sessão nova no cliente (para a skill ser carregada do zero) e envie exatamente:
 
 ```text
-Use a skill engineering-creative-ai. Preciso de um banner de cookies para o site da
+Use a skill planta-azul. Preciso de um banner de cookies para o site da
 minha empresa, mas ainda não tenho os dados da empresa nem a lista de cookies que o
 site usa. Diga quais módulos você carregaria, o que dá para adiantar sem esses dados
 e o que fica pendente. Não invente dados da empresa.
@@ -397,7 +399,7 @@ MIT para os materiais originais deste repositório. Referências e ferramentas d
 
 <div align="center">
 
-**Engineering Creative AI · 3.2.0**  
+**Planta Azul · 3.2.0**  
 _Build carefully. Verify everything. Preserve what works._
 
 </div>

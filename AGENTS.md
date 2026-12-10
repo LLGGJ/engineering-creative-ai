@@ -1,8 +1,8 @@
-# 🤖 Agent Guidance
+# 🤖 Agent Guidance — Planta Azul
 
 ## ⚡ Regras essenciais
 
-- 📖 Leia `SKILL.md` e `CORE/ROUTER.md` antes de tarefas relevantes.
+- 📖 Leia `SKILL.md` (skill `planta-azul`) e `CORE/ROUTER.md` antes de tarefas relevantes.
 - 🧩 Preserve a estrutura pública: não remova nem renomeie arquivos existentes.
 - 🚦 Carregue apenas os módulos necessários.
 - 🧠 Não invente comandos, resultados ou capacidades.

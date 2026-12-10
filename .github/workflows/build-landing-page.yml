@@ -83,6 +83,6 @@ jobs:
       - name: Upload site artifact
         uses: actions/upload-artifact@v4
         with:
-          name: engineering-creative-ai-landing-page
+          name: planta-azul-landing-page
           path: landing-page/dist/
           if-no-files-found: error

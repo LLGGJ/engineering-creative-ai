@@ -1,4 +1,4 @@
-# Política de segurança
+# Política de segurança — Planta Azul
 
 Este documento diz como relatar uma vulnerabilidade neste projeto e o que esperar
 depois do relato. Para auditoria defensiva de um sistema (seu ou autorizado), use

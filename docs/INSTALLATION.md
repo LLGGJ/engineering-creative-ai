@@ -6,9 +6,13 @@ primeiro pedido sugerido) mora no [`README.md`](../README.md), seção
 modos de instalação, como confirmar que funcionou, atualização,
 desinstalação e diagnóstico quando algo dá errado. Para levar o pacote a
 outro cliente de IA (Claude Code, Codex, Gemini, Copilot, Cursor ou só chat),
-veja a matriz e os adaptadores finos em [`PORTABILITY.md`](PORTABILITY.md) e
-[`adapters/`](adapters/) — as regras continuam morando só em `SKILL.md` +
-`CORE/ROUTER.md`.
+veja a matriz em [`PORTABILITY.md`](PORTABILITY.md) e o adaptador fino do seu
+cliente — [`claude-code.md`](adapters/claude-code.md),
+[`codex.md`](adapters/codex.md), [`gemini.md`](adapters/gemini.md),
+[`copilot.md`](adapters/copilot.md), [`cursor.md`](adapters/cursor.md) ou
+[`chat-only.md`](adapters/chat-only.md) — as regras continuam morando só em
+`SKILL.md` + `CORE/ROUTER.md`. Índice de toda a documentação:
+[`README.md`](README.md) desta pasta.
 
 ## Modos de instalação
 
@@ -102,6 +106,7 @@ próprio cliente — isso nunca foi feito pela Skill.
 | Inventa dado/teste/resultado | Skill não ativa de fato, ou outro conjunto de instruções concorrendo | Teste 3 de confirmação; instruções conflitantes no cliente |
 | Validação local falha | Python ausente/antigo, ou arquivos alterados depois da cópia | Python 3.10+; comparar hashes com o manifesto antes de culpar o pacote |
 | Portal/landing não abrem | Abrir o HTML direto do disco em vez de servir via HTTP, ou porta ocupada | Servir com servidor estático (README, "Portal visual") e trocar a porta se preciso |
+| Versão instalada não bate com a anunciada | Cópia antiga, ou instrução de uma versão com módulos de outra | Conferir a versão no título de `SKILL.md` da cópia instalada (fonte declarada; espelhos em [`RELEASE-AND-VERSIONING.md`](RELEASE-AND-VERSIONING.md)) e atualizar a cópia inteira de uma vez, sem misturar arquivos |
 
 Se o diagnóstico apontar defeito do pacote (e não da instalação), abra
 issue com: cliente e versão, modo de instalação, qual teste de

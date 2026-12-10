@@ -22,9 +22,12 @@
     substituta (links, renderização).
 - [ ] Configuração de produção revisada.
   - Verificar: variáveis/flags de produção conferidas item a item contra o
-    esperado (ambiente, endpoints, modo debug desligado); valor de teste/staging
-    em produção = Falhou.
-  - Evidência: lista de configurações conferidas (nome e estado, sem valores secretos).
+    esperado (ambiente, endpoints, modo debug desligado), lidas do ambiente de
+    produção real — não do arquivo de exemplo nem do staging; configuração
+    presente em produção e ausente da lista conferida = item Pendente; valor de
+    teste/staging em produção = Falhou.
+  - Evidência: lista de configurações conferidas (nome e estado, sem valores
+    secretos) + de onde foram lidas e quando.
   - N/A: publicação sem ambiente de produção configurável — declare onde ela roda.
 - [ ] ⛔ Segredos e certificados protegidos.
   - Verificar: nenhum segredo no artefato publicado (busca no pacote/build);
@@ -36,9 +39,11 @@
     os gerencia integralmente — nomeie a plataforma.
 - [ ] ⛔ Backup/rollback planejado.
   - Verificar: existe forma conhecida de voltar à versão anterior (artefato
-    anterior guardado, migração reversível ou restauração testada/registrada) e
-    quem executa está definido; migração de dados sem volta = risco aceito por
-    escrito antes de publicar.
+    anterior guardado e localizado, migração reversível ou restauração
+    testada/registrada) e quem executa está definido, com o gatilho de decisão
+    (qual falha do smoke test dispara rollback × correção); plano nunca
+    exercitado é declarado como não testado, com o risco registrado; migração
+    de dados sem volta = risco aceito por escrito antes de publicar.
   - Evidência: plano de rollback em passos + onde está o artefato/backup anterior.
   - N/A: primeira publicação sem versão anterior — registre o plano de retirada
     (despublicar) no lugar.
@@ -61,8 +66,12 @@
   - N/A: nunca; sem confirmação, o estado é Pendente, não publicado.
 - [ ] ⛔ Smoke test pós-release.
   - Verificar: fluxos críticos definidos antes da publicação são exercitados no
-    ambiente real logo após publicar; cada um passa ou dispara o plano de
-    rollback/correção. Lista mínima: `[PREENCHER: fluxos críticos do produto]`.
+    ambiente real logo após publicar, dentro da janela combinada
+    (`[PREENCHER: janela máxima após publicar]`; sem janela definida, registre
+    o horário e não declare Passou por pontualidade); cada um passa ou dispara
+    o plano de rollback/correção. Lista mínima:
+    `[PREENCHER: fluxos críticos do produto]` — sem lista prévia, fluxo
+    escolhido depois de ver o resultado não conta como smoke test.
   - Evidência: fluxo → resultado e horário da verificação.
   - N/A: nunca em serviço acessível; se o ambiente real for inacessível a quem
     publica, registre quem fará o smoke test e até quando — item fica Pendente até lá.

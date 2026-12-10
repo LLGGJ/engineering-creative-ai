@@ -76,6 +76,16 @@
 | Hash SHA-256 | Provar que arquivo não mudou; conferir download | `sha256sum <arquivo>` (nome varia por sistema) | Python `hashlib` em leitura | Hash de arquivo com segredo publicado vira oráculo de confirmação do segredo | Hash comparado com o esperado de fonte confiável |
 | Compactação | Empacotar/entregar conjunto de arquivos | Listar conteúdo do arquivo **antes** de extrair | Gerenciador de arquivos | ZIP de terceiro pode conter caminho absoluto/`../` (path traversal) e executável disfarçado | Lista conferida; extração em pasta vazia e isolada |
 
+## 9. Utilidades de apoio (diagnóstico e conferência)
+
+| Ferramenta | Quando usar | Comando típico genérico | Fallback | Risco | Verificação |
+|---|---|---|---|---|---|
+| Localizar executável | Confirmar **qual** binário o shell vai rodar (PATH pode ter outro) | `command -v <ferramenta>` (POSIX); `Get-Command <ferramenta>` (PowerShell) | `<ferramenta> --version` e comparar com o esperado | Nenhum (leitura) | Caminho retornado é o da instalação pretendida, não uma cópia antiga |
+| Código de saída | Provar sucesso/falha do passo anterior | `echo $?` (POSIX); `echo $LASTEXITCODE` (PowerShell), logo após o comando | Ler a última linha da saída (mais fraco) | Rodar outro comando antes apaga o valor | `0` = sucesso; outro valor = parar e diagnosticar (Receita 8) |
+| Validar JSON | Conferir sintaxe de manifesto/config sem editar | `python -m json.tool "<arquivo.json>" > /dev/null` (POSIX; sem redirecionar, imprime o conteúdo — cuidado com segredo) | `jq empty "<arquivo.json>"` | Imprimir JSON com segredo em log | Código `0` = sintaxe válida; erro aponta linha/coluna |
+| Listar arquivo compactado | Inspecionar ZIP/TAR **antes** de extrair | `unzip -l "<arquivo.zip>"`; `tar -tf "<arquivo.tar>"` (ajuste à compressão real) | Gerenciador de arquivos em modo de visualização | Nenhum na listagem; extrair sem listar é o risco | Nenhum caminho absoluto, `../` ou executável inesperado na lista |
+| Hash por sistema | Conferir integridade onde `sha256sum` não existe | `shasum -a 256 "<arquivo>"` (macOS); `certutil -hashfile "<arquivo>" SHA256` (Windows) | Python `hashlib` em leitura | Mesmo do hash SHA-256 acima | Hash idêntico ao esperado de fonte confiável, caractere a caractere |
+
 ## Regras de escolha
 
 1. **Leitura resolve?** Não escale para escrita (ex.: `ffprobe` antes de

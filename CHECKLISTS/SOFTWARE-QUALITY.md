@@ -20,9 +20,13 @@ houver código alterado. Segurança aprofundada: [SECURITY.md](SECURITY.md).
   - N/A: trabalho sem repositório/branch (ex.: arquivo avulso) — registre o estado
     inicial equivalente (cópia, hash ou descrição datada).
 - [ ] Dependências e versões verificadas.
-  - Verificar: dependências novas/alteradas têm versão fixada ou faixa declarada e
-    são compatíveis com o ambiente-alvo; nenhuma dependência nova sem justificativa.
-  - Evidência: diff do manifesto de dependências (nome + versão antes/depois).
+  - Verificar: dependências novas/alteradas têm versão fixada ou faixa declarada;
+    compatibilidade com o ambiente-alvo demonstrada por instalação/build/teste
+    nesse ambiente (não só pela faixa declarada) ou registrada como não
+    demonstrada; nenhuma dependência nova sem justificativa escrita (o que ela
+    substitui/evita escrever).
+  - Evidência: diff do manifesto de dependências (nome + versão antes/depois) +
+    onde a compatibilidade foi demonstrada (ambiente/comando) ou a lacuna.
   - N/A: diff não toca dependências — evidência é o próprio diff sem manifestos.
 - [ ] Mudanças pequenas e revisáveis.
   - Verificar: o diff trata de um objetivo só; arquivos alterados fora do escopo
@@ -46,17 +50,23 @@ houver código alterado. Segurança aprofundada: [SECURITY.md](SECURITY.md).
   - N/A: ferramenta inexistente no projeto — nomeie qual falta; não declare
     qualidade de lint/tipos sem ferramenta nem revisão manual registrada.
 - [ ] ⛔ Segurança e segredos revisados.
-  - Verificar: nenhum segredo/credencial no diff (busca por padrões de chave/token
-    e leitura do diff); entradas novas validadas; se houver login, dados pessoais
-    ou pagamento, SECURITY.md preenchido sem bloqueador aberto.
-  - Evidência: método de busca usado + resultado (0 ocorrências ou lista tratada).
+  - Verificar: nenhum segredo/credencial no diff — busca automática por padrões
+    de chave/token sobre o diff inteiro **e** leitura do diff (busca sozinha não
+    pega segredo fora do padrão; leitura sozinha não escala); entradas novas
+    validadas (nomeadas, com a validação de cada uma); se houver login, dados
+    pessoais ou pagamento, SECURITY.md preenchido sem bloqueador aberto.
+  - Evidência: ferramenta/padrões da busca + escopo varrido (arquivos do diff) +
+    resultado (0 ocorrências ou lista tratada, sem valores) + quem leu o diff.
   - N/A: nunca para segredos; SECURITY.md completo é N/A só sem login/dados/
     pagamento e sem superfície nova exposta — justifique.
 - [ ] Documentação atualizada.
   - Verificar: comportamento, configuração ou interface alterados estão refletidos
-    nos documentos que os descrevem; exemplos/comandos citados conferem com o código.
-  - Evidência: lista de documentos alterados ou declaração de quais foram lidos e
-    por que não precisaram mudar.
+    nos documentos que os descrevem; exemplos/comandos citados nesses documentos
+    foram conferidos contra o código entregue — cada exemplo alterado/afetado
+    executado ou lido linha a linha, com a contagem (conferidos/total afetado);
+    exemplo afetado não conferido = Pendente neste item.
+  - Evidência: lista de documentos alterados (ou lidos e por que não precisaram
+    mudar) + contagem de exemplos/comandos conferidos.
   - N/A: mudança interna sem efeito observável nem documento que a descreva —
     cite onde procurou.
 - [ ] Resultados reproduzíveis.

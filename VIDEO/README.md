@@ -44,7 +44,7 @@ VIDEO-FROM-ZERO (brief → pré-produção)
 | `AUDIO-AND-CAPTIONS.md` | Mixagem, loudness alvo, voz e orçamento de leitura de legendas | Mix normalizado + `.srt`/`.vtt` revisado |
 | `FFMPEG-COOKBOOK.md` | Operações de mídia com FFmpeg/ffprobe | Conversões, cortes, proxies |
 | `PLATFORM-EXPORT-PRESETS.md` | Presets e orçamento numérico (bitrate/tamanho) por formato/plataforma e web | Master + cópias por destino |
-| `VIDEO-QA.md` | QA mensurável: safe areas, legibilidade, loudness, FPS, bitrate, passa/reprova | Relatório com valores medidos |
+| `VIDEO-QA.md` | QA mensurável: safe areas, legibilidade, loudness, FPS, bitrate, orçamento tempo/tamanho, motion contínuo anti-slideshow, passa/reprova | Relatório com valores medidos |
 
 ## Regras que valem para todos os módulos
 

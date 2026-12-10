@@ -19,6 +19,15 @@ vídeo, asset GLB pesado, FPS baixo ou celular esquentando.
   fraco, WebGL indisponível e `prefers-reduced-motion` são casos reais, não
   exceção.
 
+### Exemplos de decisão (fictícios)
+
+| Pedido fictício | Análise | Decisão |
+|---|---|---|
+| "Produto girável e trocável de cor" | Interação que imagem/vídeo não dão | 3D, tier pela ficha de `DESIGN-3D-BUDGETS.md` |
+| "Fundo 3D girando em loop no hero" | Movimento sempre igual, sem interação | Vídeo/imagem animada; 3D reprova no critério de ganho |
+| "Tour 3D do espaço, público no celular fraco" | Ganho real, aparelho fraco | 3D só se couber no tier baixo/médio com poster; senão, fotos + vídeo curto |
+| "Cena cinematográfica desktop, celular também acessa" | Ganho desktop, risco mobile | Tier alto + variante médio/leve ou poster; sem variante, reprova |
+
 ## Orçamentos de partida (ajustar com medição)
 
 Heurísticas para começar; o valor que vale é o medido no aparelho-alvo.
@@ -37,6 +46,16 @@ Por que esses tetos: draw call custa CPU por chamada (muitos objetos
 pequenos pesam mais que um objeto grande); textura descomprimida ocupa
 memória de GPU proporcional à área (2048² ≈ 4× a de 1024²); DPR 3 num
 celular quadruplica pixels sem ganho visível proporcional.
+
+Estes números são **orçamento declarado de partida**, não fato de mercado
+nem garantia: FPS alvo é meta a medir no aparelho mais fraco do público
+(30 FPS ⇒ ~33,3 ms/frame; 60 ⇒ ~16,7 ms), e polígono/textura só contam
+como cumpridos com valor reportado pela cena/ferramenta. A fonte dos
+tiers nomeados — **baixo/leve, médio, alto/cinematográfico** —, da ficha
+de orçamento, das contas de textura/polígonos, da escada de degradação
+mobile e do gate passa/reprova é `SPECIALISTS/DESIGN-3D-BUDGETS.md`;
+aqui fica o resumo para decidir, lá fica o teto que vale. Em divergência
+entre resumo e ficha do projeto, vale a ficha registrada.
 
 ## Pipeline de asset (onde o peso nasce)
 
@@ -65,6 +84,29 @@ celular quadruplica pixels sem ganho visível proporcional.
   viram tela branca em vez de fallback estático.
 - Medir só no emulador/desktop e declarar "leve": emulador não reproduz GPU
   nem térmica de celular real.
+
+## Passa/reprova técnico (resumo; gate completo em DESIGN-3D-BUDGETS.md)
+
+- **Passa:** ganho do 3D registrado; tier e ficha declarados antes da
+  cena; soma visível de triângulos/draw calls, maior textura e peso do
+  GLB dentro do teto; FPS sustentado ≥ alvo declarado no aparelho-alvo;
+  fallback mobile/reduced-motion/sem WebGL testado com CTA intacto; loop
+  pausado fora de tela; evidência com aparelho/viewport/ferramenta.
+- **Reprova (qualquer um):** loop fixo vendido como 3D necessário; cena
+  alta entregue ao celular sem variante; teto ajustado depois de medir;
+  "leve/fluido" sem medição ou só em emulador; asset alto e variante
+  mobile baixados juntos; informação/ação só dentro do canvas; tela
+  branca em falha de WebGL/asset.
+
+Exemplo trabalhado de pipeline (fictício): modelo herói de 800 mil
+triângulos e texturas 4096² chega para página de público celular médio.
+Contra o tier médio (≤300 mil, ≤5 MB, 1024² típico) ele reprova em três
+itens antes de abrir o editor. Pipeline correto: simplificar/LOD para
+≤300 mil visíveis somados, reexportar texturas em 1024² (2048² só no
+herói se medir bem), comprimir geometria/textura com suporte confirmado,
+gerar poster da mesma composição e só então medir FPS/peso no aparelho.
+Se a simplificação destruir o que o 3D tinha de ganho, a decisão volta
+para vídeo/imagem — registrada, não forçada.
 
 ## Como verificar
 

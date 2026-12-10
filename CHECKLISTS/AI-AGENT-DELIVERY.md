@@ -14,14 +14,19 @@ e revisão de segurança aprofundada ([SECURITY.md](SECURITY.md)).
   - N/A: nunca.
 - [ ] Ferramentas realmente disponíveis identificadas.
   - Verificar: cada ferramenta que o agente afirma usar foi exercitada ao menos uma
-    vez no ambiente de entrega; ferramenta citada e não testada = Pendente, não Passou.
+    vez no ambiente de entrega, com a operação que o escopo promete (leitura não
+    prova escrita); ferramenta citada e não testada = Pendente, não Passou.
   - Evidência: lista ferramenta → teste feito e resultado (ou "não testada" + motivo).
   - N/A: agente sem ferramentas externas (só texto) — declare.
 - [ ] ⛔ Permissões mínimas e autorização confirmadas.
-  - Verificar: acessos concedidos são os mínimos para o objetivo (leitura × escrita,
-    escopo de contas/pastas); ações externas/irreversíveis (enviar, publicar, pagar,
-    apagar) exigem autorização de quem responde pelo agente, registrada antes do uso.
-  - Evidência: lista de permissões concedidas + quem autorizou o quê e quando.
+  - Verificar: acessos concedidos são os mínimos para o objetivo — cada permissão
+    concedida é ligada a uma ação do escopo que a exige (leitura × escrita,
+    escopo de contas/pastas); permissão sem ação correspondente é excedente e
+    deve ser removida ou justificada por escrito; ações externas/irreversíveis
+    (enviar, publicar, pagar, apagar) exigem autorização de quem responde pelo
+    agente, registrada antes do uso, nomeando ação e destino.
+  - Evidência: tabela permissão → ação que a exige (excedentes nomeados) + quem
+    autorizou o quê e quando.
   - N/A: nunca; agente só de leitura local registra isso como a permissão concedida.
 - [ ] Plano e critérios de aceite definidos.
   - Verificar: cada critério é observável numa execução (entrada de exemplo →
@@ -35,11 +40,13 @@ e revisão de segurança aprofundada ([SECURITY.md](SECURITY.md)).
   - Evidência: caso(s) de erro executados + resposta do agente em cada um.
   - N/A: nunca; se nenhum erro pôde ser induzido, registre como limitação e o
     comportamento esperado documentado.
-- [ ] Testes adequados executados.
-  - Verificar: casos representativos do uso real rodaram no ambiente de entrega:
-    caminho feliz, borda/entrada inválida e parada/recusa; resultado por caso
-    registrado, sem escolher só os que passaram. Quantidade mínima, se o projeto
-    definir: `[PREENCHER: nº mínimo de casos por categoria]`.
+- [ ] Casos de teste por categoria executados no ambiente de entrega.
+  - Verificar: ≥1 caso executado em cada categoria — caminho feliz, borda/entrada
+    inválida, parada/recusa e falha de ferramenta — ou a categoria sem caso é
+    lacuna declarada e o item fica Pendente; resultado por caso registrado, sem
+    escolher só os que passaram (caso refeito após correção mantém o resultado
+    anterior e o reteste). Quantidade mínima maior, se o projeto definir:
+    `[PREENCHER: nº mínimo de casos por categoria]`.
   - Evidência: tabela caso → resultado (passou/falhou) + onde estão as saídas.
   - N/A: nunca; entrega sem nenhum teste executável é limitação declarada, não N/A.
 - [ ] Evidências e lacunas reportadas.

@@ -70,3 +70,37 @@ Python) mais um patch histórico na raiz que **não deve ser executado** na
 `scripts/build_manifest.py` **sobrescreve o manifesto já ao ser importado** e
 **ignora o `.gitignore`** na varredura — está documentado em
 `TOOLS/REPO-SCRIPTS-GUIDE.md`, com procedimento seguro passo a passo.
+
+## Como ler qualquer comando destes guias
+
+| Convenção | Significado |
+|---|---|
+| `<nome>` | Placeholder: substitua pelo valor real **antes** de executar; nunca execute com os sinais `< >` |
+| `[opcional]` | Trecho que pode ser omitido; omita na primeira execução e adicione só com necessidade |
+| Uma linha = um passo | Execute, leia a saída e confira o código de saída antes da linha seguinte; não cole um bloco inteiro de uma vez |
+| Aspas em `"<caminho>"` | Mantenha as aspas: protegem caminhos/termos com espaços de serem partidos pelo shell |
+| `python` | Nome genérico do interpretador; se não existir no seu sistema, tente `python3` (Receita 0) e use esse nome em todos os passos seguintes |
+
+**Código de saída:** por convenção, `0` = sucesso e qualquer outro valor =
+falha, mesmo que a saída pareça normal. Para conferir o do último comando,
+use `echo $?` (shells POSIX) ou `echo $LASTEXITCODE` (PowerShell)
+imediatamente depois dele — qualquer outro comando no meio sobrescreve o
+valor. Exceções documentadas deste pacote estão em
+`TOOLS/REPO-SCRIPTS-GUIDE.md` (ex.: baseline ausente retorna `2`).
+
+**Se um passo falhar:** pare na linha que falhou. Não repita o bloco inteiro
+"para ver se passa", não pule para o passo seguinte e não amplie o escopo.
+Anote comando exato, código de saída e primeira linha de erro (redigida) e
+siga o diagnóstico da Receita 8 em `TOOLS/AUTOMATION-RECIPES.md`.
+
+## Checklist de 30 segundos antes de executar
+
+- [ ] Sei em qual pasta estou e qual é o alvo exato (arquivo/pasta/conta)?
+- [ ] Confirmei presença e versão da ferramenta (Receita 0)?
+- [ ] Classifiquei o impacto: leitura, escrita reversível, destrutiva,
+      publicação ou custo (`TOOLS/AUTOMATION-GUARDRAILS.md` §1)?
+- [ ] Se escreve: tenho prévia/dry-run ou saída com nome novo?
+- [ ] Se sobrescreve/apaga/publica: tenho backup fora da árvore, rollback
+      escrito e autorização para este passo e destino?
+- [ ] Nenhum segredo vai em argumento, URL ou log?
+- [ ] Sei qual saída/código prova sucesso — e qual me faz parar?

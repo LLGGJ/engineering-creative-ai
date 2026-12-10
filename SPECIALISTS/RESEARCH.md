@@ -142,6 +142,60 @@ Automatizar coleta (scripts, APIs, agentes) não relaxa nenhuma regra acima:
 - **Revisão humana** antes de qualquer ação externa baseada na coleta
   (publicar, enviar, comprar, alterar sistema de terceiro).
 
+### 8.1 Pipeline de automação de pesquisa
+
+Quando a coleta for automatizada ou em lote, rode as etapas nesta ordem;
+cada etapa consome a saída registrada da anterior, e nenhuma etapa promove
+sozinha uma afirmação a fato:
+
+1. **Coleta** — fila explícita de alvos (consultas e URLs-semente derivadas
+   do §2), com teto de requisições/custo/tempo e concorrência baixa.
+   Registre por item: consulta que o gerou, URL pedida, URL final após
+   redirects, status HTTP/erro, data-hora de acesso. Falha é resultado
+   registrado, não item apagado: classifique (rede, 429/403, barreira de
+   acesso, conteúdo removido) e só re-tente falha transitória, com backoff
+   e número máximo de tentativas definido antes; 429/403 e barreira não
+   se re-tentam por outro caminho (§8).
+2. **Deduplicação** — antes de pontuar, agrupe o que é a mesma fonte:
+   URL canônica (remova só parâmetros de rastreamento conhecidos; parâmetro
+   que muda o conteúdo fica), identificador estável quando existir (DOI,
+   ID de documento/release), hash do conteúdo normalizado e, como pista
+   fraca, título+autor+data. Quase-duplicatas (mesmo texto republicado,
+   release republicado, página espelhada) formam um **cluster de origem**
+   com um representante — o cluster conta como **uma** fonte na
+   triangulação (§4), e os demais membros ficam registrados como
+   republicação, não como corroboração. Reexecutar a coleta deve ser
+   idempotente: mesmo alvo + mesmo hash = nenhum registro novo, só nova
+   data de acesso; hash diferente = nova versão da fonte, preservando a
+   anterior para auditoria.
+3. **Pontuação de fonte** — automação pode *extrair* os insumos do §3
+   (autor, data, domínio, referências citadas, versão), mas a nota 0–10 e
+   os sinais de alerta são julgamento registrado com justificativa curta,
+   não média automática de metadados. Campo não extraível fica
+   `[PREENCHER]`, nunca presumido a favor da fonte (sem data ≠ atual).
+   Fonte 0–4 sai do conjunto de evidência e volta a ser pista (§3).
+4. **Verificação cruzada** — extraia as afirmações candidatas e ligue cada
+   uma às fontes que a sustentam ou contestam, anotando o cluster de
+   origem de cada fonte. Só há corroboração entre clusters distintos;
+   concordância dentro do cluster é eco. Divergência entre clusters vai
+   para o tratamento de conflito (§6) — a automação sinaliza, não decide
+   nem faz média. Afirmação importante sem o limiar do §4 permanece
+   `pendente`, mesmo que a coleta tenha trazido muitas páginas.
+5. **Registro** — o log da pesquisa guarda, por fonte usada: os campos da
+   tabela do §10 mais cluster de origem, hash/trecho usado, consulta que
+   a encontrou e tentativas/falhas. Guarde o mínimo necessário (trecho
+   citado e metadados, não cópia integral sem necessidade nem dado
+   pessoal alheio ao objetivo). As contagens têm de fechar:
+   coletados = únicos + duplicatas/republicações + falhas; divergência na
+   conta é defeito da coleta, investigue antes de concluir.
+
+**Controle de qualidade do lote:** antes de entregar, revise manualmente
+uma amostra das fontes pontuadas e dos clusters (a amostra cresce com o
+risco da decisão) conferindo se a página aberta diz o que o registro
+atribui a ela. Erro sistemático na amostra (data errada, cluster fundindo
+fontes distintas, trecho fora de contexto) invalida o lote inteiro até a
+causa ser corrigida e a etapa afetada refeita — não corrija só a amostra.
+
 ## 9. GitHub review
 
 Inspecionar README, estrutura, releases, commits recentes, issues, pull

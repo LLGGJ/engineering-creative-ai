@@ -3719,3 +3719,1529 @@ main p a:not(.btn){
   .router-panel .router-modules .router-box{padding:12px 10px}
   .router-modules .router-box-meta{font-size:10px;letter-spacing:-.07em}
 }
+
+/* ============================================================
+   28. Cor / textura / acabamento da prancheta (agente 9/30)
+   Identidade fixa, sem cor nova de marca: papel #F7F5EF,
+   grafite #17202B, cobalto #1E40D8 e laranja-sinal #A9340D
+   (parcimônia: eyebrow, numeração, carimbo — nunca fundo de
+   bloco nem texto corrido). Esta camada só refina tokens,
+   pauta, guias, sombras de papel e estados, e estreia o CSS
+   genérico da assinatura "a prancha se confere" (agencia-ref
+   §2/§4): progresso de leitura, índice de pranchas e selo de
+   seção. Contrastes de texto conferidos (AA): muted 5,7:1,
+   cobalto 6,9:1 e signal 6,1:1 sobre o papel; sobre banda e
+   surface-2 todos seguem ≥5,0:1; branco sobre cobalto 7,6:1
+   e sobre signal 6,6:1; on-ink-blue/signal sobre grafite
+   10,0:1/9,7:1. Nada aqui esconde conteúdo sem JS: progresso
+   é decorativo, índice nasce legível e selo nasce carimbado.
+   ============================================================ */
+
+/* --- 28.1 Tokens derivados + pauta maior/menor ---
+   Pauta de prancheta de verdade: quadriculado menor de 28px
+   (o de sempre) + linha maior a cada 5 células (140px) —
+   horizontal em grafite, vertical em cobalto tênue, como a
+   margem da folha pautada. Alfas baixos de propósito: sobre
+   a linha maior o muted continua AA e o texto nunca vibra.
+   Grão de papel: ponto grafite a 2,5% desencontrado da pauta,
+   só p/ quebrar o chapado digital (sem imagem, sem custo). */
+:root{
+  --paper-edge:#DED7C6;              /* borda da folha de baixo */
+  --accent-tint:rgba(30,64,216,.08); /* fundo de estado cobalto */
+  --accent-tint-strong:rgba(30,64,216,.14);
+  --signal-tint:rgba(169,52,13,.08); /* fundo de carimbo */
+  --ink-tint:rgba(23,32,43,.06);
+  --guide:rgba(23,32,43,.34);        /* marcas de registro */
+  --guide-soft:rgba(23,32,43,.20);   /* guias tracejadas */
+  --guide-on-ink:rgba(247,245,239,.42);
+  --shadow-paper-sm:var(--offset-sm),0 1px 2px rgba(23,32,43,.07);
+  --shadow-paper-md:var(--offset-md),0 2px 6px -2px rgba(23,32,43,.10);
+  --shadow-paper-lg:var(--offset-lg),var(--shadow-hover);
+  --tape:rgba(169,52,13,.16);        /* fita mais discreta */
+  --tape-edge:rgba(169,52,13,.40);
+  --pauta:
+    repeating-linear-gradient(to bottom,rgba(23,32,43,.070) 0 1px,transparent 1px 140px),
+    repeating-linear-gradient(to right,rgba(30,64,216,.060) 0 1px,transparent 1px 140px),
+    repeating-linear-gradient(to bottom,rgba(23,32,43,.038) 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(to right,rgba(23,32,43,.038) 0 1px,transparent 1px 28px);
+  --pauta-hero:
+    repeating-linear-gradient(to bottom,rgba(23,32,43,.110) 0 1px,transparent 1px 140px),
+    repeating-linear-gradient(to right,rgba(30,64,216,.090) 0 1px,transparent 1px 140px),
+    repeating-linear-gradient(to bottom,rgba(23,32,43,.070) 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(to right,rgba(23,32,43,.070) 0 1px,transparent 1px 28px);
+  --pauta-ficha:
+    repeating-linear-gradient(to bottom,rgba(23,32,43,.035) 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(to right,rgba(23,32,43,.035) 0 1px,transparent 1px 28px);
+  --grao:radial-gradient(rgba(23,32,43,.025) 1px,transparent 1.4px);
+  /* Sombras de papel: offset sólido na cor da folha de baixo
+     (antes surface-2, quase invisível sobre a banda) + sombra
+     macia curta e quente. Escala fechada 2/4/6/8 mantida. */
+  --offset-sm:2px 2px 0 var(--paper-edge);
+  --offset-md:4px 4px 0 var(--paper-edge);
+  --offset-lg:6px 6px 0 var(--paper-edge);
+  --shadow-hover:0 14px 28px -14px rgba(23,32,43,.24);
+  --shadow-panel:8px 8px 0 var(--paper-edge),0 24px 48px -24px rgba(23,32,43,.28);
+}
+/* Pauta nova é repeating-gradient: o tamanho é o período dela,
+   não os 28px de background-size das camadas anteriores. */
+body{
+  background-image:var(--pauta),var(--grao);
+  background-size:auto,auto,auto,auto,26px 26px;
+  background-position:0 0,0 0,0 0,0 0,13px 13px;
+}
+.section--band{
+  background-image:var(--pauta),var(--grao);
+  background-size:auto,auto,auto,auto,26px 26px;
+  background-position:0 0,0 0,0 0,0 0,13px 13px;
+}
+.section--band>.container::before{background-size:auto}
+.hero{background-size:auto}
+.hero::before{background-size:auto}
+/* Drift do hero (§22.26) anda um período maior inteiro
+   (140px em 30s = mesma velocidade de antes), senão a linha
+   maior saltaria a cada volta do loop de 28px. */
+@media (prefers-reduced-motion:no-preference){
+  .hero::before{animation-duration:30s}
+  @keyframes hero-pauta-drift{to{transform:translate(140px,140px)}}
+}
+/* Ficha do roteador ganha a própria pauta tênue; as caixas
+   opacas por cima mantêm o contraste do diagrama. */
+.router-panel{background-image:var(--pauta-ficha)}
+.code-block{border:1px solid var(--ink)}
+/* Folha sobre folha: fio de luz no topo da ficha + sombra de
+   papel em repouso (hover/foco, mais específicos, vencem). */
+.info-block,.smoke-card,.prereq-block,.table-wrap,.step,
+.principle-card,.example-card{
+  box-shadow:inset 0 1px 0 rgba(255,254,250,.9),var(--shadow-paper-md);
+}
+
+/* --- 28.2 Guias e marcas de registro ---
+   Marcas em L um pouco maiores e com ponto de registro no
+   centro; guias tracejadas desvanecem nas pontas (máscara),
+   como linha de construção apagada a borracha. */
+.guides{color:var(--guide)}
+.code-block .guides,.cta-panel .guides{color:var(--guide-on-ink)}
+.guide-mark{width:16px;height:16px}
+.guide-mark::after{
+  content:"";position:absolute;left:50%;top:50%;
+  width:3px;height:3px;border-radius:50%;
+  background:currentColor;transform:translate(-50%,-50%);
+}
+.guide-line{opacity:.55;color:var(--guide-soft)}
+.guide-line--h{
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+}
+.guide-line--v{
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+}
+/* Marcas de corte sem DOM extra (4 cantos em gradiente) e
+   cruz de registro avulsa, p/ quem montar prancha nova. */
+.crop-marks,.registration-marks,.marcas-registro{
+  background-image:
+    linear-gradient(var(--guide),var(--guide)),
+    linear-gradient(var(--guide),var(--guide)),
+    linear-gradient(var(--guide),var(--guide)),
+    linear-gradient(var(--guide),var(--guide)),
+    linear-gradient(var(--guide),var(--guide)),
+    linear-gradient(var(--guide),var(--guide)),
+    linear-gradient(var(--guide),var(--guide)),
+    linear-gradient(var(--guide),var(--guide));
+  background-size:16px 1.5px,1.5px 16px,16px 1.5px,1.5px 16px,
+    16px 1.5px,1.5px 16px,16px 1.5px,1.5px 16px;
+  background-position:8px 8px,8px 8px,calc(100% - 8px) 8px,calc(100% - 8px) 8px,
+    8px calc(100% - 8px),8px calc(100% - 8px),
+    calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) calc(100% - 8px);
+  background-repeat:no-repeat;
+}
+.guide-cross,.marca-registro{
+  position:relative;display:inline-block;flex:none;
+  width:16px;height:16px;pointer-events:none;color:var(--guide);
+}
+.guide-cross::before,.marca-registro::before,
+.guide-cross::after,.marca-registro::after{
+  content:"";position:absolute;background:currentColor;
+}
+.guide-cross::before,.marca-registro::before{
+  left:0;right:0;top:50%;height:1.5px;transform:translateY(-50%);
+}
+.guide-cross::after,.marca-registro::after{
+  top:0;bottom:0;left:50%;width:1.5px;transform:translateX(-50%);
+}
+
+/* --- 28.3 Estados: foco com halo, alvo, desabilitado, forma ---
+   Halo cobalto tênue por fora do outline (nunca no lugar
+   dele); sobre grafite o halo acompanha o âmbar do foco. */
+:focus-visible{box-shadow:0 0 0 6px var(--accent-tint)}
+.code-block :focus-visible,.cta-panel :focus-visible,
+.site-footer :focus-visible,.skip-link:focus-visible{
+  box-shadow:0 0 0 6px rgba(255,196,107,.28);
+}
+.nav-link[aria-current]:not([aria-current="false"]){color:var(--accent-deep)}
+.section:target,.cta-section:target{
+  box-shadow:inset 3px 0 0 var(--accent);
+}
+[aria-disabled="true"]{cursor:not-allowed}
+/* Campos genéricos (busca/filtro futuros) na mesma folha:
+   16px no mobile p/ não dar zoom, placeholder muted AA. */
+input,select,textarea{
+  font:inherit;font-size:16px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:var(--r-sm);min-height:44px;padding:10px 14px;
+  max-width:100%;
+}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input:hover,select:hover,textarea:hover{border-color:var(--ink-2)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+  border-color:var(--accent);outline:3px solid var(--accent);
+  outline-offset:1px;box-shadow:0 0 0 5px var(--accent-tint);
+}
+input:disabled,select:disabled,textarea:disabled,
+input[aria-disabled="true"],select[aria-disabled="true"]{
+  background:var(--surface-2);color:var(--muted);cursor:not-allowed;
+}
+input[aria-invalid="true"],textarea[aria-invalid="true"]{
+  border-color:var(--error);
+}
+/* Chip genérico de filtro/toggle: pílula de papel, seleção
+   cobalto sólido (branco 7,6:1), pressão de 1px no toque. */
+.chip,.filter-chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;max-width:100%;padding:0 16px;
+  border:1px solid var(--line-strong);border-radius:var(--r-pill);
+  background:var(--surface);color:var(--ink);
+  font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;
+  box-shadow:var(--shadow-paper-sm);white-space:nowrap;
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out,
+    border-color var(--dur) ease-out,transform var(--dur) ease-out,
+    box-shadow var(--dur) ease-out;
+  -webkit-tap-highlight-color:transparent;
+}
+.chip svg,.filter-chip svg{width:16px;height:16px;max-width:16px;max-height:16px;flex:none}
+.chip:visited,.filter-chip:visited{color:var(--ink)}
+.chip:hover,.filter-chip:hover{border-color:var(--ink);background:var(--accent-tint)}
+.chip:active,.filter-chip:active{transform:translateY(1px);box-shadow:1px 1px 0 var(--paper-edge)}
+.chip[aria-pressed="true"],.chip[aria-current]:not([aria-current="false"]),
+.chip.is-active,.filter-chip[aria-pressed="true"],
+.filter-chip[aria-current]:not([aria-current="false"]),.filter-chip.is-active{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+.chip:disabled,.chip[aria-disabled="true"],
+.filter-chip:disabled,.filter-chip[aria-disabled="true"]{
+  background:var(--surface-2);border-color:var(--line-strong);
+  color:var(--muted);box-shadow:none;transform:none;
+}
+
+/* --- 28.4 Progresso de leitura (genérico) ---
+   Contrato: elemento decorativo (aria-hidden) fixo no topo,
+   ou <progress> com a mesma classe. Sem filho, ele é a
+   própria barra; com filho __bar/__fill/-fill, o filho é o
+   preenchimento sobre o trilho. Valor por CSS scroll()
+   onde há suporte; fora dele, --progress (0–1) posto por JS
+   (aceita também --scroll-progress/--reading-progress).
+   Signal só na ponta: losango de registro no fim da cota. */
+.reading-progress,.progresso-leitura,.leitura-progresso,
+.scroll-progress-bar,.progress-bar--reading{
+  position:fixed;top:0;left:0;right:0;z-index:120;
+  width:100%;max-width:100vw;height:3px;margin:0;
+  background:var(--accent);border:0;border-radius:0;
+  pointer-events:none;overflow:clip;appearance:none;
+  transform-origin:left;
+  transform:scaleX(clamp(0,var(--progress,var(--scroll-progress,var(--reading-progress,0))),1));
+}
+.reading-progress__bar,.reading-progress__fill,.reading-progress-fill,
+.progresso-leitura__bar,.progresso-leitura__fill,.scroll-progress-fill{
+  display:block;width:100%;height:100%;background:var(--accent);
+  transform-origin:left;
+  transform:scaleX(clamp(0,var(--progress,var(--scroll-progress,var(--reading-progress,0))),1));
+}
+/* Com filho de preenchimento, quem escala é o filho. */
+.reading-progress:has(>:is(.reading-progress__bar,.reading-progress__fill,.reading-progress-fill)),
+.progresso-leitura:has(>:is(.progresso-leitura__bar,.progresso-leitura__fill)),
+.scroll-progress-bar:has(>.scroll-progress-fill){
+  transform:none;background:rgba(23,32,43,.12);
+}
+/* <progress> já mostra o valor: sem escala por cima dele */
+progress.reading-progress,progress.progresso-leitura{
+  transform:none;animation:none;background:rgba(23,32,43,.12);
+}
+progress.reading-progress::-webkit-progress-bar{background:rgba(23,32,43,.12)}
+progress.reading-progress::-webkit-progress-value{background:var(--accent)}
+progress.reading-progress::-moz-progress-bar{background:var(--accent)}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .reading-progress,.progresso-leitura,.leitura-progresso,
+    .scroll-progress-bar,.progress-bar--reading{
+      animation:reading-progress linear both;
+      animation-timeline:scroll(root block);
+    }
+    .reading-progress:has(>:is(.reading-progress__bar,.reading-progress__fill,.reading-progress-fill)),
+    .progresso-leitura:has(>:is(.progresso-leitura__bar,.progresso-leitura__fill)),
+    .scroll-progress-bar:has(>.scroll-progress-fill){animation:none}
+    .reading-progress__bar,.reading-progress__fill,.reading-progress-fill,
+    .progresso-leitura__bar,.progresso-leitura__fill,.scroll-progress-fill{
+      animation:reading-progress linear both;
+      animation-timeline:scroll(root block);
+    }
+    @keyframes reading-progress{
+      from{transform:scaleX(0)}to{transform:scaleX(1)}
+    }
+  }
+}
+
+/* --- 28.5 Índice de pranchas (genérico) ---
+   Contrato: nav com ol/ul de links; número opcional em
+   __num/.rail-num/.index-num (ou primeiro span), rótulo em
+   __label ou texto solto. Em fluxo, é ficha de papel: no
+   mobile vira rail horizontal com snap; ≥1024 vira lista
+   sticky. Variante --fixed/--flutuante é a régua marginal
+   da agencia-ref §2: só ≥1440px, onde sobra margem fora do
+   container de 1200px — abaixo disso o progresso (28.4) e
+   a nav do header fazem o papel, sem roubar largura.
+   Estados: atual = fundo cobalto-tint + régua cobalto +
+   número signal; conferida (.is-done/.is-complete/
+   .conferida) = número cobalto sólido + check desenhado. */
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail){
+  min-width:0;max-width:min(280px,calc(100vw - 40px));
+  font-family:var(--font-mono);
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail)
+  :is(ol,ul){
+  display:flex;gap:var(--s2);overflow-x:auto;overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity;scrollbar-width:none;
+  padding:4px; /* respiro p/ outline de foco e sombra de papel */
+  margin:-4px;
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail)
+  :is(ol,ul)::-webkit-scrollbar{display:none}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail) li{
+  flex:none;scroll-snap-align:start;min-width:0;
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail) a{
+  display:flex;align-items:center;gap:var(--s2);
+  min-height:44px;max-width:100%;padding:8px 14px 8px 10px;
+  border:1px solid var(--line-strong);border-radius:var(--r-pill);
+  background:var(--surface);color:var(--ink-2);
+  font-size:13px;font-weight:500;line-height:1.3;text-decoration:none;
+  box-shadow:var(--shadow-paper-sm);white-space:nowrap;
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out,
+    border-color var(--dur) ease-out,transform var(--dur) ease-out,
+    box-shadow var(--dur) ease-out;
+  -webkit-tap-highlight-color:transparent;
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail) a:visited{
+  color:var(--muted);
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail) a:hover{
+  border-color:var(--ink);background:var(--accent-tint);color:var(--accent-deep);
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail) a:active{
+  transform:translateY(1px);box-shadow:1px 1px 0 var(--paper-edge);
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail) a:focus-visible{
+  border-color:var(--accent);color:var(--accent-deep);
+  outline-offset:2px;
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail)
+  :is(.chapter-rail__num,.prancha-index__num,.rail-num,.index-num){
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:26px;height:26px;border:1px solid var(--line-strong);
+  border-radius:50%;background:var(--surface);
+  font-size:12px;font-weight:500;color:var(--signal);
+  font-variant-numeric:tabular-nums;
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out,
+    border-color var(--dur) ease-out;
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail)
+  :is(.chapter-rail__label,.prancha-index__label,.rail-label-text,.index-label){
+  min-width:0;overflow:hidden;text-overflow:ellipsis;
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail) svg{
+  width:18px;height:18px;max-width:20px;max-height:20px;flex:none;
+}
+/* Prancha atual e prancha conferida */
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail)
+  :is(a[aria-current]:not([aria-current="false"]),a.is-active,a.is-current,
+      li.is-active>a,li.is-current>a){
+  background:var(--accent-tint);border-color:var(--accent);
+  color:var(--ink);box-shadow:inset 3px 0 0 var(--accent),var(--shadow-paper-sm);
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail)
+  :is(a.is-done,a.is-complete,a.is-conferida,a.conferida,
+      li.is-done>a,li.is-complete>a,li.is-conferida>a,li.conferida>a){
+  color:var(--ink-2);
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail)
+  :is(a.is-done,a.is-complete,a.is-conferida,a.conferida,
+      li.is-done>a,li.is-complete>a,li.is-conferida>a,li.conferida>a)
+  :is(.chapter-rail__num,.prancha-index__num,.rail-num,.index-num){
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+:is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+    .board-index,.section-index,.chapter-index,.index-rail)
+  :is(a.is-done,a.is-complete,a.is-conferida,a.conferida,
+      li.is-done>a,li.is-complete>a,li.is-conferida>a,li.conferida>a)::after{
+  /* Check desenhado com bordas, sem glifo nem ícone novo */
+  content:"";flex:none;width:6px;height:11px;margin-left:2px;
+  border-right:2.5px solid var(--accent);
+  border-bottom:2.5px solid var(--accent);
+  transform:rotate(45deg) translateY(-1px);
+}
+@media (hover:hover) and (pointer:fine){
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail) a:hover{
+    transform:translateY(-1px);box-shadow:var(--shadow-paper-md);
+  }
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail) a:active{
+    transform:translateY(1px);box-shadow:1px 1px 0 var(--paper-edge);
+  }
+}
+@media (min-width:1024px){
+  /* Em fluxo no desktop: ficha sticky, lista vertical pautada */
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail):not(
+      :is(.chapter-rail--fixed,.prancha-index--fixed,
+          .chapter-rail--flutuante,.prancha-index--flutuante)){
+    position:sticky;top:calc(var(--header-h) + 24px);align-self:start;
+  }
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail)
+    :is(ol,ul){
+    flex-direction:column;overflow:visible;scroll-snap-type:none;
+    gap:0;padding:0;margin:0;
+    border-top:1px solid var(--line);
+  }
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail) li{flex:none}
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail) a{
+    width:100%;border:0;border-bottom:1px solid var(--line);
+    border-radius:0;background:transparent;box-shadow:none;
+    padding:10px 8px;white-space:normal;
+  }
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail) a:hover{
+    background:var(--accent-tint);transform:none;box-shadow:none;
+  }
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail)
+    :is(a[aria-current]:not([aria-current="false"]),a.is-active,a.is-current,
+        li.is-active>a,li.is-current>a){
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+}
+/* Régua marginal fixa: escondida onde não há margem de verdade */
+:is(.chapter-rail--fixed,.prancha-index--fixed,
+    .chapter-rail--flutuante,.prancha-index--flutuante){display:none}
+@media (min-width:1440px){
+  :is(.chapter-rail--fixed,.prancha-index--fixed,
+      .chapter-rail--flutuante,.prancha-index--flutuante){
+    display:block;position:fixed;z-index:80;
+    left:max(16px,calc((100vw - 1200px)/2 - 104px));
+    top:50%;transform:translateY(-50%);
+    width:80px;max-width:80px;
+  }
+  :is(.chapter-rail--fixed,.prancha-index--fixed,
+      .chapter-rail--flutuante,.prancha-index--flutuante) :is(ol,ul){
+    position:relative;flex-direction:column;gap:2px;
+    overflow:visible;padding:0;margin:0;border:0;
+  }
+  /* Cota vertical atrás dos números; preenchimento por
+     --progress (0–1) quando o JS/scrollspy informar. */
+  :is(.chapter-rail--fixed,.prancha-index--fixed,
+      .chapter-rail--flutuante,.prancha-index--flutuante) :is(ol,ul)::before{
+    content:"";position:absolute;left:22px;top:22px;bottom:22px;
+    border-left:1.5px dashed var(--line-strong);pointer-events:none;
+  }
+  :is(.chapter-rail--fixed,.prancha-index--fixed,
+      .chapter-rail--flutuante,.prancha-index--flutuante) a{
+    position:relative;z-index:1;width:100%;
+    border:0;background:transparent;box-shadow:none;
+    padding:8px 4px;font-size:11px;white-space:normal;
+  }
+  :is(.chapter-rail--fixed,.prancha-index--fixed,
+      .chapter-rail--flutuante,.prancha-index--flutuante) a:hover{
+    background:var(--accent-tint);transform:none;box-shadow:none;
+  }
+  :is(.chapter-rail--fixed,.prancha-index--fixed,
+      .chapter-rail--flutuante,.prancha-index--flutuante)
+    :is(a[aria-current]:not([aria-current="false"]),a.is-active,a.is-current){
+    background:var(--accent-tint);box-shadow:inset 3px 0 0 var(--accent);
+  }
+}
+
+/* --- 28.6 Selo de seção (genérico) ---
+   Carimbo da assinatura: moldura dupla signal, mono em
+   caixa-alta, rotação -4° (a do carimbo existente), fundo
+   papel translúcido p/ pousar sobre pauta sem apagar o
+   texto. Nasce carimbado; .is-stamped/.is-visible ou seção
+   .is-conferida só animam a batida uma vez. Signal aqui é
+   o uso certo da parcimônia: selo em toda seção vira ruído,
+   então variante cobalto/grafite existe p/ uso repetido. */
+.section-seal,.selo-secao,.secao-selo,.section-stamp,
+.carimbo-secao,.prancha-seal,.seal--section{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  max-width:100%;padding:6px 12px;
+  border:2px solid var(--signal);border-radius:4px;
+  background:rgba(247,245,239,.94);color:var(--signal);
+  box-shadow:inset 0 0 0 1px var(--surface),inset 0 0 0 3px var(--signal-tint);
+  font-family:var(--font-mono);font-size:12px;font-weight:700;
+  letter-spacing:.14em;line-height:1.35;text-transform:uppercase;
+  text-align:center;text-wrap:balance;overflow-wrap:break-word;
+  transform:rotate(-4deg);pointer-events:none;
+}
+.section-seal svg,.selo-secao svg,.secao-selo svg,.section-stamp svg,
+.carimbo-secao svg,.prancha-seal svg,.seal--section svg{
+  width:16px;height:16px;max-width:18px;max-height:18px;flex:none;
+}
+a.section-seal,button.section-seal,a.selo-secao,button.selo-secao{
+  pointer-events:auto;text-decoration:none;min-height:44px;
+  transition:transform var(--dur-icon) ease-out,
+    background-color var(--dur) ease-out;
+}
+@media (hover:hover) and (pointer:fine){
+  a.section-seal:hover,button.section-seal:hover,
+  a.selo-secao:hover,button.selo-secao:hover{
+    transform:rotate(-2deg) translateY(-1px);background:var(--surface);
+  }
+}
+a.section-seal:active,button.section-seal:active{
+  transform:rotate(-4deg) translateY(1px) scale(.98);
+}
+.section-seal--cobalt,.section-seal--accent,.selo-secao--cobalto{
+  border-color:var(--accent);color:var(--accent-deep);
+  box-shadow:inset 0 0 0 1px var(--surface),inset 0 0 0 3px var(--accent-tint);
+}
+.section-seal--ink,.selo-secao--grafite{
+  border-color:var(--ink);color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--surface),inset 0 0 0 3px var(--ink-tint);
+}
+.section-seal--light,.section-seal--on-ink,.selo-secao--claro{
+  border-color:var(--on-ink-signal);color:var(--on-ink-signal);
+  background:rgba(23,32,43,.88);
+  box-shadow:inset 0 0 0 1px var(--ink),
+    inset 0 0 0 3px rgba(255,181,157,.22);
+}
+.section-seal--small,.selo-secao--pequeno{font-size:11px;padding:4px 9px}
+.section-seal--large,.selo-secao--grande{font-size:14px;padding:9px 16px}
+/* Pendente: ainda não conferida — tracejado grafite, sem
+   rotação de carimbo (estado, não enfeite). */
+.section-seal.is-pending,.selo-secao.is-pending,
+.section-seal--pending,.selo-secao--pendente{
+  border-style:dashed;border-color:var(--line-strong);
+  color:var(--ink-2);background:transparent;box-shadow:none;
+  transform:none;
+}
+.section-head :is(.section-seal,.selo-secao,.section-stamp){
+  margin-bottom:var(--s4);
+}
+/* Selo no canto do cabeçalho só onde há largura p/ ele não
+   cobrir o título; no mobile fica em fluxo, acima do eyebrow. */
+@media (min-width:768px){
+  .section-seal--corner,.selo-secao--canto{
+    position:absolute;top:0;right:0;z-index:2;
+    max-width:min(180px,40%);margin:0;
+  }
+}
+@media (prefers-reduced-motion:no-preference){
+  .section-seal.is-stamped,.section-seal.is-visible,
+  .selo-secao.is-stamped,.selo-secao.is-visible,
+  .is-conferida :is(.section-seal,.selo-secao,.section-stamp),
+  .is-checked :is(.section-seal,.selo-secao,.section-stamp){
+    animation:seal-stamp-in var(--dur-scene) var(--ease) both;
+  }
+  @keyframes seal-stamp-in{
+    from{opacity:.35;transform:scale(1.45) rotate(-11deg)}
+    60%{opacity:1;transform:scale(.96) rotate(-3deg)}
+    to{opacity:1;transform:scale(1) rotate(-4deg)}
+  }
+}
+
+/* --- 28.7 Movimento reduzido / cores forçadas / impressão --- */
+@media (prefers-reduced-motion:reduce){
+  .hero::before{animation:none;transform:none}
+  .reading-progress,.progresso-leitura,.leitura-progresso,
+  .scroll-progress-bar,.progress-bar--reading,
+  .reading-progress__bar,.reading-progress__fill,.reading-progress-fill,
+  .progresso-leitura__bar,.progresso-leitura__fill,.scroll-progress-fill{
+    animation:none;transition:none;
+  }
+  .section-seal,.selo-secao,.secao-selo,.section-stamp,
+  .carimbo-secao,.prancha-seal,.seal--section{
+    animation:none;transform:rotate(-4deg);
+  }
+  .section-seal.is-pending,.selo-secao.is-pending,
+  .section-seal--pending,.selo-secao--pendente{transform:none}
+  .chip:active,.filter-chip:active,
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail) a:active,
+  a.section-seal:active,button.section-seal:active{transform:none}
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail) a:hover{
+    transform:none;
+  }
+}
+@media (forced-colors:active){
+  body,.section--band{background-image:none}
+  .guides,.crop-marks,.registration-marks,.marcas-registro,
+  .guide-cross,.marca-registro{display:none}
+  .reading-progress,.progresso-leitura,.leitura-progresso,
+  .scroll-progress-bar,.progress-bar--reading{
+    background:Highlight;forced-color-adjust:none;
+  }
+  .reading-progress:has(>:is(.reading-progress__bar,.reading-progress__fill,.reading-progress-fill)),
+  .progresso-leitura:has(>:is(.progresso-leitura__bar,.progresso-leitura__fill)),
+  .scroll-progress-bar:has(>.scroll-progress-fill),
+  progress.reading-progress,progress.progresso-leitura{background:Canvas}
+  .reading-progress__bar,.reading-progress__fill,.reading-progress-fill,
+  .progresso-leitura__bar,.progresso-leitura__fill,.scroll-progress-fill{
+    background:Highlight;forced-color-adjust:none;
+  }
+  progress.reading-progress::-webkit-progress-value{
+    background:Highlight;forced-color-adjust:none;
+  }
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail) a,
+  .chip,.filter-chip,input,select,textarea{border:1px solid ButtonText}
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail)
+    :is(a[aria-current]:not([aria-current="false"]),a.is-active,a.is-current),
+  .chip[aria-pressed="true"],.filter-chip[aria-pressed="true"]{
+    background:Highlight;color:HighlightText;forced-color-adjust:none;
+  }
+  .section-seal,.selo-secao,.secao-selo,.section-stamp,
+  .carimbo-secao,.prancha-seal,.seal--section{
+    border-color:Highlight;color:Highlight;background:Canvas;
+    box-shadow:none;
+  }
+  :focus-visible{box-shadow:none}
+}
+@media print{
+  .reading-progress,.progresso-leitura,.leitura-progresso,
+  .scroll-progress-bar,.progress-bar--reading,
+  .chapter-rail--fixed,.prancha-index--fixed,
+  .chapter-rail--flutuante,.prancha-index--flutuante,
+  .guides,.crop-marks,.registration-marks,.marcas-registro,
+  .guide-cross,.marca-registro{display:none!important}
+  body,.section--band{background-image:none}
+  .router-panel{background-image:none}
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail){
+    position:static;max-width:none;
+  }
+  :is(.chapter-rail,.prancha-index,.indice-pranchas,.pranchas-index,
+      .board-index,.section-index,.chapter-index,.index-rail) a{
+    box-shadow:none;border-color:#999;color:#000;
+  }
+  .section-seal,.selo-secao,.secao-selo,.section-stamp,
+  .carimbo-secao,.prancha-seal,.seal--section{
+    border-color:#000;color:#000;background:#fff;box-shadow:none;
+    animation:none;
+  }
+  .chip,.filter-chip{box-shadow:none}
+}
+
+/* ============================================================
+   29. Tipografia e ritmo editorial (camada aditiva)
+   Escala nomeada sobre o que já existe: nenhum tamanho novo
+   fora dos degraus da prancheta, nenhuma cor nova (AA fica
+   como auditado) e nenhum movimento novo. O que muda é a
+   continuidade: corpo e H3 deixam de saltar num breakpoint,
+   a medida de leitura fecha em 66ch, anotações mono ganham
+   algarismos tabulares e a quebra de linha evita viúva de
+   uma palavra sem hifenizar nome próprio no celular.
+   ============================================================ */
+:root{
+  /* Degraus fluidos: piso a 320px, teto perto de 1200px.
+     Corpo 16→17 (antes saltava 16→17 aos 768px) e H3
+     18→20 (antes saltava aos 1024px); H1/H2/lead mantêm
+     exatamente os clamp já aprovados, só ganham nome. */
+  --type-body:clamp(1rem,.97rem + .15vw,1.0625rem);
+  --type-small:clamp(.9375rem,.925rem + .06vw,.96875rem); /* 15→15,5 */
+  --type-lead:clamp(1.125rem,1.05rem + .35vw,1.25rem);    /* 18→20 */
+  --type-h3:clamp(1.125rem,1.07rem + .25vw,1.25rem);      /* 18→20 */
+  --type-h2:clamp(2rem,1.55rem + 2.25vw,3rem);            /* 32→48 */
+  --type-h1:clamp(2.625rem,1.95rem + 3.4vw,4.5rem);       /* 42→72 */
+  --type-annotation:.75rem; /* 12px: piso das anotações mono */
+  --leading-body:1.65;
+  --leading-small:1.6;
+  --leading-lead:1.55;
+  --leading-h3:1.28;
+  --leading-h2:1.08;
+  --leading-h1:1.04;
+  /* Medidas de leitura: prosa 66ch (~65–70 caracteres é a
+     faixa confortável), lead mais curto por ser maior,
+     anotação marginal estreita como cota de prancheta. */
+  --measure:66ch;
+  --measure-lead:56ch;
+  --measure-caption:52ch;
+  --measure-note:34ch;
+  /* Ritmo vertical fechado: eyebrow→título, título→lead e
+     título de bloco→texto usam sempre o mesmo respiro. */
+  --flow-eyebrow:var(--s3);
+  --flow-lead:var(--s4);
+  --flow-block:var(--s2);
+  --flow-prose:var(--s4);
+}
+
+/* --- 29.1 Corpo e hierarquia H1–H4 --- */
+body{
+  font-size:var(--type-body);
+  line-height:var(--leading-body);
+  font-kerning:normal;
+  font-variant-ligatures:common-ligatures;
+  /* Algarismo de texto corrido é proporcional; tabular só
+     onde se conta/compara (§29.3), senão o parágrafo abre
+     buracos em volta de cada número. */
+  font-variant-numeric:proportional-nums;
+}
+h1{font-size:var(--type-h1);line-height:var(--leading-h1);letter-spacing:-.015em}
+h2{font-size:var(--type-h2);line-height:var(--leading-h2);letter-spacing:-.012em}
+/* Medida de título só no H2 de seção: footer-title e
+   privacy-subtitle também são h2, mas são anotação/subtítulo
+   e não podem herdar o teto em ch do display. */
+.section-title{max-width:24ch}
+h1,h2{font-variant-numeric:lining-nums proportional-nums}
+h3{
+  font-size:var(--type-h3);line-height:var(--leading-h3);
+  letter-spacing:-.005em;text-wrap:balance;
+}
+/* H4 é anotação de bloco (smoke), não um quarto display:
+   mesmo degrau do texto pequeno, peso e cor fazem o papel. */
+h4{font-size:var(--type-small);line-height:1.35;font-weight:700;text-wrap:balance}
+.lead{
+  font-size:var(--type-lead);line-height:var(--leading-lead);
+  max-width:var(--measure-lead);text-wrap:pretty;
+}
+.cta-text{font-size:clamp(1.0625rem,1.02rem + .2vw,1.1875rem);max-width:var(--measure-lead)}
+.example-quote{font-size:clamp(1.0625rem,1.02rem + .25vw,1.1875rem);text-wrap:pretty}
+.faq-summary{font-size:clamp(1.0625rem,1.04rem + .15vw,1.125rem)}
+/* Texto de apoio num degrau só, fluido: some a mistura de
+   15px fixo com corpo de 17px no desktop. */
+.note-small,.step-text,.module-desc,.info-block p,.smoke-card p,
+.principle-card p,.example-limit,.diagram-caption,.rail-note,
+.footer-desc,.prereq-list li{
+  font-size:var(--type-small);line-height:var(--leading-small);
+}
+.diagram-caption{max-width:var(--measure-caption)}
+.rail-note{max-width:var(--measure-note)}
+
+/* --- 29.2 Medida e ritmo de leitura --- */
+.section p,.faq-answer p,.privacy-block p,.privacy-list,
+.example-limit,.quality-block p,.principle-card p{
+  max-width:var(--measure);
+}
+/* .section p venceria .lead/.rail-note por especificidade:
+   sem isto o lead de seção lia a 68ch e a anotação marginal
+   perdia a medida estreita no mobile. */
+.section .lead{max-width:var(--measure-lead)}
+.section .rail-note{max-width:var(--measure-note)}
+.section .example-quote{max-width:62ch}
+.section-head .lead,.hero .lead,.privacy-head .lead{margin-top:var(--flow-lead)}
+.eyebrow,.rail-label,.footer-title{margin-bottom:var(--flow-eyebrow)}
+.info-title,.quality-title,.first-request-title,
+.subsection-title,.privacy-subtitle{margin-bottom:var(--flow-block)}
+/* Parágrafo seguido de parágrafo respira um degrau; o
+   primeiro depois de título já tem o respiro do título. */
+.privacy-block p + p,.install-step > p + p,
+.quality-block p + p,.faq-rail p + p{margin-top:var(--flow-prose)}
+/* Título nunca fica órfão no fim da coluna/página e bloco
+   de leitura não parte deixando uma linha sozinha. */
+h1,h2,h3,h4{break-inside:avoid;break-after:avoid}
+p,li,figcaption,blockquote,.lead,.note-small,.rail-note,
+.example-limit,.diagram-caption{
+  widows:2;orphans:2;text-wrap:pretty;
+}
+
+/* --- 29.3 Mono de anotação e números que contam --- */
+/* Anotação de prancheta: mono, caixa-alta, tracking aberto.
+   O tracking de cada contexto (fato/tabela/exemplo) fica
+   como está — aqui só o que é comum a todas. */
+.eyebrow,.rail-label,.fact-label,.example-area,.footer-title,
+.os-toggle-label,.table th,.badge,.marquee-group{
+  font-family:var(--font-mono);
+  font-size:var(--type-annotation);
+  font-variant-numeric:tabular-nums slashed-zero;
+  text-wrap:balance;
+}
+/* Onde o número é dado (conta, versão, teto, passo), a
+   largura do algarismo não muda: contador não treme,
+   coluna alinha e 0 não se confunde com O em path/versão. */
+.fact-number,.step-number,.install-number,.module-number,
+.principle-card::before,.table .num,.cell-mono,.brand-version,
+.hero-proof,.privacy-updated,.footer-meta,.mono-line,
+.router-header,.router-footer,.router-box-meta,code,kbd,samp,time,data{
+  font-variant-numeric:tabular-nums slashed-zero;
+}
+code,kbd,samp{font-family:var(--font-mono)}
+/* Path longo dentro da prosa quebra em qualquer ponto em
+   vez de empurrar a coluna; bloco de código (pre) não é
+   afetado, segue rolando na horizontal. */
+p code,li code,.note-small code{overflow-wrap:anywhere}
+
+/* --- 29.4 Mobile estreito (320px) sem quebra feia --- */
+@media (max-width:480px){
+  /* Sem hífen automático (quebrava "Codex") e sem justificar:
+     a última linha curta é preferível a rio de espaços. */
+  p,li,h1,h2,h3,h4,.lead,.example-quote,figcaption{
+    hyphens:none;text-align:left;overflow-wrap:break-word;
+  }
+  /* Eyebrow longo ("PRANCHA 03 — ROTEADOR E TOKENS") cabe
+     numa linha a 320px com tracking um pouco mais fechado,
+     em vez de quebrar deixando "TOKENS" sozinho. */
+  .eyebrow,.rail-label{letter-spacing:.11em;line-height:1.5}
+  .fact-label{letter-spacing:.04em}
+  .section-title{max-width:none} /* a 320px quem manda é a coluna, não o ch */
+}
+@media (min-width:768px){
+  /* Só na prosa longa e larga a hifenização do pt-BR ajuda
+     a fechar a margem direita; título e UI seguem sem. */
+  .privacy-block p,.privacy-list li,.faq-answer p{hyphens:auto}
+}
+
+/* --- 29.5 Movimento reduzido, cores forçadas, impressão --- */
+/* Esta camada não anima nada; o que ela garante é que a
+   rolagem suave herdada também desligue aqui, sem depender
+   de outra camada ter lembrado. */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+@media (forced-colors:active){
+  /* Hierarquia não pode depender só de cor/tracking:
+     itálico de título ganha sublinhado do sistema. */
+  h1 em,h2 em{text-decoration:underline;text-underline-offset:.12em}
+}
+@media print{
+  body{font-size:11pt;line-height:1.55}
+  h1{font-size:26pt}h2{font-size:19pt;max-width:none}
+  h3{font-size:12.5pt}h4{font-size:11pt}
+  .lead{font-size:12.5pt}
+  p,li,figcaption,blockquote{widows:3;orphans:3}
+  .section p,.faq-answer p,.privacy-block p{max-width:none}
+}
+
+/* ============================================================
+   30. COMPONENTES PREMIUM — estados completos na folha
+   Conceito: cada controle é um recorte de papel sobre a
+   prancheta — levanta no hover (só ponteiro fino), afunda
+   1px no toque, mostra anel cobalto no foco de teclado e
+   nunca comunica estado só por cor ou só por movimento
+   (rótulo, ícone, borda e forma acompanham). Só tokens
+   existentes; AA mantido (muted/signal/accent-deep sobre
+   papel, branco sobre cobalto, âmbar/verde sobre grafite).
+   ============================================================ */
+
+/* --- 30.1 Base comum: alvo, toque, foco --- */
+.btn,.copy-btn,.chip,.filter-chip,.os-toggle-btn,
+.install-index a,.module-row,.accordion-summary,.faq-summary,
+.menu-toggle,.back-to-top,.nav-link,
+a.badge,button.badge,.footer-links a{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation; /* sem atraso/zoom de duplo toque */
+}
+/* Alvo mínimo de 44px também onde a base era só texto */
+.btn--ghost,.btn--ghost-light{min-height:44px}
+a.badge,button.badge{min-height:44px;padding-inline:14px;text-decoration:none}
+.footer-links a{display:inline-flex;align-items:center;min-height:44px}
+.back-to-top{min-width:48px;min-height:48px}
+/* Foco: outline da camada base + halo (28.3) + sombra de
+   papel por baixo — o anel nunca é substituído pela sombra */
+.btn:focus-visible,.chip:focus-visible,.filter-chip:focus-visible,
+.os-toggle-btn:focus-visible,.install-index a:focus-visible{
+  box-shadow:0 0 0 6px var(--accent-tint),var(--shadow-paper-md);
+}
+.module-row:focus-visible,.accordion-summary:focus-visible,
+.faq-summary:focus-visible{
+  outline:3px solid var(--accent);outline-offset:-3px;
+  box-shadow:inset 0 0 0 6px var(--accent-tint);
+}
+.copy-btn:focus-visible{
+  outline:3px solid var(--code-amber);outline-offset:2px;
+  box-shadow:0 0 0 6px rgba(255,196,107,.28);
+}
+
+/* --- 30.2 Botões: papel que levanta e afunda --- */
+.btn{box-shadow:var(--shadow-paper-sm)}
+.btn--ghost,.btn--ghost-light{box-shadow:none} /* texto, não recorte */
+@media (hover:hover) and (pointer:fine){
+  .btn--primary:hover,.btn--secondary:hover,.btn--inverted:hover{
+    transform:translateY(-2px);box-shadow:var(--shadow-paper-lg);
+  }
+  .btn--primary:hover svg,.btn--secondary:hover svg,
+  .btn--inverted:hover svg,.btn--ghost:hover svg,
+  .btn--ghost-light:hover svg{transform:translateX(2px)}
+  .btn--ghost:hover,.btn--ghost-light:hover{box-shadow:none}
+}
+.btn svg{transition:transform var(--dur) var(--ease)}
+/* Toque/clique: afunda até a folha, sombra colapsa p/ 1px */
+.btn:active{transform:translateY(1px);box-shadow:1px 1px 0 var(--paper-edge)}
+.btn--ghost:active,.btn--ghost-light:active{box-shadow:none}
+/* Desabilitado: forma neutra + cursor + sem elevação em
+   nenhum estado (hover/active não ressuscitam o botão) */
+.btn:disabled,.btn[aria-disabled="true"],
+.btn:disabled:hover,.btn[aria-disabled="true"]:hover,
+.btn:disabled:active,.btn[aria-disabled="true"]:active{
+  transform:none;box-shadow:none;cursor:not-allowed;
+}
+.btn[aria-disabled="true"]{pointer-events:none}
+/* Carregando: spinner de traço + cursor de espera; o
+   rótulo continua legível (estado não é só movimento) */
+.btn[aria-busy="true"],.btn.is-loading,
+.chip[aria-busy="true"],.chip.is-loading,
+.filter-chip[aria-busy="true"],.filter-chip.is-loading,
+.os-toggle-btn[aria-busy="true"],.os-toggle-btn.is-loading,
+.copy-btn[aria-busy="true"],.copy-btn.is-loading{
+  cursor:progress;pointer-events:none;
+}
+.btn[aria-busy="true"]::after,.btn.is-loading::after,
+.chip[aria-busy="true"]::after,.chip.is-loading::after,
+.filter-chip[aria-busy="true"]::after,.filter-chip.is-loading::after,
+.os-toggle-btn[aria-busy="true"]::after,.os-toggle-btn.is-loading::after,
+.copy-btn[aria-busy="true"]::after,.copy-btn.is-loading::after{
+  content:"";flex:none;width:16px;height:16px;border-radius:50%;
+  border:2px solid currentColor;border-top-color:transparent;
+  animation:comp-spin 700ms linear infinite;
+}
+@keyframes comp-spin{to{transform:rotate(360deg)}}
+
+/* --- 30.3 Chips, toggle de SO e badges --- */
+.chip,.filter-chip,.os-toggle-btn{box-shadow:var(--shadow-paper-sm)}
+@media (hover:hover) and (pointer:fine){
+  .chip:hover,.filter-chip:hover,.os-toggle-btn:hover,
+  .install-index a:hover{
+    transform:translateY(-1px);box-shadow:var(--shadow-paper-md);
+  }
+  /* Selecionado não levanta: já está "carimbado" na folha */
+  .chip[aria-pressed="true"]:hover,.filter-chip[aria-pressed="true"]:hover,
+  .chip.is-active:hover,.filter-chip.is-active:hover,
+  .os-toggle-btn[aria-pressed="true"]:hover{transform:none}
+}
+.chip:active,.filter-chip:active,.os-toggle-btn:active,
+.install-index a:active{
+  transform:translateY(1px);box-shadow:1px 1px 0 var(--paper-edge);
+}
+/* Seleção por forma além da cor: anel interno + peso */
+.chip[aria-pressed="true"],.filter-chip[aria-pressed="true"],
+.chip.is-active,.filter-chip.is-active,
+.os-toggle-btn[aria-pressed="true"]{
+  box-shadow:inset 0 0 0 1.5px currentColor,var(--shadow-paper-sm);
+  font-weight:700;
+}
+.chip:disabled,.chip[aria-disabled="true"],
+.filter-chip:disabled,.filter-chip[aria-disabled="true"],
+.os-toggle-btn:disabled,.os-toggle-btn[aria-disabled="true"]{
+  transform:none;box-shadow:none;cursor:not-allowed;
+}
+.chip[aria-disabled="true"],.filter-chip[aria-disabled="true"],
+.os-toggle-btn[aria-disabled="true"]{pointer-events:none}
+/* Badge estático não finge clique; badge-link/botão responde */
+@media (hover:hover) and (pointer:fine){
+  a.badge:hover,button.badge:hover{
+    border-color:var(--accent);color:var(--accent-deep);
+    box-shadow:var(--shadow-paper-md);
+  }
+}
+a.badge:active,button.badge:active{transform:translateY(1px)}
+
+/* --- 30.4 Cards: folha sobre folha --- */
+/* Estático: sombra de papel + borda que firma no hover,
+   sem levantar (levantar promete clique que não existe) */
+.smoke-card,.prereq-block,.info-block{
+  box-shadow:var(--shadow-paper-md);
+  transition:border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+@media (hover:hover) and (pointer:fine){
+  .smoke-card:hover,.prereq-block:hover{
+    border-color:var(--line-strong);box-shadow:var(--shadow-paper-lg);
+  }
+  .example-card:hover,.principle-card:hover{
+    background:var(--surface);box-shadow:var(--shadow-paper-md);
+  }
+}
+.example-card,.principle-card{
+  transition:background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+/* Foco dentro do card acende o card inteiro (teclado) */
+.smoke-card:focus-within,.prereq-block:focus-within,
+.example-card:focus-within,.principle-card:focus-within,
+.info-block:focus-within{
+  border-color:var(--accent);box-shadow:var(--shadow-paper-lg);
+}
+/* Card que É link/botão: levanta no hover, afunda no toque */
+a.smoke-card,button.smoke-card,a.example-card,button.example-card,
+a.principle-card,button.principle-card{
+  text-decoration:none;color:inherit;min-height:44px;
+}
+@media (hover:hover) and (pointer:fine){
+  a.smoke-card:hover,button.smoke-card:hover,
+  a.example-card:hover,button.example-card:hover,
+  a.principle-card:hover,button.principle-card:hover{
+    transform:translateY(-2px);border-color:var(--accent);
+  }
+}
+a.smoke-card:active,button.smoke-card:active,
+a.example-card:active,button.example-card:active,
+a.principle-card:active,button.principle-card:active{
+  transform:translateY(1px);box-shadow:1px 1px 0 var(--paper-edge);
+}
+/* Linha-catálogo de módulo: mesma física, seta acompanha */
+@media (hover:hover) and (pointer:fine){
+  .module-row:hover{box-shadow:var(--shadow-paper-md)}
+}
+.module-row:active{box-shadow:1px 1px 0 var(--paper-edge)}
+
+/* --- 30.5 Acordeão (passos) e FAQ --- */
+.accordion-summary,.faq-summary{min-height:56px;cursor:pointer}
+@media (hover:hover) and (pointer:fine){
+  .accordion-summary:hover{background:var(--accent-tint)}
+  .accordion[open] .accordion-summary:hover{background:var(--surface)}
+  .accordion-summary:hover .accordion-icon,
+  .faq-summary:hover .faq-icon{
+    border-color:var(--accent);color:var(--accent);
+    background:var(--accent-tint-strong);
+  }
+  .accordion[open] .accordion-summary:hover .accordion-icon{
+    background:var(--accent-deep);border-color:var(--accent-deep);color:#fff;
+  }
+  .faq-item[open] .faq-summary:hover .faq-icon{
+    background:var(--accent-deep);border-color:var(--accent-deep);
+    color:var(--on-ink);
+  }
+}
+/* Toque: pressão contida, sem encolher o texto */
+.accordion-summary:active,.faq-summary:active{
+  background:var(--surface-2);transform:none;
+}
+.accordion-summary:active .accordion-icon{transform:scale(.92)}
+.faq-summary:active .faq-icon{transform:translateY(-50%) scale(.92)}
+.faq-item[open] .faq-summary:active .faq-icon{
+  transform:translateY(-50%) rotate(45deg) scale(.92);
+}
+/* Aberto = folha assentada: sombra de papel sob o bloco */
+.accordion[open]{box-shadow:var(--shadow-paper-md);border-radius:var(--r-md)}
+.faq-item[open]{box-shadow:var(--shadow-paper-sm)}
+.accordion-panel,.faq-answer{overflow-wrap:break-word}
+
+/* --- 30.6 Instalação: índice, passos, código, copiar --- */
+.install-index a{box-shadow:var(--shadow-paper-sm)}
+.install-step:target{
+  background:var(--surface);border-radius:var(--r-md);
+  box-shadow:var(--shadow-paper-md);
+  outline:1.5px solid var(--accent);outline-offset:8px;
+}
+.code-block{box-shadow:var(--shadow-paper-md)}
+.code-block:focus-within{
+  outline:2px solid var(--code-amber);outline-offset:2px;
+}
+/* Copiar: repouso → copiando (loading) → copiado/falhou.
+   Cada estado muda cor + borda + ícone/rótulo (app.js troca
+   o texto p/ "Copiado"/"Falhou — copie à mão") */
+.copy-btn{min-height:44px;min-width:44px}
+.copy-btn:active{transform:translateY(1px)}
+.copy-btn.is-copying{
+  cursor:progress;border-color:var(--code-amber);
+  color:var(--code-amber);
+}
+.copy-btn.is-copying::after{
+  content:"";flex:none;width:14px;height:14px;border-radius:50%;
+  border:2px solid currentColor;border-top-color:transparent;
+  animation:comp-spin 700ms linear infinite;
+}
+.copy-btn.is-copied{
+  color:var(--code-green);border-color:var(--code-green);
+  box-shadow:inset 0 0 0 1px var(--code-green);
+  font-weight:700;
+}
+.copy-btn.is-failed{
+  color:var(--on-ink-signal);border-color:var(--on-ink-signal);
+  background:rgba(169,52,13,.22);font-weight:700;
+}
+.copy-btn:disabled,.copy-btn[aria-disabled="true"]{
+  color:rgba(242,245,247,.72);border-color:rgba(242,245,247,.4);
+  transform:none;box-shadow:none;cursor:not-allowed;
+}
+.copy-btn[aria-disabled="true"]{pointer-events:none}
+
+/* --- 30.7 Classes injetadas absorvidas (app.js/scene.js) ---
+   Duplicação fiel dos estilos que app.js (#prancha-*) e
+   scene.js (#hero-scenario-styles) injetam em runtime: se a
+   injeção sair, a folha sustenta sozinha; com a injeção, os
+   valores idênticos não brigam. Melhorias de estado vão com
+   prefixo body p/ vencer a folha injetada (que entra depois
+   no <head>) sem !important. */
+.prancha-pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:clamp(2.5rem,6vw,4rem)}
+.prancha-pager__link{display:flex;flex-direction:column;gap:6px;min-height:78px;padding:16px 18px;background:var(--surface,#FFFEFA);border:1.5px solid var(--line,#D9D3C3);border-radius:var(--r-md,14px);color:var(--ink,#17202B);text-decoration:none;transition:transform var(--dur,160ms) ease-out,box-shadow var(--dur,160ms) ease-out,border-color var(--dur,160ms) ease-out}
+.prancha-pager__link--next{align-items:flex-end;text-align:right}
+.prancha-pager__kicker{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#556274)}
+.prancha-pager__kicker svg{width:15px;height:15px;flex:none;transition:transform var(--dur,160ms) ease-out}
+.prancha-pager__title{font-family:var(--font-display,Georgia,serif);font-size:20px;font-weight:600;line-height:1.2}
+.prancha-pager__num{color:var(--signal,#A9340D)}
+@media(hover:hover) and (pointer:fine){.prancha-pager__link:hover{transform:translateY(-2px);border-color:var(--accent,#1E40D8);box-shadow:var(--shadow-hover,0 12px 28px -12px rgba(23,32,43,.22))}.prancha-pager__link--prev:hover svg{transform:translateX(-3px)}.prancha-pager__link--next:hover svg{transform:translateX(3px)}}
+.prancha-pager__link:focus-visible{outline:2px solid var(--accent,#1E40D8);outline-offset:3px}
+.prancha-pager__link:active{transform:translateY(1px)}
+@media(max-width:640px){.prancha-pager{gap:8px}.prancha-pager__link{min-height:68px;padding:12px 13px}.prancha-pager__title{font-size:16px}.prancha-pager__kicker{font-size:10px;letter-spacing:.08em}}
+.prancha-pill{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:85;display:flex;align-items:stretch;background:var(--surface,#FFFEFA);border:1.5px solid var(--ink,#17202B);border-radius:999px;box-shadow:var(--offset-md,4px 4px 0 #ECE8DC);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity 200ms ease-out,transform 200ms ease-out,visibility 0s linear 200ms}
+.prancha-pill.is-visible{opacity:1;visibility:visible;transform:none;transition:opacity 200ms ease-out,transform 200ms ease-out}
+@media(min-width:1440px){.prancha-pill{display:none}}
+.prancha-pill__btn{display:grid;place-items:center;min-width:44px;min-height:46px;color:var(--ink,#17202B);text-decoration:none;border-radius:999px}
+.prancha-pill__btn svg{width:18px;height:18px}
+.prancha-pill__btn:active{transform:translateY(1px)}
+.prancha-pill__btn:focus-visible,.prancha-pill__now:focus-visible{outline:2px solid var(--accent,#1E40D8);outline-offset:2px}
+.prancha-pill__btn.is-disabled{opacity:.3;pointer-events:none}
+.prancha-pill__now{display:flex;align-items:center;max-width:42vw;padding:0 4px;color:var(--ink,#17202B);text-decoration:none;font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prancha-pill__now b{color:var(--accent-deep,#17339E)}
+.hero-copy{position:relative}
+.hero-proof strong{color:var(--ink);font-weight:700}
+.hero-title .title-accent{font-size:1.1em}
+.hero-fig{position:absolute;top:4px;right:0;transform:rotate(-2deg);font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--signal);pointer-events:none}
+@media (max-width:639px){.hero-fig{display:none}}
+.hero-scenarios{margin-top:var(--s6)}
+.hero-scenarios-label{display:flex;justify-content:space-between;gap:var(--s3);font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--signal);margin-bottom:8px}
+.hero-scenarios-hint{color:var(--muted);letter-spacing:.04em;text-transform:none}
+@media (max-width:479px){.hero-scenarios-hint{display:none}}
+.hero-scenario-rail{position:relative;display:flex;gap:4px;padding:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;background:var(--surface);border:1.5px solid var(--ink);border-radius:var(--r-pill);box-shadow:var(--offset-sm)}
+.hero-scenario-rail::-webkit-scrollbar{display:none}
+.hero-scenario-indicator{position:absolute;top:4px;left:0;height:calc(100% - 8px);background:var(--accent);border-radius:var(--r-pill);pointer-events:none;transition:transform var(--dur) var(--ease),width var(--dur) var(--ease)}
+.hero-scenario-btn{position:relative;z-index:1;flex:1 1 0;min-width:0;scroll-snap-align:start;min-height:44px;padding:8px 6px;border:0;border-radius:var(--r-pill);background:transparent;font-family:var(--font-mono);font-size:12.5px;font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:color var(--dur) var(--ease)}
+.hero-scenario-btn .hero-scenario-num{color:var(--signal);margin-right:6px}
+.hero-scenario-btn.is-active{color:var(--on-ink)}
+.hero-scenario-btn.is-active .hero-scenario-num{color:var(--on-ink-signal)}
+.hero-scenario-btn:active{transform:translateY(1px)}
+.hero-scenario-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.hero-scenario-btn:not(.is-active):hover{color:var(--accent-deep)}}
+.hero-scenario-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){
+  .hero-scenarios{animation:rise-in var(--dur-reveal) var(--ease) 700ms backwards}
+  .hero-fig{animation:rise-in var(--dur-reveal) var(--ease) 900ms backwards}
+  .hero-live.is-swapping .hero-live-node--task strong,
+  .hero-live.is-swapping .hero-live-chip{animation:hero-swap var(--dur) var(--ease) backwards}
+  .hero-live.is-swapping .hero-live-chip:nth-child(2){animation-delay:40ms}
+  .hero-live.is-swapping .hero-live-chip:nth-child(3){animation-delay:80ms}
+  .router-panel.is-swapping .router-box--task .router-box-meta,
+  .router-panel.is-swapping .router-box--module,
+  .router-panel.is-swapping .router-box--result .router-box-meta{animation:hero-swap var(--dur) var(--ease) backwards}
+  .router-panel.is-swapping .router-box--module:nth-child(2){animation-delay:40ms}
+  .router-panel.is-swapping .router-box--module:nth-child(3){animation-delay:80ms}
+  @keyframes hero-swap{from{opacity:0;transform:translateY(6px)}}
+  html.js .hero-live-seal.is-restamp{animation:hero-restamp 500ms var(--ease)}
+  @keyframes hero-restamp{0%{transform:scale(1.55) rotate(-10deg);opacity:.4}60%{transform:scale(.94) rotate(-3deg);opacity:1}100%{transform:none}}
+}
+/* Melhorias sobre o injetado (body vence a injeção tardia) */
+body .prancha-pager__link{box-shadow:var(--shadow-paper-sm);touch-action:manipulation}
+body .prancha-pager__link:focus-visible{
+  outline:3px solid var(--accent);outline-offset:3px;
+  box-shadow:0 0 0 6px var(--accent-tint),var(--shadow-paper-md);
+}
+body .prancha-pager__link:active{box-shadow:1px 1px 0 var(--paper-edge)}
+body .prancha-pill{box-shadow:var(--shadow-paper-md)}
+body .prancha-pill__now{min-height:44px}
+body .prancha-pill__btn[aria-disabled="true"],
+body .prancha-pill__btn.is-disabled{color:var(--muted);opacity:1}
+body .prancha-pill__btn:focus-visible,body .prancha-pill__now:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;
+}
+body .hero-scenario-btn{touch-action:manipulation}
+body .hero-scenario-btn:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;
+  box-shadow:0 0 0 5px var(--accent-tint);
+}
+body .hero-scenario-btn:disabled,
+body .hero-scenario-btn[aria-disabled="true"]{
+  color:var(--muted);cursor:not-allowed;pointer-events:none;
+}
+body .hero-scenario-btn[aria-busy="true"],
+body .hero-scenario-btn.is-loading{cursor:progress;pointer-events:none}
+body .hero-scenario-rail:focus-within{box-shadow:var(--shadow-paper-md)}
+
+/* --- 30.8 Movimento reduzido, cores forçadas, impressão --- */
+@media (prefers-reduced-motion:reduce){
+  .btn,.chip,.filter-chip,.os-toggle-btn,.install-index a,
+  .module-row,.smoke-card,.prereq-block,.example-card,
+  .principle-card,.accordion-summary,.faq-summary,
+  body .prancha-pager__link,body .prancha-pill,
+  body .hero-scenario-btn,body .hero-scenario-indicator{
+    transition:none;animation:none;
+  }
+  .btn:hover,.btn:active,.chip:hover,.chip:active,
+  .filter-chip:hover,.filter-chip:active,
+  .os-toggle-btn:hover,.os-toggle-btn:active,
+  .install-index a:hover,.install-index a:active,
+  .module-row:active,a.smoke-card:hover,a.example-card:hover,
+  a.principle-card:hover,body .prancha-pager__link:hover,
+  body .prancha-pager__link:active,body .prancha-pill,
+  .btn:hover svg,.module-row:hover .module-arrow{transform:none}
+  .accordion-summary:active .accordion-icon{transform:none}
+  .faq-summary:active .faq-icon{transform:translateY(-50%)}
+  .faq-item[open] .faq-summary:active .faq-icon{
+    transform:translateY(-50%) rotate(45deg);
+  }
+  /* Loading sem giro: anel pontilhado parado + cursor */
+  .btn[aria-busy="true"]::after,.btn.is-loading::after,
+  .chip[aria-busy="true"]::after,.chip.is-loading::after,
+  .filter-chip[aria-busy="true"]::after,.filter-chip.is-loading::after,
+  .os-toggle-btn[aria-busy="true"]::after,.os-toggle-btn.is-loading::after,
+  .copy-btn[aria-busy="true"]::after,.copy-btn.is-loading::after,
+  .copy-btn.is-copying::after{
+    animation:none;border-style:dotted;border-top-color:currentColor;
+  }
+  .copy-btn.is-copied .icon-check{animation:none}
+}
+@media (forced-colors:active){
+  .btn,.chip,.filter-chip,.os-toggle-btn,.install-index a,
+  .smoke-card,.prereq-block,.code-block,.accordion[open],
+  .faq-item,.module-row,body .prancha-pager__link,body .prancha-pill,
+  body .hero-scenario-rail,body .hero-scenario-btn{
+    border:1px solid ButtonText;box-shadow:none;
+  }
+  .btn--primary,.chip[aria-pressed="true"],
+  .filter-chip[aria-pressed="true"],.chip.is-active,
+  .filter-chip.is-active,.os-toggle-btn[aria-pressed="true"],
+  body .hero-scenario-btn.is-active{
+    background:Highlight;color:HighlightText;forced-color-adjust:none;
+  }
+  .btn:disabled,.btn[aria-disabled="true"],
+  .chip:disabled,.filter-chip:disabled,.os-toggle-btn:disabled,
+  .copy-btn:disabled,body .hero-scenario-btn:disabled,
+  body .prancha-pill__btn.is-disabled{color:GrayText;border-color:GrayText}
+  .copy-btn{border:1px solid ButtonText;color:ButtonText}
+  .copy-btn.is-copied,.copy-btn.is-failed,.copy-btn.is-copying{
+    border:2px solid Highlight;color:Highlight;box-shadow:none;
+  }
+  :focus-visible,.module-row:focus-visible,
+  .accordion-summary:focus-visible,.faq-summary:focus-visible,
+  .copy-btn:focus-visible,body .prancha-pager__link:focus-visible,
+  body .hero-scenario-btn:focus-visible{
+    outline:3px solid Highlight;outline-offset:2px;box-shadow:none;
+  }
+  .btn[aria-busy="true"]::after,.btn.is-loading::after,
+  .copy-btn.is-copying::after{border-color:CanvasText;border-top-color:transparent}
+  body .hero-scenario-indicator{display:none}
+  .install-step:target{outline-color:Highlight;box-shadow:none}
+}
+@media print{
+  /* Controle de tela não vai pro papel */
+  .copy-btn,.os-toggle,.menu-toggle,.back-to-top,.skip-link,
+  body .prancha-pager,body .prancha-pill,
+  body .hero-scenarios,body .hero-fig{display:none!important}
+  .btn,.chip,.filter-chip,.badge,.install-index a{
+    box-shadow:none;border:1px solid #666;color:#000;background:#fff;
+    min-height:0;transform:none;
+  }
+  .smoke-card,.prereq-block,.example-card,.principle-card,
+  .install-step,.faq-item,.accordion[open]{
+    box-shadow:none;border-color:#999;background:#fff;
+    break-inside:avoid;
+  }
+  .code-block{box-shadow:none;border:1px solid #666}
+  .code-body{overflow:visible}
+  .code-body code{white-space:pre-wrap;overflow-wrap:anywhere}
+  /* FAQ/acordeão fechados tentam abrir no papel onde o
+     navegador expõe ::details-content; sem suporte, o
+     resumo ao menos imprime como título da pergunta */
+  @supports selector(::details-content){
+    .faq-item::details-content,.accordion::details-content{
+      display:block;content-visibility:visible;opacity:1;
+    }
+  }
+  .accordion-icon,.faq-icon{display:none}
+  .install-step:target{outline:none;box-shadow:none}
+}
+
+/* ==========================================================================
+   31. Mobile fino 320/390 (2026-12-10, agente 11) — camada final.
+   Medido em Chromium 320/390: sem overflow horizontal e alvos ≥44px já
+   valiam; sobraram (a) rótulo ativo do cenário cortado pelo indicador
+   ("01 Endpoint 500": 117px de texto em botão de 87px a 320, 111px a
+   390 — o "500" caía fora do cobalto, ilegível), (b) kicker do pager
+   quebrando em 2 linhas a 320 ("ANTERIOR · / 01") e desalinhando os
+   títulos, (c) link do menu mobile só com a largura do texto (borda e
+   alvo curtos), (d) pill/back-to-top/header sem safe-area lateral e
+   inferior completas. Só CSS, sem mudar desktop ≥1024px.
+   ========================================================================== */
+@media (max-width:1023px){
+  /* Header sticky respeita notch/ilha: conteúdo desce do inset e a
+     âncora compensa a altura extra p/ o título não nascer coberto. */
+  .site-header{
+    padding-top:env(safe-area-inset-top,0px);
+    padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);
+  }
+  html{scroll-padding-top:calc(var(--header-h) + 24px + env(safe-area-inset-top,0px))}
+  .js .site-nav{
+    padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px));
+    padding-bottom:calc(var(--s4) + env(safe-area-inset-bottom,0px));
+  }
+  /* Linha inteira tocável e divisória de borda a borda (antes o
+     inline-flex encolhia p/ o texto: alvo estreito, borda curta). */
+  .js .nav-link{display:flex;width:100%}
+  /* Pill nunca invade o back-to-top (48px + respiro) nem o inset
+     lateral; quem encolhe é o rótulo, com ellipsis, não os botões. */
+  body .prancha-pill{
+    left:max(12px,env(safe-area-inset-left,0px));
+    max-width:calc(100vw - 84px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+  }
+  body .prancha-pill__btn{flex:none}
+  body .prancha-pill__now{min-width:0}
+  .back-to-top{
+    right:max(16px,env(safe-area-inset-right,0px));
+    bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  }
+}
+@media (max-width:639px){
+  /* Cenário: número vira linha de cima, rótulo inteiro embaixo, os
+     três botões seguem dividindo a fileira (sem rolagem escondida e
+     sem texto vazando do indicador ativo). Alvo sobe p/ 48px. */
+  body .hero-scenario-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:1px;min-height:48px;padding:6px 2px;
+    font-size:11.5px;line-height:1.15;white-space:normal;text-align:center;
+  }
+  body .hero-scenario-btn .hero-scenario-num{
+    margin-right:0;font-size:10px;letter-spacing:.08em;line-height:1.15;
+  }
+  /* Pager: kicker numa linha só (seta menor, respiro menor) p/ os
+     dois títulos nascerem na mesma altura; título equilibra linhas. */
+  body .prancha-pager__link{min-width:0;padding:12px 10px}
+  body .prancha-pager__kicker{
+    flex-wrap:nowrap;white-space:nowrap;gap:4px;
+    letter-spacing:.05em;max-width:100%;
+  }
+  body .prancha-pager__kicker svg{width:12px;height:12px}
+  body .prancha-pager__title{text-wrap:balance;overflow-wrap:break-word}
+  /* Quebra de texto sem viúva feia na coluna estreita. */
+  h1,h2,h3{text-wrap:balance}
+  p,li,.hero-proof{text-wrap:pretty}
+  p code,li code{overflow-wrap:anywhere}
+}
+@media (max-width:359px){
+  /* 320px: "Endpoint 500" em mono 11px cabe nos ~83px úteis do botão. */
+  body .hero-scenario-btn{font-size:10.5px;letter-spacing:-.03em;padding-inline:0}
+  body .prancha-pager__title{font-size:15px}
+  body .prancha-pill__now{max-width:34vw}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .site-nav{transition:none}
+}
+
+/* ============================================================
+   32. Desktop 1280/1440 + correções de acessibilidade
+   (2026-12-10, agente 12) — camada final, só acréscimo.
+   Largura máxima segue 1200px: a 1280 o container mede
+   1184px (margens de 48px) e a 1440 mede 1200px (margens de
+   120px) — é essa margem que paga o rail marginal sem
+   roubar coluna do conteúdo nem gerar overflow. Nenhuma cor
+   nova: AA fica como auditado nas camadas anteriores.
+   ============================================================ */
+
+/* --- 32.1 Foco programático sem anel (correção a11y) ---
+   section/li/h2 com tabindex="-1" são destino de leitura
+   (skip-link, pager, scrollspy), não controle: o outline
+   global desenhava uma caixa enorme em volta da seção
+   inteira. O próximo Tab continua mostrando foco de verdade
+   no primeiro interativo. Vale em toda largura. */
+section[tabindex="-1"]:focus,section[tabindex="-1"]:focus-visible,
+li[tabindex="-1"]:focus,li[tabindex="-1"]:focus-visible,
+h2[tabindex="-1"]:focus,h2[tabindex="-1"]:focus-visible{
+  outline:none;box-shadow:none;
+}
+
+/* --- 32.2 Estado ativo sem depender de cor (correção a11y) ---
+   aria-pressed/aria-current ativos ganham forma: peso 700,
+   sublinhado de 2px e anel interno (box-shadow inset, sem
+   deslocar layout). Quem não distingue cobalto de grafite
+   continua vendo qual está selecionado. */
+[aria-pressed="true"]{font-weight:700}
+.os-toggle-btn[aria-pressed="true"],.chip[aria-pressed="true"],
+.filter-chip[aria-pressed="true"]{
+  text-decoration:underline;text-decoration-thickness:2px;
+  text-underline-offset:4px;
+  box-shadow:inset 0 0 0 2px currentColor,var(--shadow-paper-sm);
+}
+body .hero-scenario-btn[aria-pressed="true"],
+body .hero-scenario-btn.is-active{
+  font-weight:700;
+  text-decoration:underline;text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
+.nav-link[aria-current]:not([aria-current="false"]),
+.nav-link.is-active{font-weight:700}
+.brand[aria-current]:not([aria-current="false"]) .brand-name{
+  text-decoration:underline;text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
+body .prancha-index__link[aria-current]:not([aria-current="false"]),
+body .prancha-index__link.is-active{font-weight:700}
+body .prancha-index__link[aria-current]:not([aria-current="false"])
+  .prancha-index__num,
+body .prancha-index__link.is-active .prancha-index__num{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+  box-shadow:inset 0 0 0 2px var(--surface);
+}
+
+/* --- 32.3 Grid e respiro desktop --- */
+@media (min-width:1280px){
+  /* Teto explícito: container nunca passa de 1200px, mesmo
+     se uma camada futura mexer no gutter. */
+  .container{width:min(1200px,100% - 96px)}
+  .hero{padding-top:96px;padding-bottom:64px}
+  .section-head{margin-bottom:4rem}
+  .module-row{column-gap:24px}
+  .note-grid{gap:var(--s8)}
+  .smoke-grid{gap:24px}
+  .footer-grid{gap:64px}
+  /* A cota do hero e a régua esquerda cedem lugar ao rail
+     marginal (32.4): três marcas na mesma margem viram ruído
+     e a cota passava por baixo dos números do rail. */
+  .hero-cota{display:none}
+  body::before{display:none}
+}
+@media (min-width:1440px){
+  .hero{padding-top:112px;padding-bottom:72px}
+  .hero-grid{column-gap:80px}
+  .section{padding-block:8rem}
+  .section--catalogo{padding-block:8.5rem}
+  .section--fichas,.section--anotacao{padding-block:6rem}
+  #como-funciona .container{grid-template-columns:440px minmax(0,1fr);column-gap:80px}
+  .install-layout,.faq-layout{grid-template-columns:300px minmax(0,1fr);column-gap:64px}
+  .example-grid{column-gap:72px}
+  .principle-card{grid-template-columns:64px 340px minmax(0,1fr)}
+  .quality-block{grid-template-columns:64px 340px minmax(0,1fr)}
+  .cta-panel{column-gap:80px}
+}
+
+/* --- 32.4 Rail marginal a partir de 1280px ---
+   Antes só ≥1440px; a 1280 sobram 48px de margem, que pagam
+   o rail só de números (32px, respiro de 6px até o
+   container). Rótulo aparece expandindo o rail no hover ou
+   no foco de teclado (sobrepõe a margem como ficha, fundo
+   opaco, sem empurrar o conteúdo). Prefixo body p/ vencer a
+   folha que o app.js injeta (#prancha-nav-styles). */
+@media (min-width:1280px){
+  body .prancha-pill{display:none} /* rail assume; sem duplicar */
+  /* #prancha-index no seletor: a folha injetada pelo app.js
+     (#prancha-nav-styles) usa ID e vencia width/padding daqui,
+     alargando o rail p/ 46px e sobrepondo o hero a 1280px
+     (juiz 15/30). Com ID+classe, 32px de verdade: termina a
+     42px, 6px antes do container (48px). */
+  body #prancha-index.prancha-index--fixed{
+    display:block;position:fixed;z-index:80;
+    left:10px;top:50%;transform:translateY(-50%);
+    width:32px;max-width:32px;padding:8px 0;
+    max-height:calc(100dvh - 160px);
+    border-radius:var(--r-md);
+    transition:width var(--dur-icon) var(--ease),
+      background-color var(--dur) ease-out,
+      box-shadow var(--dur) ease-out;
+  }
+  body .prancha-index--fixed .prancha-index__list{
+    position:relative;flex-direction:column;gap:2px;
+    overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+    padding:4px 0;margin:0;border:0;scrollbar-width:none;
+  }
+  body .prancha-index--fixed .prancha-index__list::-webkit-scrollbar{display:none}
+  /* Cota tracejada atrás dos números, no eixo deles */
+  body .prancha-index--fixed .prancha-index__list::before{
+    content:"";position:absolute;left:15px;top:26px;bottom:26px;
+    border-left:1.5px dashed var(--line-strong);pointer-events:none;
+  }
+  body .prancha-index--fixed .prancha-index__link{
+    position:relative;z-index:1;width:100%;min-width:0;
+    border:0;background:transparent;box-shadow:none;
+    padding:8px 3px;font-size:11px;white-space:nowrap;
+  }
+  body .prancha-index--fixed .prancha-index__label{display:none}
+  body #prancha-index.prancha-index--fixed:hover,
+  body #prancha-index.prancha-index--fixed:focus-within{
+    width:184px;max-width:184px;padding:8px 6px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-paper-md);
+  }
+  body .prancha-index--fixed:hover .prancha-index__link,
+  body .prancha-index--fixed:focus-within .prancha-index__link{
+    padding-inline:10px 12px;
+  }
+  body .prancha-index--fixed:hover .prancha-index__label,
+  body .prancha-index--fixed:focus-within .prancha-index__label{
+    display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  }
+  body .prancha-index--fixed:hover .prancha-index__list::before,
+  body .prancha-index--fixed:focus-within .prancha-index__list::before{
+    left:22px;
+  }
+}
+@media (min-width:1440px){
+  /* Margem de 120px: rail respira a 20px da borda e o
+     expandido termina antes de cobrir texto corrido. */
+  body .prancha-index--fixed{left:20px}
+}
+
+/* --- 32.5 Hover fino (só ponteiro que paira, ≥1280px) ---
+   Realce contido: deslocamento de 2–3px e tinta, nunca
+   conteúdo que só existe no hover. Foco de teclado já
+   espelha esses estados nas camadas anteriores. */
+@media (min-width:1280px) and (hover:hover) and (pointer:fine){
+  .install-index a{transition:transform var(--dur) ease-out,
+    background-color var(--dur) ease-out,color var(--dur) ease-out}
+  .install-index a:hover{transform:translateX(3px)}
+  .module-row:hover .module-path{color:var(--accent-deep)}
+  .footer-links a:hover{transform:translateX(2px)}
+  .faq-summary:hover .faq-question{
+    text-decoration:underline;text-decoration-thickness:2px;
+    text-underline-offset:4px;
+  }
+  .table tbody tr:hover{box-shadow:inset 3px 0 0 var(--accent)}
+}
+
+/* --- 32.6 Movimento reduzido / cores forçadas / impressão --- */
+@media (prefers-reduced-motion:reduce){
+  body .prancha-index--fixed{transition:none}
+  .install-index a:hover,.footer-links a:hover{transform:none}
+}
+@media (forced-colors:active){
+  /* Ativo em cores forçadas: além do Highlight, sublinhado +
+     contorno interno do sistema — forma, não só cor. */
+  [aria-pressed="true"],
+  [aria-current]:not([aria-current="false"]){
+    text-decoration:underline;text-decoration-thickness:2px;
+    text-underline-offset:4px;
+  }
+  .os-toggle-btn[aria-pressed="true"],.chip[aria-pressed="true"],
+  .filter-chip[aria-pressed="true"],
+  body .hero-scenario-btn[aria-pressed="true"],
+  body .hero-scenario-btn.is-active,
+  body .prancha-index__link[aria-current]:not([aria-current="false"]),
+  body .prancha-index__link.is-active{
+    outline:2px solid Highlight;outline-offset:-5px;
+    box-shadow:none;
+  }
+  body .prancha-index--fixed:hover,
+  body .prancha-index--fixed:focus-within{
+    background:Canvas;border:1px solid ButtonText;box-shadow:none;
+  }
+  /* Foco de teclado continua vencendo o contorno de estado */
+  :focus-visible{outline:3px solid Highlight;outline-offset:3px}
+  section[tabindex="-1"]:focus,li[tabindex="-1"]:focus,
+  h2[tabindex="-1"]:focus{outline:none}
+}
+@media print{
+  body .prancha-index--fixed{display:none!important}
+}

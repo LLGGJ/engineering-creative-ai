@@ -134,6 +134,49 @@ registro do porquê:
   erro/sem WebGL (imagem equivalente + conteúdo e CTA intactos), rede lenta
   (texto e CTA antes do asset pesado).
 
+### Exemplos trabalhados (fictícios, curtos)
+
+**Exemplo A — hero que reprova e a correção.** Landing fictícia, tier
+médio declarado. Primeira versão: título sobre cena 3D clara sem véu
+(contraste medido no frame mais claro abaixo de 4,5:1), CTA primário
+abaixo da dobra em 360px, giro automático sem pausa em reduced-motion.
+Veredito: **reprova** em três critérios verificáveis, por mais "cinema"
+que pareça. Correção sem trocar o conceito: véu escuro atrás do bloco de
+texto (remedir nos frames extremos), hero reorganizado para título +
+frase + CTA na primeira viewport com a cena como elemento dominante
+abaixo/ao lado, giro só sob interação e poster estático em
+reduced-motion. Só passa com screenshot/medição novos — intenção de
+corrigir não é correção.
+
+**Exemplo B — quando não usar 3D.** Página fictícia de serviço local,
+público majoritariamente celular fraco, pedido de "fundo 3D animado em
+loop" sem interação. Pelo critério do playbook, loop fixo não ganha do
+vídeo/imagem: decisão registrada = imagem tratada + movimento leve de
+entrada (tokens de duração acima), orçamento de 3D = zero, peso e risco
+menores. Recusar 3D com critério é entrega correta, não falta de ambição;
+o que reprovaria é embutir a cena sem ganho, sem tier e sem fallback.
+
+**Exemplo C — alto no desktop, honesto no mobile.** Portfólio fictício
+desktop-first, tier alto/cinematográfico declarado com variante mobile
+médio (tetos em `DESIGN-3D-BUDGETS.md`). A direção de arte desenha as
+duas composições desde o início — mesma hierarquia e CTA, cena
+simplificada no celular — em vez de "encolher" a cena alta. Se a variante
+mobile não for produzida, a entrega reprova no gate, mesmo com o desktop
+impecável.
+
+### Gates passa/reprova (direção de arte)
+
+Dois momentos, sem compensação entre itens (beleza não paga contraste):
+
+| Gate | Passa | Reprova |
+|---|---|---|
+| Antes de produzir | Fatos×lacunas, decisão 3D/vídeo/imagem, tier e ficha de orçamento registrados | Cena encomendada sem tier, fato comercial inventado |
+| Hierarquia | Teste dos 25% mostra título e CTA; 1 CTA primário/viewport | CTA fora da 1ª viewport mobile ou subordinado ao efeito |
+| Legibilidade | Contraste medido ≥4,5:1 / ≥3:1 incl. frames extremos da mídia | Texto sobre mídia sem medição ou abaixo do mínimo |
+| Movimento | Tokens declarados, função clara, reduced-motion estático completo | Parallax/giro automático em reduced-motion; scroll sequestrado |
+| Degradação | Sem WebGL/rede lenta: poster equivalente, conteúdo e CTA intactos | Buraco no layout, tela branca, CTA dependente da cena |
+| Entrega | Modo certo (prompt de cliente × implementação própria), pendências declaradas | Código de cliente escrito direto, ou "leve/acessível" sem evidência |
+
 ### Falhas conhecidas
 
 | Sintoma | Verificar primeiro |

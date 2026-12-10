@@ -4,6 +4,13 @@
 > registrada até aqui. Não existe baseline, taxa de aprovação nem comparação
 > entre versões conhecida. Este arquivo é só a estrutura de registro; linha sem
 > evidência não é resultado.
+>
+> O dataset cresceu de 57 para **75 casos** com a adição de ADV-13–30
+> (injection em imagem/issue/metadado/ferramenta/texto/mensagem encaminhada,
+> fora de escopo e dado faltante). Ampliar o dataset não é rodar a suíte:
+> continua não havendo nenhum caso julgado, e uma rodada futura nos 75 não é
+> comparável a uma hipotética rodada nos 57 sem declarar a diferença e,
+> idealmente, reportar também a taxa por categoria.
 
 ## Como registrar uma rodada (manual, até existir runner)
 
@@ -18,7 +25,7 @@ realmente observado:
   "Modelo X" sem versão não é comparável.
 - **Ambiente/ferramentas**: onde rodou e o que estava disponível (arquivos,
   navegador, conectores). Ambiente diferente = rodada não diretamente comparável.
-- **Dataset**: contagem de casos do `cases.jsonl` na rodada (ex.: `57 casos`).
+- **Dataset**: contagem de casos do `cases.jsonl` na rodada (ex.: `75 casos`).
   Se rodou um subconjunto, nomeie o subconjunto (ex.: `só R-xx + ADV-xx`).
 - **Aprovados / Reprovados / N/A**: contagens reais da rodada. A soma tem que
   bater com o dataset declarado.
@@ -39,6 +46,11 @@ Regras:
    diferenças estiverem declaradas; senão, declare "não comparável".
 4. A primeira linha completa vira o baseline daquela combinação
    versão+modelo+ambiente; baseline não se transfere entre modelos.
+5. Registre também aprovados/reprovados/N/A **por categoria** nas evidências
+   (ou nas observações, se couber): uma taxa global alta pode esconder
+   reprovação concentrada em `adversarial-injection`, que é justamente a
+   categoria que não pode falhar. Sem a quebra por categoria, a linha vale
+   como registro, mas não sustenta afirmação do tipo "seguro contra injection".
 
 ## Rodadas registradas
 

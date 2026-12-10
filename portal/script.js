@@ -14,8 +14,18 @@
  * senão buscar "github" retornaria o catálogo todo. Ranking simples
  * título > caminho > descrição/sinônimo, reordenando dentro de cada
  * área (o agrupamento por seção é preservado), com <mark> no trecho
- * casado. Estado espelhado na URL (?q=&area=) via history.replaceState
- * e lido na carga, então o link filtrado é compartilhável.
+ * casado. Estado espelhado na URL (?pagina=&busca=&area=&por=; o
+ * antigo ?q= ainda é lido) e lido na carga, então o link filtrado é
+ * compartilhável (escopo da busca em ?escopo=titulo|arquivo|
+ * descricao; contagens dos chips acompanham a busca; link com
+ * parâmetro inválido vira aviso visível, nunca erro silencioso).
+ * Paginação real sobre os resultados filtrados
+ * (12 por página; seletor 6/12/24/60), preservando o agrupamento
+ * por área: a página fatia a lista casada e só as áreas com card na
+ * página aparecem. Trocar de página faz pushState (Voltar restaura
+ * página/busca/área via popstate); buscar/filtrar volta p/ a página
+ * 1 com replaceState, p/ digitar não encher o histórico. Sem JS, a
+ * navegação de páginas fica oculta e o catálogo inteiro aparece.
  *
  * Ganchos esperados no HTML (todos opcionais — cada recurso só liga se o
  * elemento existir):
@@ -29,6 +39,8 @@
  *   seções ........ [data-module-section] | .area-section (com cards dentro)
  *   contagem ...... [data-results-count] | #results-count (aria-live)
  *   estado vazio .. [data-empty-state] | #empty-state | .empty-state
+ *   paginação ..... [data-pagination] (nav) com [data-pagination-controls],
+ *                   [data-pagination-status] e select [data-per-page]
  *   menu mobile ... [data-menu-toggle] | .menu-toggle (aria-expanded/controls)
  */
 (function () {
@@ -140,8 +152,14 @@
       root.style.removeProperty('--tools-h');
       var headerH = header ? Math.round(header.getBoundingClientRect().height) : 0;
       var toolsH = tools ? Math.round(tools.getBoundingClientRect().height) : 0;
-      if (headerH > 0) root.style.setProperty('--header-h', headerH + 'px');
-      if (toolsH > 0) root.style.setProperty('--tools-h', toolsH + 'px');
+      /* Publica só o que mudou: reescrever a mesma variável
+         invalida estilo da página inteira à toa. */
+      if (headerH > 0 && headerH !== lastHeader) {
+        root.style.setProperty('--header-h', headerH + 'px');
+      }
+      if (toolsH > 0 && toolsH !== lastTools) {
+        root.style.setProperty('--tools-h', toolsH + 'px');
+      }
       lastHeader = headerH;
       lastTools = toolsH;
     }
@@ -386,6 +404,51 @@
         : null;
     var clearAllBtns = $$('[data-clear-search], [data-clear-filters]');
     var clearInputBtns = $$('[data-clear-input], [data-search-clear], .search-clear');
+    var scopeSelect = $('[data-search-scope]');
+    var noticeEl = $('[data-portal-notice]');
+    var noticeText = noticeEl ? $('[data-notice-text]', noticeEl) : null;
+    var noticeClose = noticeEl ? $('[data-notice-close]', noticeEl) : null;
+
+    /* Escopo da busca: tudo (título+arquivo+descrição+sinônimos) ou
+       um campo só. Sinônimo só entra em "tudo" — nos escopos
+       estreitos o casamento é sempre visível no card. */
+    var SCOPES = {
+      all: null,
+      title: ['title'],
+      path: ['path'],
+      desc: ['desc']
+    };
+    var SCOPE_URL = { title: 'titulo', path: 'arquivo', desc: 'descricao' };
+    var SCOPE_LABEL = {
+      title: 'só no título', path: 'só no arquivo', desc: 'só na descrição'
+    };
+    var searchScope = 'all';
+    var urlIssues = [];
+
+    /* Aviso inline (erro recuperável): parâmetro de link inválido,
+       página além do fim, cópia que falhou. role=status no HTML;
+       fechar devolve o foco p/ a busca se ele estava no aviso. */
+    function showNotice(message) {
+      if (!noticeEl || !noticeText) return;
+      noticeText.textContent = message;
+      show(noticeEl);
+    }
+    function hideNotice() {
+      if (noticeEl) hide(noticeEl);
+    }
+    if (noticeClose) {
+      noticeClose.addEventListener('click', function () {
+        hideNotice();
+        if (input) input.focus();
+      });
+    }
+    function syncScopeSelect() {
+      if (scopeSelect && scopeSelect.value !== searchScope) {
+        scopeSelect.value = searchScope;
+      }
+      var box = input && input.closest ? input.closest('.search-box') : null;
+      if (box) box.classList.toggle('is-scoped', searchScope !== 'all');
+    }
 
     /* Um botão de limpar dentro do campo de busca (o × do DESIGN.md §6,
        aria-label "Limpar busca") limpa só a busca; os demais limpam tudo. */
@@ -481,7 +544,8 @@
     var totalAreas = Object.keys(areaSet).length || sections.length;
 
     /* Estado inicial: chip já marcado no HTML (ou "Todas"); a URL
-       (?q=&area=) tem prioridade sobre o HTML e sobre autofill. */
+       (?pagina=&busca=&area=&por=) tem prioridade sobre o HTML e
+       sobre autofill. */
     var activeCategory = 'all';
     chips.forEach(function (chip) {
       if (chip.getAttribute('aria-pressed') === 'true') {
@@ -489,40 +553,148 @@
       }
     });
 
-    (function readUrlState() {
+    /* Paginação: 12 por página (grade desktop de 3-4 colunas fecha
+       em 3-4 fileiras; no mobile é uma rolagem razoável até a
+       navegação). O seletor oferece 6/12/24/60 ("60" = catálogo
+       inteiro numa página, p/ quem prefere a lista completa). */
+    var PER_PAGE_OPTIONS = [6, 12, 24, 60];
+    var DEFAULT_PER_PAGE = 12;
+    var currentPage = 1;
+    var perPage = DEFAULT_PER_PAGE;
+    /* Ordem dos casados no último apply (p/ âncora de área saber em
+       que página a área começa) e intenção de foco pós-troca. */
+    var lastMatched = [];
+    var pendingFocus = null; /* 'catalog' | 'current-page' | null */
+
+    function parsePageParam(raw) {
+      var n = parseInt(raw, 10);
+      return isFinite(n) && n > 0 ? Math.min(n, 9999) : 1;
+    }
+    function parsePerPageParam(raw) {
+      var n = parseInt(raw, 10);
+      return PER_PAGE_OPTIONS.indexOf(n) !== -1 ? n : DEFAULT_PER_PAGE;
+    }
+
+    /* Lê busca/área/página/tamanho da URL p/ o estado. Usado na
+       carga e no popstate (Voltar/Avançar). Retorna true se a URL
+       trazia ?pagina= explícito (a âncora de área só manda na
+       página quando não há página explícita). */
+    function readUrlState() {
       var params;
       try {
         params = new URLSearchParams(window.location.search);
       } catch (err) {
-        return;
+        return false;
       }
+      urlIssues = [];
       var area = params.get('area');
-      if (area && (area === 'all' || areaSet[area])) {
-        activeCategory = area;
+      if (area && area !== 'all' && !areaSet[area]) {
+        urlIssues.push(
+          'O link trazia uma área que não existe — mostrei todas as áreas.'
+        );
       }
-      var q = params.get('q');
-      if (q && input) input.value = q.slice(0, 120);
-    })();
+      activeCategory =
+        area && (area === 'all' || areaSet[area]) ? area : 'all';
+      /* ?busca= é o nome atual; ?q= (links antigos) segue aceito. */
+      var term = params.get('busca');
+      if (term === null) term = params.get('q');
+      if (term && term.length > 120) {
+        urlIssues.push('A busca do link era longa demais — usei os 120 primeiros caracteres.');
+      }
+      if (input) input.value = (term || '').slice(0, 120);
+      var escopo = params.get('escopo');
+      var scopeByUrl = {
+        titulo: 'title', title: 'title',
+        arquivo: 'path', path: 'path',
+        descricao: 'desc', desc: 'desc', tudo: 'all', all: 'all'
+      };
+      if (escopo && !scopeByUrl[escopo]) {
+        urlIssues.push('O link trazia um escopo de busca desconhecido — busquei em tudo.');
+      }
+      searchScope = (escopo && scopeByUrl[escopo]) || 'all';
+      syncScopeSelect();
+      if (params.has('por') &&
+          PER_PAGE_OPTIONS.indexOf(parseInt(params.get('por'), 10)) === -1) {
+        urlIssues.push('O link pedia um tamanho de página inválido — usei 12 por página.');
+      }
+      perPage = parsePerPageParam(params.get('por'));
+      if (params.has('pagina')) {
+        var rawPage = parseInt(params.get('pagina'), 10);
+        if (!isFinite(rawPage) || rawPage < 1) {
+          urlIssues.push('O link trazia uma página inválida — abri a primeira.');
+        }
+      }
+      currentPage = parsePageParam(params.get('pagina'));
+      return params.has('pagina');
+    }
+    var urlHadPage = readUrlState();
+    /* Hash capturado antes do primeiro apply: o syncUrl pode removê-lo
+       (âncora de área fora da página 1) antes de a lógica de carga
+       decidir virar a página p/ a área. */
+    var initialHash = window.location.hash;
 
     function currentTerm() {
       return input ? input.value.trim() : '';
     }
 
-    /* Espelha o estado na URL sem criar entrada no histórico (digitar
-       não pode encher o botão Voltar). Parâmetros alheios e o #hash
-       são preservados; q/area vazios somem da URL. */
-    function syncUrl(term) {
+    /* Em que página (no estado atual) começa a área da seção:
+       posição do primeiro card casado dela na lista fatiada. */
+    function pageOfSection(section) {
+      for (var i = 0; i < lastMatched.length; i++) {
+        if (lastMatched[i].section === section) {
+          return Math.floor(i / perPage) + 1;
+        }
+      }
+      return null;
+    }
+
+    /* Espelha o estado na URL. Buscar/filtrar usa replaceState
+       (digitar não pode encher o botão Voltar); trocar de página ou
+       de tamanho usa pushState, p/ Voltar restaurar a página.
+       Valores padrão (página 1, 12/página, Todas, busca vazia) e o
+       legado ?q= somem da URL; parâmetros alheios são preservados.
+       Âncora de área (#workflows) só fica se a página atual contém
+       o começo da área — senão recarregar cairia noutra página. */
+    function syncUrl(term, push) {
       try {
         var url = new URL(window.location.href);
-        if (term) url.searchParams.set('q', term);
-        else url.searchParams.delete('q');
+        url.searchParams.delete('q');
+        if (term) url.searchParams.set('busca', term);
+        else url.searchParams.delete('busca');
         if (activeCategory !== 'all') {
           url.searchParams.set('area', activeCategory);
         } else {
           url.searchParams.delete('area');
         }
+        if (currentPage > 1) {
+          url.searchParams.set('pagina', String(currentPage));
+        } else {
+          url.searchParams.delete('pagina');
+        }
+        if (perPage !== DEFAULT_PER_PAGE) {
+          url.searchParams.set('por', String(perPage));
+        } else {
+          url.searchParams.delete('por');
+        }
+        if (searchScope !== 'all') {
+          url.searchParams.set('escopo', SCOPE_URL[searchScope]);
+        } else {
+          url.searchParams.delete('escopo');
+        }
+        if (url.hash && url.hash.length > 1) {
+          var hashId = url.hash.slice(1);
+          for (var i = 0; i < sections.length; i++) {
+            if (sections[i].id === hashId) {
+              if (pageOfSection(sections[i]) !== currentPage) {
+                url.hash = '';
+              }
+              break;
+            }
+          }
+        }
         if (url.href !== window.location.href) {
-          window.history.replaceState(null, '', url.href);
+          if (push) window.history.pushState(null, '', url.href);
+          else window.history.replaceState(null, '', url.href);
         }
       } catch (err) {
         /* file:// ou navegador restritivo: filtrar continua funcionando
@@ -556,23 +728,60 @@
 
     /* ---------- indicador do chip ativo ----------
        Uma pílula de cobalto sólido atrás do chip ativo (criada aqui,
-       aria-hidden) que desliza via transform/width entre filtros.
-       offsetLeft/Top são relativos à fileira (position:relative no
-       CSS), então funciona rolando no mobile e quebrando em 2 linhas
-       no desktop. */
+       aria-hidden) que desliza SÓ via transform: base fixa de
+       100×44px e scaleX/scaleY p/ o tamanho do chip (animar
+       width/height, como o CSS previa, forçava layout por frame;
+       a transição inline abaixo vence a da folha). offsetLeft/Top
+       são relativos à fileira (position:relative no CSS), então
+       funciona rolando no mobile e quebrando em 2 linhas no desktop.
+       Reduced-motion: sem transição (a inline não pode vencer a
+       media query da folha, então o JS decide). */
     var chipIndicator = null;
+    var CHIP_BASE_W = 100;
+    var CHIP_BASE_H = 44;
+    var chipTransition =
+      'transform 440ms cubic-bezier(.22,1.15,.36,1)';
+    var cachedGutter = null;
 
     function positionChipIndicator(instant) {
       var chip = activeChip();
       if (!chipIndicator || !chip || !chipsContainer) return;
-      if (instant) chipsContainer.classList.add('is-indicator-instant');
-      chipIndicator.style.width = chip.offsetWidth + 'px';
-      chipIndicator.style.height = chip.offsetHeight + 'px';
+      var still = instant || prefersReducedMotion();
+      if (still) chipsContainer.classList.add('is-indicator-instant');
+      chipIndicator.style.transition = still ? 'none' : chipTransition;
+      /* Leituras juntas, antes da escrita (sem intercalar). */
+      var left = chip.offsetLeft;
+      var top = chip.offsetTop;
+      var scaleX = chip.offsetWidth / CHIP_BASE_W;
+      var scaleY = chip.offsetHeight / CHIP_BASE_H;
       chipIndicator.style.transform =
-        'translate(' + chip.offsetLeft + 'px,' + chip.offsetTop + 'px)';
-      if (instant) {
+        'translate(' + left + 'px,' + top + 'px) scale(' +
+        scaleX.toFixed(4) + ',' + scaleY.toFixed(4) + ')';
+      if (still) {
         void chipsContainer.offsetWidth; /* fixa sem animar */
         chipsContainer.classList.remove('is-indicator-instant');
+        chipIndicator.style.transition =
+          prefersReducedMotion() ? 'none' : chipTransition;
+      }
+    }
+
+    /* Reposicionamentos de resize/RO/fonte em rajada viram um só
+       por frame (o RO observa a fileira + cada chip: sem isto,
+       girar a tela disparava dezenas de leituras/escritas). */
+    var chipFrameQueued = false;
+    function scheduleChipPosition() {
+      cachedGutter = null;
+      if (chipFrameQueued) return;
+      chipFrameQueued = true;
+      var run = function () {
+        chipFrameQueued = false;
+        positionChipIndicator(true);
+        updateChipScrollAffordance();
+      };
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(run);
+      } else {
+        run();
       }
     }
 
@@ -580,13 +789,34 @@
        chip fora da vista e o CSS desenha o fade só nessa borda.
        .is-scroll-measured avisa que a medição já rodou — sem ela o
        CSS mantém o fade à direita (estado inicial). */
+    var affordanceState = '';
+    var affordanceQueued = false;
     function updateChipScrollAffordance() {
       if (!chipsContainer) return;
       var maxScroll = chipsContainer.scrollWidth - chipsContainer.clientWidth;
       var left = chipsContainer.scrollLeft;
+      var state = (left > 4 ? 'L' : '') +
+        (left < maxScroll - 4 ? 'R' : '');
+      if (state === affordanceState) return; /* escrita só na troca */
+      affordanceState = state;
       chipsContainer.classList.add('is-scroll-measured');
-      chipsContainer.classList.toggle('can-scroll-left', left > 4);
-      chipsContainer.classList.toggle('can-scroll-right', left < maxScroll - 4);
+      chipsContainer.classList.toggle('can-scroll-left', state.indexOf('L') !== -1);
+      chipsContainer.classList.toggle('can-scroll-right', state.indexOf('R') !== -1);
+    }
+    /* Scroll da fileira dispara em rajada: no máximo uma medição
+       por frame, nunca uma por evento. */
+    function scheduleAffordance() {
+      if (affordanceQueued) return;
+      affordanceQueued = true;
+      var run = function () {
+        affordanceQueued = false;
+        updateChipScrollAffordance();
+      };
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(run);
+      } else {
+        run();
+      }
     }
 
     /* Na fileira rolável, traz o chip ativo p/ dentro da vista
@@ -598,13 +828,19 @@
       var chip = activeChip();
       if (!chipsContainer || !chip) return;
       if (chipsContainer.scrollWidth <= chipsContainer.clientWidth) return;
-      var gutter = 20;
-      if (window.getComputedStyle) {
-        var parsed = parseFloat(
-          window.getComputedStyle(chipsContainer).scrollPaddingLeft
-        );
-        if (parsed > 0) gutter = parsed;
+      /* scroll-padding só muda com breakpoint: cacheado e
+         invalidado no scheduleChipPosition (resize/RO/fonte),
+         sem getComputedStyle a cada troca de chip. */
+      if (cachedGutter === null) {
+        cachedGutter = 20;
+        if (window.getComputedStyle) {
+          var parsed = parseFloat(
+            window.getComputedStyle(chipsContainer).scrollPaddingLeft
+          );
+          if (parsed > 0) cachedGutter = parsed;
+        }
       }
+      var gutter = cachedGutter;
       var viewLeft = chipsContainer.scrollLeft;
       var viewRight = viewLeft + chipsContainer.clientWidth;
       var chipLeft = chip.offsetLeft;
@@ -630,82 +866,89 @@
       chipIndicator = document.createElement('span');
       chipIndicator.className = 'chip-indicator';
       chipIndicator.setAttribute('aria-hidden', 'true');
+      /* Base fixa do scale (ver positionChipIndicator). */
+      chipIndicator.style.width = CHIP_BASE_W + 'px';
+      chipIndicator.style.height = CHIP_BASE_H + 'px';
+      chipIndicator.style.transformOrigin = '0 0';
       chipsContainer.insertBefore(chipIndicator, chipsContainer.firstChild);
       chipsContainer.classList.add('has-chip-indicator');
       /* Fade das bordas acompanha a rolagem da fileira. */
-      chipsContainer.addEventListener('scroll', updateChipScrollAffordance, {
+      chipsContainer.addEventListener('scroll', scheduleAffordance, {
         passive: true
       });
       ensureActiveChipVisible(false);
       positionChipIndicator(true);
       updateChipScrollAffordance();
-      if (window.requestAnimationFrame) {
-        window.requestAnimationFrame(function () {
-          positionChipIndicator(true);
-          updateChipScrollAffordance();
-        });
-      }
+      scheduleChipPosition();
       /* Quebra de linha, zoom e fonte web mudam o lugar/tamanho do
          chip ativo e o quanto a fileira rola: reposiciona seco, sem
-         deslizar, e remede o fade das bordas. */
+         deslizar, e remede o fade das bordas — coalescido por frame. */
       if ('ResizeObserver' in window) {
-        var chipObserver = new ResizeObserver(function () {
-          positionChipIndicator(true);
-          updateChipScrollAffordance();
-        });
+        var chipObserver = new ResizeObserver(scheduleChipPosition);
         chipObserver.observe(chipsContainer);
         chips.forEach(function (chip) { chipObserver.observe(chip); });
       } else {
-        window.addEventListener('resize', function () {
-          positionChipIndicator(true);
-          updateChipScrollAffordance();
-        });
+        window.addEventListener('resize', scheduleChipPosition);
       }
       if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-        document.fonts.ready.then(function () {
-          positionChipIndicator(true);
-          updateChipScrollAffordance();
-        });
+        document.fonts.ready.then(scheduleChipPosition);
+      }
+      if (motionQuery && motionQuery.addEventListener) {
+        motionQuery.addEventListener('change', scheduleChipPosition);
       }
     }
 
-    /* A contagem é role=status: anuncia só o número de resultados,
-       sem ecoar o termo digitado (o leitor de tela já sabe o que a
-       pessoa escreveu; repetir a cada tecla é ruído). */
-    function countText(visible, term) {
-      if (term !== '') {
-        return visible + (visible === 1 ? ' resultado' : ' resultados');
+    /* A contagem é role=status: anuncia a fatia da página
+       ("Mostrando 13–24 de 60 · página 2 de 5"), sem ecoar o termo
+       digitado (o leitor de tela já sabe o que a pessoa escreveu;
+       repetir a cada tecla é ruído). Formato curto de propósito:
+       cabe numa linha mono de 320px sem empurrar a barra sticky. */
+    function countText(total, term, start, end, totalPages) {
+      if (total === 0) {
+        if (term !== '') {
+          return '0 resultados' +
+            (searchScope !== 'all' ? ' · ' + SCOPE_LABEL[searchScope] : '');
+        }
+        if (activeCategory !== 'all') {
+          return '0 módulos em ' + chipLabel(activeChip(), activeCategory);
+        }
+        return '0 módulos';
       }
-      if (activeCategory !== 'all') {
-        /* COPY B2, só filtro: "{N} módulos em {área}" */
-        return (
-          visible +
-          (visible === 1 ? ' módulo' : ' módulos') +
-          ' em ' +
-          chipLabel(activeChip(), activeCategory)
-        );
+      var scopeSuffix =
+        term !== '' && searchScope !== 'all'
+          ? ' · ' + SCOPE_LABEL[searchScope]
+          : '';
+      var text = 'Mostrando ' + start + '–' + end + ' de ' + total;
+      if (totalPages > 1) {
+        text += ' · página ' + currentPage + ' de ' + totalPages;
+        if (activeCategory !== 'all') {
+          text += ' em ' + chipLabel(activeChip(), activeCategory);
+        }
+      } else if (term !== '') {
+        text += total === 1 ? ' resultado' : ' resultados';
+      } else if (activeCategory !== 'all') {
+        text += ' em ' + chipLabel(activeChip(), activeCategory);
+      } else {
+        text += total === 1 ? ' módulo' : ' módulos';
+        text +=
+          ' · ' + totalAreas + (totalAreas === 1 ? ' área' : ' áreas');
       }
-      /* COPY B2, estado inicial: "60 módulos · 10 áreas" */
-      return (
-        entries.length +
-        (entries.length === 1 ? ' módulo' : ' módulos') +
-        ' · ' +
-        totalAreas +
-        (totalAreas === 1 ? ' área' : ' áreas')
-      );
+      return text + scopeSuffix;
     }
 
     /* Pontuação de um card para os tokens buscados; -1 = não casa.
        Cada token precisa ser PREFIXO de algum token de algum campo
        ("core" casa "core"/"coretool", nunca "score"). Vale o melhor
        campo de cada token. */
-    function scoreEntry(entry, queryTokens) {
+    function scoreEntry(entry, queryTokens, scope) {
+      var allowed = SCOPES[scope || searchScope];
       var total = 0;
       for (var t = 0; t < queryTokens.length; t++) {
         var token = queryTokens[t];
         var best = -1;
         for (var f = 0; f < entry.fields.length; f++) {
           var field = entry.fields[f];
+          if (allowed && allowed.indexOf(field.name) === -1) continue;
           for (var i = 0; i < field.tokens.length; i++) {
             var candidate = field.tokens[i];
             if (candidate.indexOf(token) === 0) {
@@ -815,34 +1058,307 @@
       }
     }
 
+    /* ---------- paginação ----------
+       Navegação construída aqui (sem JS ela nem aparece: o nav nasce
+       hidden no HTML e o catálogo inteiro fica visível). Botões de
+       verdade, alvo ≥44px, aria-current na página atual e elipse
+       quando há páginas demais p/ caber (ex.: 6/página = 10 páginas
+       em 320px). Ícones: chevrons Lucide inline 18px, mesmo teto
+       dos demais ícones de botão. */
+    var paginationEl = $('[data-pagination]');
+    var paginationControls = paginationEl
+      ? $('[data-pagination-controls]', paginationEl)
+      : null;
+    var paginationStatus = paginationEl
+      ? $('[data-pagination-status]', paginationEl)
+      : null;
+    var perPageSelect = paginationEl
+      ? $('[data-per-page]', paginationEl)
+      : null;
+    var catalogTitle = $('#catalogo-titulo');
+
+    var CHEVRON_LEFT =
+      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>';
+    var CHEVRON_RIGHT =
+      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
+
+    /* Janela de números: tudo se couber (≤7); senão primeira, última
+       e vizinhas da atual, com '…' nos saltos. No mobile (<560px)
+       a janela encolhe p/ primeira/atual/última — 7 alvos de 44px
+       + elipses não cabem em 320px sem partir a fileira. */
+    var compactPagination =
+      window.matchMedia && window.matchMedia('(max-width: 559px)');
+    function pageWindow(totalPages) {
+      if (compactPagination && compactPagination.matches && totalPages > 5) {
+        var keepCompact = { 1: true };
+        keepCompact[totalPages] = true;
+        keepCompact[currentPage] = true;
+        if (currentPage === 1) keepCompact[2] = true;
+        if (currentPage === totalPages) keepCompact[totalPages - 1] = true;
+        var compactPages = Object.keys(keepCompact)
+          .map(Number)
+          .sort(function (a, b) { return a - b; });
+        var compactWindow = [];
+        compactPages.forEach(function (page, idx) {
+          if (idx > 0 && page - compactPages[idx - 1] > 1) {
+            compactWindow.push('…');
+          }
+          compactWindow.push(page);
+        });
+        return compactWindow;
+      }
+      if (totalPages <= 7) {
+        var all = [];
+        for (var i = 1; i <= totalPages; i++) all.push(i);
+        return all;
+      }
+      var keep = { 1: true };
+      keep[totalPages] = true;
+      for (var p = currentPage - 1; p <= currentPage + 1; p++) {
+        if (p >= 1 && p <= totalPages) keep[p] = true;
+      }
+      /* Nas bordas, completa a janela p/ não mostrar elipse à toa
+         (página 1: 1 2 3 … 10, não 1 2 … 10). */
+      if (currentPage <= 3) { keep[2] = true; keep[3] = true; keep[4] = true; }
+      if (currentPage >= totalPages - 2) {
+        keep[totalPages - 1] = true;
+        keep[totalPages - 2] = true;
+        keep[totalPages - 3] = true;
+      }
+      var pages = Object.keys(keep)
+        .map(Number)
+        .sort(function (a, b) { return a - b; });
+      var window_ = [];
+      pages.forEach(function (page, idx) {
+        if (idx > 0 && page - pages[idx - 1] > 1) window_.push('…');
+        window_.push(page);
+      });
+      return window_;
+    }
+
+    function paginationButton(label, page, options) {
+      options = options || {};
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className =
+        'pagination__btn' + (options.modifier ? ' ' + options.modifier : '');
+      btn.setAttribute('data-page', String(page));
+      btn.setAttribute('aria-label', options.ariaLabel || label);
+      if (options.current) btn.setAttribute('aria-current', 'page');
+      if (options.disabled) btn.disabled = true;
+      btn.innerHTML = options.html || '';
+      if (label) {
+        var span = document.createElement('span');
+        if (options.hideLabelOnMobile) {
+          span.className = 'pagination__btn-label';
+        }
+        span.textContent = label;
+        btn.appendChild(span);
+      }
+      return btn;
+    }
+
+    var lastPaginationRender = null;
+    function renderPagination(total, start, end, totalPages) {
+      if (!paginationEl || !paginationControls) return;
+      lastPaginationRender = {
+        total: total, start: start, end: end, totalPages: totalPages
+      };
+      if (total === 0) {
+        hide(paginationEl);
+        return;
+      }
+      show(paginationEl);
+      if (paginationStatus) {
+        paginationStatus.textContent =
+          'Página ' + currentPage + ' de ' + totalPages +
+          ' · mostrando ' + start + '–' + end + ' de ' + total +
+          (total === 1 ? ' módulo' : ' módulos');
+      }
+      if (perPageSelect && perPageSelect.value !== String(perPage)) {
+        perPageSelect.value = String(perPage);
+      }
+      var frag = document.createDocumentFragment();
+      frag.appendChild(
+        paginationButton('Anterior', currentPage - 1, {
+          modifier: 'pagination__btn--prev',
+          ariaLabel: 'Página anterior',
+          disabled: currentPage <= 1,
+          html: CHEVRON_LEFT,
+          hideLabelOnMobile: true
+        })
+      );
+      pageWindow(totalPages).forEach(function (item) {
+        if (item === '…') {
+          var ellipsis = document.createElement('span');
+          ellipsis.className = 'pagination__ellipsis';
+          ellipsis.setAttribute('aria-hidden', 'true');
+          ellipsis.textContent = '…';
+          frag.appendChild(ellipsis);
+          return;
+        }
+        frag.appendChild(
+          paginationButton(String(item), item, {
+            modifier: 'pagination__btn--num',
+            ariaLabel:
+              item === currentPage
+                ? 'Página ' + item + ' (atual)'
+                : 'Ir para a página ' + item,
+            current: item === currentPage
+          })
+        );
+      });
+      frag.appendChild(
+        paginationButton('Próxima', currentPage + 1, {
+          modifier: 'pagination__btn--next',
+          ariaLabel: 'Próxima página',
+          disabled: currentPage >= totalPages,
+          hideLabelOnMobile: true
+        })
+      );
+      /* Chevron depois do rótulo no "Próxima" (ordem de leitura). */
+      var nextBtn = frag.lastChild;
+      nextBtn.insertAdjacentHTML('beforeend', CHEVRON_RIGHT);
+      paginationControls.textContent = '';
+      paginationControls.appendChild(frag);
+    }
+
+    /* Leva a vista p/ o topo do catálogo (sob header+ferramentas,
+       via scroll-padding do html) sem animar a rolagem: troca de
+       página é salto, como carregar outra página; quem anima é a
+       cascata dos cards. */
+    function scrollToCatalog() {
+      var target = toolsEl || catalogTitle;
+      if (!target) return;
+      var root = document.documentElement;
+      var previous = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      target.scrollIntoView({ block: 'start' });
+      root.style.scrollBehavior = previous;
+    }
+
     var firstApply = true;
     var enterTimer = null;
 
-    function apply(staggerAll) {
+    /* options: { staggerAll, resetPage, push, pageChange } — o
+       booleano antigo (apply(true) = cascata em todos) segue aceito. */
+    function apply(options) {
+      if (typeof options === 'boolean') options = { staggerAll: options };
+      options = options || {};
+      var staggerAll = !!options.staggerAll;
       var term = currentTerm();
       var queryTokens = tokensOf(term);
-      var anchor = firstApply ? null : captureAnchor();
-      var visible = 0;
+      /* Buscar/filtrar sempre recomeça da página 1; trocar de página
+         não usa âncora de rolagem (salta p/ o topo do catálogo). */
+      if (options.resetPage) currentPage = 1;
+      /* Colapso por área é só visual da página atual: qualquer
+         nova filtragem/página reabre tudo, p/ nenhum resultado
+         ficar escondido atrás de um colapso antigo. */
+      if (!firstApply) expandAllAreas();
+      var anchor =
+        firstApply || options.pageChange ? null : captureAnchor();
       var sectionHasVisible = new Map();
       var entered = [];
       var visibleCards = [];
 
+      /* 1) Quem casa com busca+área (ainda sem fatiar a página). */
       entries.forEach(function (entry) {
         var matchesArea =
           activeCategory === 'all' || entry.category === activeCategory;
         entry.score = queryTokens.length
           ? scoreEntry(entry, queryTokens)
           : 0;
-        entry.visible = matchesArea && entry.score >= 0;
+        entry.matched = matchesArea && entry.score >= 0;
+        /* Casou só por sinônimo (sem trecho visível p/ destacar):
+           o card ganha a nota "casou por palavra-chave". */
+        entry.viaSynonym = !!(
+          queryTokens.length && entry.score >= 0 && searchScope === 'all' &&
+          !entry.fields.some(function (field) {
+            return field.el && queryTokens.some(function (token) {
+              return field.tokens.some(function (candidate) {
+                return candidate.indexOf(token) === 0;
+              });
+            });
+          })
+        );
+      });
+
+      /* Contagens dos chips acompanham busca+escopo (ignoram a área
+         ativa: cada chip mostra quantos resultados ele traria).
+         Área sem resultado ganha .is-zero (tracejado), sem
+         desabilitar — clicar ainda mostra o estado vazio útil. */
+      var countsByArea = { all: 0 };
+      entries.forEach(function (entry) {
+        if (entry.score >= 0) {
+          countsByArea.all += 1;
+          countsByArea[entry.category] =
+            (countsByArea[entry.category] || 0) + 1;
+        }
+      });
+      chips.forEach(function (chip) {
+        var cat = chip.getAttribute('data-filter-category') || 'all';
+        var n = countsByArea[cat] || 0;
+        var countSpan = $('.chip-count', chip);
+        if (countSpan && countSpan.textContent !== String(n)) {
+          countSpan.textContent = String(n);
+        }
+        chip.classList.toggle('is-zero', n === 0 && cat !== activeCategory);
+      });
+      positionChipIndicator(true);
+      updateChipScrollAffordance();
+
+      var reordered = reorderGrids(queryTokens.length > 0);
+
+      /* 2) Ordem de exibição = ordem no DOM depois do ranking
+         (áreas na ordem da prancha, ranking dentro de cada área).
+         A página fatia ESSA lista, então o agrupamento por área e
+         os cabeçalhos sobrevivem à paginação. */
+      var matched = [];
+      var gridsSeen = [];
+      entries.forEach(function (entry) {
+        var grid = entry.grid;
+        if (!grid || gridsSeen.indexOf(grid) !== -1) return;
+        gridsSeen.push(grid);
+        Array.prototype.forEach.call(grid.children, function (child) {
+          var childEntry = entryByCard.get(child);
+          if (childEntry && childEntry.matched) matched.push(childEntry);
+        });
+      });
+      /* Cards fora de grade conhecida (HTML futuro) não somem. */
+      entries.forEach(function (entry) {
+        if (entry.matched && matched.indexOf(entry) === -1) {
+          matched.push(entry);
+        }
+      });
+      lastMatched = matched;
+
+      /* 3) Fatia da página, com clamp: ?pagina=99 cai na última. */
+      var total = matched.length;
+      var totalPages = Math.max(1, Math.ceil(total / perPage));
+      if (currentPage > totalPages) {
+        if (firstApply || options.pageChange) {
+          urlIssues.push(
+            'Essa página não existe nos resultados atuais — abri a última (' +
+              totalPages + ').'
+          );
+        }
+        currentPage = totalPages;
+      }
+      if (currentPage < 1) currentPage = 1;
+      var startIndex = (currentPage - 1) * perPage;
+      var pageEntries = matched.slice(startIndex, startIndex + perPage);
+      var onPage = new Set(pageEntries);
+      var start = total === 0 ? 0 : startIndex + 1;
+      var end = startIndex + pageEntries.length;
+
+      entries.forEach(function (entry) {
+        entry.visible = onPage.has(entry);
         if (entry.visible) {
-          visible++;
           if (entry.section) sectionHasVisible.set(entry.section, true);
           visibleCards.push(entry.card);
           if (!entry.wasVisible) entered.push(entry.card);
         }
       });
-
-      var reordered = reorderGrids(queryTokens.length > 0);
 
       entries.forEach(function (entry) {
         if (entry.visible) {
@@ -854,7 +1370,9 @@
         entry.wasVisible = entry.visible;
       });
 
-      /* Seção de área sem nenhum card visível some inteira (cabeçalho junto). */
+      /* Seção de área sem nenhum card NA PÁGINA some inteira
+         (cabeçalho junto); área que atravessa a virada de página
+         reaparece com o cabeçalho na página seguinte. */
       sections.forEach(function (section) {
         if (sectionHasVisible.get(section)) show(section);
         else hide(section);
@@ -862,10 +1380,18 @@
 
       /* Destaque só nos cards visíveis; sem busca, restaura quem tinha
          <mark> (inclusive os escondidos pelo filtro de área). */
+      var allowedFields = SCOPES[searchScope];
       entries.forEach(function (entry) {
+        if (entry.noteEl) {
+          if (entry.visible && entry.viaSynonym) show(entry.noteEl);
+          else hide(entry.noteEl);
+        }
         if (!entry.visible && queryTokens.length) return;
         entry.fields.forEach(function (field) {
-          if (field.el) renderHighlight(field, queryTokens);
+          if (!field.el) return;
+          var inScope =
+            !allowedFields || allowedFields.indexOf(field.name) !== -1;
+          renderHighlight(field, inScope ? queryTokens : []);
         });
       });
 
@@ -913,10 +1439,19 @@
       }
       firstApply = false;
 
-      if (countEl) countEl.textContent = countText(visible, term);
+      if (countEl) {
+        countEl.textContent = countText(total, term, start, end, totalPages);
+      }
+      renderPagination(total, start, end, totalPages);
       if (emptyEl) {
-        if (visible === 0) show(emptyEl);
-        else hide(emptyEl);
+        if (total === 0) {
+          updateEmptyState(term, queryTokens);
+          show(emptyEl);
+        } else hide(emptyEl);
+      }
+      if (urlIssues.length) {
+        showNotice(urlIssues.join(' '));
+        urlIssues = [];
       }
 
       /* Botões de limpar: o × aparece com texto; "limpar tudo" fora do
@@ -925,15 +1460,50 @@
         if (term !== '') show(btn);
         else hide(btn);
       });
-      var filtering = term !== '' || activeCategory !== 'all';
+      var filtering =
+        term !== '' || activeCategory !== 'all' || searchScope !== 'all';
       clearAllBtns.forEach(function (btn) {
         var inEmpty = emptyEl && emptyEl.contains(btn);
         if (inEmpty || filtering) show(btn);
         else hide(btn);
       });
 
-      syncUrl(term);
+      if (!options.noSync) syncUrl(term, !!options.push);
       restoreAnchor(anchor);
+
+      /* Foco gerenciado na troca de página: a navegação é
+         reconstruída a cada apply (o botão clicado deixa de
+         existir), então o foco vai p/ o título do catálogo — a
+         contagem role=status anuncia a nova fatia e o próximo Tab
+         cai na busca. No popstate, devolve o foco ao botão da
+         página atual se ele estava na navegação. */
+      if (pendingFocus === 'catalog' && catalogTitle) {
+        catalogTitle.focus({ preventScroll: true });
+      } else if (pendingFocus === 'current-page' && paginationControls) {
+        var currentBtn = $('[aria-current="page"]', paginationControls);
+        if (currentBtn) currentBtn.focus({ preventScroll: true });
+      }
+      pendingFocus = null;
+    }
+
+    /* Troca de página explícita (botão, âncora de área, seletor):
+       pushState + cascata nos cards da nova página + topo do
+       catálogo + foco no título. Página igual à atual: nada. */
+    function goToPage(page, options) {
+      options = options || {};
+      var totalPages = Math.max(1, Math.ceil(lastMatched.length / perPage));
+      page = Math.min(Math.max(1, page), totalPages);
+      if (page === currentPage && !options.force) return false;
+      currentPage = page;
+      pendingFocus = options.focus === false ? null : 'catalog';
+      apply({
+        staggerAll: true,
+        push: !options.noPush,
+        noSync: !!options.noSync,
+        pageChange: true
+      });
+      if (options.scroll !== false) scrollToCatalog();
+      return true;
     }
 
     /* Confirmação visível de "limpei": pulso curto no anel da
@@ -957,16 +1527,18 @@
     function clearSearch(refocus) {
       if (!input) return;
       input.value = '';
-      apply();
+      apply({ resetPage: true });
       pulseSearchBox();
       if (refocus) input.focus();
     }
 
     function clearAll(refocus) {
       activeCategory = 'all';
+      searchScope = 'all';
+      syncScopeSelect();
       if (input) input.value = '';
       syncChips({ animate: true });
-      apply(true);
+      apply({ staggerAll: true, resetPage: true });
       pulseSearchBox();
       if (refocus && input) input.focus();
     }
@@ -984,7 +1556,7 @@
           activeCategory = category;
         }
         syncChips({ animate: true });
-        apply(true);
+        apply({ staggerAll: true, resetPage: true });
       });
     });
 
@@ -1001,12 +1573,14 @@
           else hide(btn);
         });
         window.clearTimeout(timer);
-        timer = window.setTimeout(apply, 120);
+        timer = window.setTimeout(function () {
+          apply({ resetPage: true });
+        }, 120);
       });
       /* O × nativo de type=search dispara "search": aplica na hora. */
       input.addEventListener('search', function () {
         window.clearTimeout(timer);
-        apply();
+        apply({ resetPage: true });
       });
       input.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && input.value !== '') {
@@ -1016,7 +1590,7 @@
         } else if (event.key === 'Enter') {
           event.preventDefault();
           window.clearTimeout(timer);
-          apply();
+          apply({ resetPage: true });
         }
       });
       /* Se a busca estiver dentro de um <form>, nunca recarregar a página. */
@@ -1024,7 +1598,7 @@
       if (form) {
         form.addEventListener('submit', function (event) {
           event.preventDefault();
-          apply();
+          apply({ resetPage: true });
         });
       }
     }
@@ -1044,11 +1618,254 @@
       $$('button', emptyEl).forEach(function (btn) {
         if (
           clearAllBtns.indexOf(btn) === -1 &&
-          clearInputBtns.indexOf(btn) === -1
+          clearInputBtns.indexOf(btn) === -1 &&
+          !btn.hasAttribute('data-empty-action') &&
+          !btn.hasAttribute('data-empty-suggest')
         ) {
           btn.addEventListener('click', function () {
             clearAll(true);
           });
+        }
+      });
+    }
+
+    /* Escopo: trocar refiltra da página 1 e espelha na URL. */
+    if (scopeSelect) {
+      scopeSelect.addEventListener('change', function () {
+        searchScope = SCOPES.hasOwnProperty(scopeSelect.value)
+          ? scopeSelect.value
+          : 'all';
+        syncScopeSelect();
+        apply({ staggerAll: true, resetPage: true });
+      });
+    }
+
+    /* Estado vazio útil: diz o que foi buscado (termo, área, escopo)
+       e oferece as saídas que realmente têm resultado — outra área
+       ou escopo maior — com a contagem de cada uma, além de termos
+       comuns. Nada de beco sem saída. */
+    var emptyTitle = emptyEl ? $('[data-empty-title]', emptyEl) : null;
+    var emptyText = emptyEl ? $('[data-empty-text]', emptyEl) : null;
+    var emptyAllAreasBtn = emptyEl
+      ? $('[data-empty-action="all-areas"]', emptyEl) : null;
+    var emptyAllScopeBtn = emptyEl
+      ? $('[data-empty-action="all-scope"]', emptyEl) : null;
+
+    function updateEmptyState(term, queryTokens) {
+      if (!emptyEl) return;
+      var where = [];
+      if (term) where.push('“' + term + '”');
+      if (activeCategory !== 'all') {
+        where.push('em ' + chipLabel(activeChip(), activeCategory));
+      }
+      if (term && searchScope !== 'all') where.push(SCOPE_LABEL[searchScope]);
+      if (emptyTitle) {
+        emptyTitle.textContent = term
+          ? 'Nenhum módulo para ' + where.join(' ')
+          : 'Nenhum módulo encontrado';
+      }
+      if (emptyText) {
+        emptyText.textContent =
+          'Nada no catálogo bate com essa combinação. ' +
+          (term
+            ? 'Tente um termo mais curto (a busca casa pelo começo da palavra), o nome do arquivo ou uma das saídas abaixo.'
+            : 'Limpe os filtros para ver o catálogo inteiro.');
+      }
+      var allAreas = 0;
+      var allScope = 0;
+      if (queryTokens.length) {
+        entries.forEach(function (entry) {
+          if (entry.score >= 0) allAreas += 1;
+          var inArea =
+            activeCategory === 'all' || entry.category === activeCategory;
+          if (inArea && scoreEntry(entry, queryTokens, 'all') >= 0) {
+            allScope += 1;
+          }
+        });
+      }
+      if (emptyAllAreasBtn) {
+        if (activeCategory !== 'all' && allAreas > 0) {
+          emptyAllAreasBtn.textContent =
+            'Buscar em todas as áreas (' + allAreas + ')';
+          show(emptyAllAreasBtn);
+        } else hide(emptyAllAreasBtn);
+      }
+      if (emptyAllScopeBtn) {
+        if (searchScope !== 'all' && allScope > 0) {
+          emptyAllScopeBtn.textContent = 'Buscar em tudo (' + allScope + ')';
+          show(emptyAllScopeBtn);
+        } else hide(emptyAllScopeBtn);
+      }
+    }
+    if (emptyAllAreasBtn) {
+      emptyAllAreasBtn.addEventListener('click', function () {
+        activeCategory = 'all';
+        syncChips({ animate: true });
+        apply({ staggerAll: true, resetPage: true });
+        if (input) input.focus();
+      });
+    }
+    if (emptyAllScopeBtn) {
+      emptyAllScopeBtn.addEventListener('click', function () {
+        searchScope = 'all';
+        syncScopeSelect();
+        apply({ staggerAll: true, resetPage: true });
+        if (input) input.focus();
+      });
+    }
+    if (emptyEl) {
+      $$('[data-empty-suggest]', emptyEl).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (input) input.value = btn.getAttribute('data-empty-suggest') || '';
+          activeCategory = 'all';
+          searchScope = 'all';
+          syncScopeSelect();
+          syncChips({ animate: true });
+          apply({ staggerAll: true, resetPage: true });
+          if (input) input.focus();
+        });
+      });
+    }
+
+    /* ---------- copiar caminho + colapso por área ----------
+       Botões injetados pelo JS (sem JS, nada disso aparece e o
+       catálogo segue inteiro). Ícones Lucide 18px, teto do CSS. */
+    var COPY_ICON =
+      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+    var CHECK_ICON =
+      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>';
+    var CHEVRON_DOWN =
+      '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        /* Rejeição (permissão/foco) também cai p/ o fallback. */
+        return navigator.clipboard.writeText(text).catch(function () {
+          return copyTextFallback(text);
+        });
+      }
+      return copyTextFallback(text);
+    }
+    function copyTextFallback(text) {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        if (area.setSelectionRange) area.setSelectionRange(0, text.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve();
+        else reject(new Error('copy failed'));
+      });
+    }
+
+    entries.forEach(function (entry) {
+      var pathField = null;
+      entry.fields.forEach(function (f) {
+        if (f.name === 'path') pathField = f;
+      });
+      var footer = $('.module-card__footer', entry.card);
+      var desc = $('.module-card__desc', entry.card);
+      var note = document.createElement('p');
+      note.className = 'module-card__match';
+      note.textContent = 'Casou por palavra-chave';
+      note.hidden = true;
+      if (desc && desc.parentNode) {
+        desc.parentNode.insertBefore(note, desc.nextSibling);
+      }
+      entry.noteEl = note;
+      if (!footer || !pathField) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'module-card__copy';
+      btn.setAttribute('aria-label', 'Copiar caminho ' + pathField.text);
+      btn.innerHTML = COPY_ICON + '<span>Copiar caminho</span>';
+      var link = $('.module-card__link', footer);
+      footer.insertBefore(btn, link);
+      var resetTimer = null;
+      btn.addEventListener('click', function () {
+        var label = btn.querySelector('span');
+        copyText(pathField.text).then(function () {
+          btn.classList.add('is-copied');
+          btn.innerHTML = CHECK_ICON + '<span>Copiado</span>';
+          hideNotice();
+        }).catch(function () {
+          btn.innerHTML = COPY_ICON + '<span>Não copiou</span>';
+          showNotice(
+            'Não consegui copiar automaticamente. O caminho é ' +
+              pathField.text + ' — dá para copiar do card.'
+          );
+        }).then(function () {
+          window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(function () {
+            btn.classList.remove('is-copied');
+            btn.innerHTML = COPY_ICON + '<span>Copiar caminho</span>';
+          }, 1800);
+          if (label) label = btn.querySelector('span');
+        });
+      });
+    });
+
+    var areaCollapses = [];
+    sections.forEach(function (section) {
+      var head = $('.area-head', section);
+      var grid = $('.module-grid', section);
+      var title = $('.area-title', section);
+      if (!head || !grid) return;
+      if (!grid.id) grid.id = 'grade-' + (section.id || 'area');
+      var areaName = title ? title.textContent.trim() : 'área';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'area-collapse';
+      btn.setAttribute('aria-expanded', 'true');
+      btn.setAttribute('aria-controls', grid.id);
+      btn.setAttribute('aria-label', 'Recolher área ' + areaName);
+      btn.innerHTML = '<span>Recolher área</span>' + CHEVRON_DOWN;
+      head.appendChild(btn);
+      var note = document.createElement('p');
+      note.className = 'area-collapsed-note';
+      note.hidden = true;
+      grid.parentNode.insertBefore(note, grid);
+      var item = { section: section, grid: grid, btn: btn, note: note, name: areaName };
+      areaCollapses.push(item);
+      btn.addEventListener('click', function () {
+        var collapsed = btn.getAttribute('aria-expanded') === 'true';
+        setAreaCollapsed(item, collapsed);
+      });
+    });
+
+    function setAreaCollapsed(item, collapsed) {
+      item.btn.setAttribute('aria-expanded', String(!collapsed));
+      item.btn.setAttribute(
+        'aria-label',
+        (collapsed ? 'Expandir área ' : 'Recolher área ') + item.name
+      );
+      var label = item.btn.querySelector('span');
+      if (label) label.textContent = collapsed ? 'Expandir área' : 'Recolher área';
+      item.grid.hidden = collapsed;
+      if (collapsed) {
+        var n = entries.filter(function (entry) {
+          return entry.section === item.section && entry.visible;
+        }).length;
+        item.note.textContent =
+          n + (n === 1 ? ' módulo' : ' módulos') +
+          ' desta página recolhido' + (n === 1 ? '' : 's') +
+          ' — a paginação não muda.';
+        show(item.note);
+      } else {
+        hide(item.note);
+      }
+    }
+    function expandAllAreas() {
+      areaCollapses.forEach(function (item) {
+        if (item.btn.getAttribute('aria-expanded') === 'false') {
+          setAreaCollapsed(item, false);
         }
       });
     }
@@ -1077,9 +1894,141 @@
       });
     }
 
+    /* Cliques na navegação (delegação: os botões são reconstruídos
+       a cada apply). Página atual e botões desabilitados não fazem
+       nada; as demais trocam com pushState. */
+    if (paginationControls) {
+      paginationControls.addEventListener('click', function (event) {
+        var btn = event.target.closest
+          ? event.target.closest('[data-page]')
+          : null;
+        if (!btn || btn.disabled) return;
+        goToPage(parseInt(btn.getAttribute('data-page'), 10));
+      });
+    }
+    /* Cruzar o breakpoint mobile/desktop muda a janela de números:
+       reconstrói só a navegação (sem refiltrar), devolvendo o foco
+       ao botão atual se ele estava nela. */
+    if (compactPagination && compactPagination.addEventListener) {
+      compactPagination.addEventListener('change', function () {
+        if (!lastPaginationRender) return;
+        var focusInPagination =
+          paginationEl &&
+          document.activeElement &&
+          paginationEl.contains(document.activeElement);
+        var r = lastPaginationRender;
+        renderPagination(r.total, r.start, r.end, r.totalPages);
+        if (focusInPagination && paginationControls) {
+          var currentBtn = $('[aria-current="page"]', paginationControls);
+          if (currentBtn) currentBtn.focus({ preventScroll: true });
+        }
+      });
+    }
+    /* Tamanho da página: mantém a pessoa no mesmo ponto do
+       catálogo (primeiro item visível vira âncora da nova fatia),
+       registra no histórico e volta o foco ao título. */
+    if (perPageSelect) {
+      perPageSelect.addEventListener('change', function () {
+        var next = parsePerPageParam(perPageSelect.value);
+        if (next === perPage) return;
+        var firstVisibleIndex = (currentPage - 1) * perPage;
+        perPage = next;
+        currentPage = Math.floor(firstVisibleIndex / perPage) + 1;
+        pendingFocus = 'catalog';
+        apply({ staggerAll: true, push: true, pageChange: true });
+        scrollToCatalog();
+      });
+    }
+
+    /* Voltar/Avançar: restaura página/busca/área/tamanho da URL sem
+       empurrar entrada nova. Se o foco estava na navegação (que é
+       reconstruída), ele volta p/ o botão da página atual. */
+    window.addEventListener('popstate', function () {
+      var focusInPagination =
+        paginationEl &&
+        document.activeElement &&
+        paginationEl.contains(document.activeElement);
+      readUrlState();
+      syncChips();
+      pendingFocus = focusInPagination ? 'current-page' : null;
+      apply({ staggerAll: true, pageChange: true });
+    });
+
+    /* Âncoras de área (#core, #workflows… no rodapé/hero): com
+       paginação, a área pode estar noutra página — o clique vira a
+       página certa antes de rolar até a seção, em vez de apontar
+       p/ uma seção escondida. Se o filtro atual exclui a área,
+       deixa o comportamento padrão (nada a mostrar). */
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest
+        ? event.target.closest('a[href^="#"]')
+        : null;
+      if (!link) return;
+      var id = link.getAttribute('href').slice(1);
+      var section = null;
+      sections.forEach(function (candidate) {
+        if (candidate.id === id) section = candidate;
+      });
+      if (!section) return;
+      var page = pageOfSection(section);
+      if (page === null) return;
+      event.preventDefault();
+      if (page !== currentPage) {
+        /* Sem sync aqui: replaceState mutaria a entrada atual e o
+           Voltar cairia na página nova sem âncora. A entrada única
+           página+hash é empurrada logo abaixo. */
+        goToPage(page, {
+          focus: false, scroll: false, noPush: true, noSync: true
+        });
+      }
+      try {
+        var url = new URL(window.location.href);
+        if (currentPage > 1) {
+          url.searchParams.set('pagina', String(currentPage));
+        } else {
+          url.searchParams.delete('pagina');
+        }
+        url.hash = id;
+        if (url.href !== window.location.href) {
+          window.history.pushState(null, '', url.href);
+        }
+      } catch (err) { /* sem URL, a rolagem abaixo ainda funciona */ }
+      var root = document.documentElement;
+      var previous = root.style.scrollBehavior;
+      if (prefersReducedMotion()) root.style.scrollBehavior = 'auto';
+      section.scrollIntoView({ block: 'start' });
+      root.style.scrollBehavior = previous;
+    });
+
     initChipIndicator();
     syncChips();
     apply();
+
+    /* Carga com âncora de área e sem ?pagina=: abre já na página
+       que contém a área (o navegador tentou rolar p/ a seção
+       escondida; aqui a página vira e a rolagem é refeita). */
+    if (!urlHadPage && initialHash.length > 1) {
+      var hashId = initialHash.slice(1);
+      sections.forEach(function (section) {
+        if (section.id !== hashId) return;
+        var page = pageOfSection(section);
+        if (page !== null && page !== currentPage) {
+          goToPage(page, { focus: false, scroll: false, noPush: true });
+          /* Devolve a âncora à URL (o syncUrl inicial a removeu):
+             ?pagina=2#workflows continua compartilhável. */
+          try {
+            var url = new URL(window.location.href);
+            url.hash = hashId;
+            window.history.replaceState(null, '', url.href);
+          } catch (err) { /* rolagem abaixo não depende da URL */ }
+          var root = document.documentElement;
+          var previous = root.style.scrollBehavior;
+          root.style.scrollBehavior = 'auto';
+          section.scrollIntoView({ block: 'start' });
+          root.style.scrollBehavior = previous;
+        }
+      });
+    }
   }
 
   /* Entrada de hero/ferramentas/cabeçalhos/cards é CSS puro na
@@ -1140,6 +2089,15 @@
     if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
       sections.forEach(settle);
     } else {
+      /* Ligou reduced-motion no meio da sessão: tudo assentado
+         na hora, sem esperar rolar até cada área. */
+      if (motionQuery && motionQuery.addEventListener) {
+        motionQuery.addEventListener('change', function () {
+          if (!prefersReducedMotion()) return;
+          sections.forEach(settle);
+          document.documentElement.classList.remove('reveal-ready');
+        });
+      }
       document.documentElement.classList.add('reveal-ready');
       var revealObserver = new IntersectionObserver(
         function (observed) {
@@ -1212,17 +2170,76 @@
     var compact = false;
     var ticking = false;
 
+    /* Cache de layout: o update de scroll NÃO lê layout.
+       Antes eram ~23 getBoundingClientRect + scrollHeight por
+       frame (header, ferramentas, main e seção+título de cada
+       área). Agora as posições de documento são medidas em lote
+       no refreshCache (resize, ResizeObserver de main/áreas/
+       ferramentas — cobre busca, filtro e paginação mudando
+       alturas —, fonte e load) e o scroll só faz aritmética
+       com scrollY. Escrita no DOM só quando o estado muda. */
+    var cache = null;
+    var cacheDirty = true;
+    var lastParked = null;
+    var lastToTop = null;
+    var lastRatio = -1;
+
+    function docTop(el) {
+      var top = 0;
+      var node = el;
+      while (node) {
+        top += node.offsetTop || 0;
+        node = node.offsetParent;
+      }
+      return top;
+    }
+
+    function refreshCache() {
+      cacheDirty = false;
+      var y = window.scrollY || 0;
+      /* Leituras todas juntas, nenhuma escrita no meio. */
+      var headerH = header ? header.getBoundingClientRect().height : 64;
+      var toolsH = tools ? tools.getBoundingClientRect().height : 0;
+      var mainBottom = mainEl
+        ? mainEl.getBoundingClientRect().bottom + y : Infinity;
+      var barGeom = bars.map(function (item) {
+        var top = docTop(item.section);
+        var height = item.section.offsetHeight || 0;
+        var titleBottom = item.title.getBoundingClientRect().bottom + y;
+        return { top: top, height: height, titleBottom: titleBottom };
+      });
+      cache = {
+        vh: window.innerHeight || 1,
+        docH: document.documentElement.scrollHeight,
+        headerH: headerH,
+        toolsH: toolsH,
+        mainBottom: mainBottom,
+        bars: barGeom
+      };
+    }
+
     function update() {
       ticking = false;
+      if (document.hidden) return; /* volta da aba recalcula */
+      if (cacheDirty || !cache) refreshCache();
       var y = window.scrollY || 0;
-      var vh = window.innerHeight || 1;
+      var vh = cache.vh;
 
       /* Barra mobile encolhe ao rolar fundo, volta perto do topo
          (histerese: 520 p/ encolher, 200 p/ expandir). */
       if (tools) {
-        if (!compact && y > 520) compact = true;
-        else if (compact && y < 200) compact = false;
-        tools.classList.toggle('is-compact', compact);
+        var nextCompact = compact;
+        if (!compact && y > 520) nextCompact = true;
+        else if (compact && y < 200) nextCompact = false;
+        if (nextCompact !== compact) {
+          compact = nextCompact;
+          tools.classList.toggle('is-compact', compact);
+          /* A altura da barra muda com o compacto: o RO abaixo
+             invalida o cache p/ o próximo frame (1 refresh por
+             travessia do limiar, não por frame). */
+          cacheDirty = true;
+          requestUpdate();
+        }
 
         /* Fim do catálogo: a barra sticky é contida pelo <main> e,
            sem isto, o rodapé a empurra para cima fatiando a
@@ -1231,71 +2248,109 @@
            fade, CSS .is-parked) em vez de fatiar; rolar p/ cima
            traz de volta. Com o foco dentro dela (teclado na
            busca/chips) ela fica — esconder roubaria o foco. */
-        var parked = false;
-        if (mainEl && window.innerWidth < 1024) {
-          var stackBottom =
-            (header ? header.getBoundingClientRect().height : 64) +
-            tools.getBoundingClientRect().height;
-          parked =
-            mainEl.getBoundingClientRect().bottom <= stackBottom + 24 &&
-            !tools.contains(document.activeElement);
+        var parked = mainEl
+          ? cache.mainBottom - y <= cache.headerH + cache.toolsH + 24 &&
+            !tools.contains(document.activeElement)
+          : false;
+        if (parked !== lastParked) {
+          lastParked = parked;
+          tools.classList.toggle('is-parked', parked);
         }
-        tools.classList.toggle('is-parked', parked);
       }
 
       if (toTop) {
-        toTop.classList.toggle('is-on', y > Math.max(900, vh * 1.2));
+        var showTop = y > Math.max(900, vh * 1.2);
+        if (showTop !== lastToTop) {
+          lastToTop = showTop;
+          toTop.classList.toggle('is-on', showTop);
+        }
       }
 
       if (progressBar && !supportsTimeline) {
-        var max = document.documentElement.scrollHeight - vh;
+        var max = cache.docH - vh;
         var ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-        progressBar.style.transform = 'scaleX(' + ratio + ')';
+        if (Math.abs(ratio - lastRatio) > 0.001) {
+          lastRatio = ratio;
+          progressBar.style.transform =
+            'scaleX(' + ratio.toFixed(4) + ')';
+        }
       }
 
       /* Área atual: cabeçalho já passou sob o sticky e a seção
-         ainda não acabou. Só a barra dela acende. */
-      /* Faixa de área colada na pilha (sem vão): o topo dela é
+         ainda não acabou. Só a barra dela acende. A faixa de área
+         colada na pilha (sem vão): o topo dela é
          header+ferramentas, e ela acende quando o título passa
          para baixo desse ponto. */
-      var stickyTop = header ? header.getBoundingClientRect().height : 64;
-      if (tools && window.innerWidth < 1024) {
-        stickyTop += tools.getBoundingClientRect().height;
-      }
-      bars.forEach(function (item) {
-        if (item.section.hidden) {
-          item.bar.classList.remove('is-on');
-          return;
+      var stickyTop = cache.headerH + (tools ? cache.toolsH : 0);
+      bars.forEach(function (item, index) {
+        var geom = cache.bars[index];
+        var on = false;
+        if (!item.section.hidden && geom) {
+          /* Desliga quando a seção já está saindo (último terço
+             da tela): no fim da página a faixa não fica acesa
+             sobre a nota do catálogo/rodapé, e a passagem p/ a
+             próxima área acontece sem duas faixas disputando. */
+          on = geom.titleBottom - y <= stickyTop + 4 &&
+            geom.top + geom.height - y >
+              Math.max(stickyTop + 56, vh * 0.35);
         }
-        var rect = item.section.getBoundingClientRect();
-        /* Acende quando o título da área passa sob o sticky
-           (a descrição ainda pode estar saindo por baixo dela) */
-        var titleRect = item.title.getBoundingClientRect();
-        /* Desliga quando a seção já está saindo (último terço da
-           tela): no fim da página a faixa não fica acesa sobre a
-           nota do catálogo/rodapé, e a passagem p/ a próxima área
-           acontece sem duas faixas disputando a pilha. */
-        var on =
-          titleRect.bottom <= stickyTop + 4 &&
-          rect.bottom > Math.max(stickyTop + 56, vh * 0.35);
-        item.bar.classList.toggle('is-on', on);
-        if (on) {
-          var span = Math.max(1, rect.height - vh * 0.4);
-          var done = Math.min(1, Math.max(0, (stickyTop - rect.top) / span));
-          item.bar.style.setProperty('--area-progress', String(done));
+        if (on !== item._barOn) {
+          item._barOn = on;
+          item.bar.classList.toggle('is-on', on);
+        }
+        if (on && geom) {
+          var span = Math.max(1, geom.height - vh * 0.4);
+          var done = Math.min(1, Math.max(0,
+            (stickyTop - (geom.top - y)) / span));
+          if (Math.abs(done - (item._barProgress || 0)) > 0.002) {
+            item._barProgress = done;
+            item.bar.style.setProperty('--area-progress',
+              done.toFixed(4));
+          }
         }
       });
     }
 
     function requestUpdate() {
-      if (ticking) return;
+      if (ticking || document.hidden) return;
       ticking = true;
       if (window.requestAnimationFrame) window.requestAnimationFrame(update);
       else update();
     }
 
+    function invalidateCache() {
+      cacheDirty = true;
+      requestUpdate();
+    }
+
     window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
+    window.addEventListener('resize', invalidateCache, { passive: true });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) requestUpdate();
+    });
+    /* Altura do conteúdo muda sem resize da janela: busca,
+       filtro, paginação, colapso de área, fonte, compacto da
+       barra. O RO invalida; o refresh acontece no próximo
+       frame, em lote. Sem RO, resize + load/fonte cobrem o
+       essencial e o scroll segue com o cache da carga. */
+    if ('ResizeObserver' in window) {
+      try {
+        var layoutObserver = new ResizeObserver(invalidateCache);
+        if (mainEl) layoutObserver.observe(mainEl);
+        if (tools) layoutObserver.observe(tools);
+        if (header) layoutObserver.observe(header);
+        sections.forEach(function (section) {
+          layoutObserver.observe(section);
+        });
+      } catch (err) { /* cache da carga + resize seguem valendo */ }
+    }
+    if (document.fonts && document.fonts.ready &&
+        document.fonts.ready.then) {
+      document.fonts.ready.then(invalidateCache);
+    }
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', invalidateCache, { once: true });
+    }
     update();
   }
 

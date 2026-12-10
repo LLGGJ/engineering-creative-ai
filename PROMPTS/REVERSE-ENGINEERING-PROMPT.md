@@ -6,18 +6,19 @@ Fluxo: `WORKFLOWS/REVERSE-ENGINEERING.md`. Preencha as variáveis; variável
 obrigatória vazia significa que o Gate 0 reprova e a análise não começa.
 
 ## Variáveis
-| Variável | Obrigatória | O que preencher |
-| --- | --- | --- |
-| `{{ARTEFATO}}` | Sim | Nome, versão, formato e origem do artefato (ex.: APK próprio v1.2, binário do projeto X, formato de arquivo legado) |
-| `{{OBJETIVO}}` | Sim | Pergunta concreta a responder (interoperabilidade, migração, depuração, auditoria, recuperação) |
-| `{{PROVA_AUTORIZACAO}}` | Sim | Prova de propriedade/autorização: repositório/conta própria, autorização escrita de quem tem poder sobre o artefato, contrato/chamado, ou "apenas superfície pública documentada" |
-| `{{RESPONSAVEL}}` | Sim | Quem autorizou e canal para reportar segredo/dado pessoal encontrado |
-| `{{ESCOPO_PERMITIDO}}` | Sim | Métodos e ambiente permitidos (leitura estática, execução isolada, captura do próprio tráfego) |
-| `{{FORA_DE_ESCOPO}}` | Sim | O que não fazer (rede de produção, contas de terceiros, redistribuição, etc.) |
-| `{{TERMOS_LICENCA}}` | Não | ToS/EULA/licença aplicáveis, se conhecidos; se desconhecidos, declarar |
-| `{{CLEAN_ROOM}}` | Não | `sim` se for reimplementação compatível de terceiro (definir papéis A/B); `não` caso contrário, com motivo |
-| `{{DESTINO_RESULTADO}}` | Sim | Quem recebe o relatório, o que pode ser publicado e prazo de retenção das cópias |
-| `{{AMBIENTE}}` | Não | Ambiente isolado disponível (VM, sem rede, rede controlada) e ferramentas já aprovadas |
+
+| Variável | Obrigatória | Significado | Exemplo (fictício) |
+| --- | --- | --- | --- |
+| `{{ARTEFATO}}` | Sim | Nome, versão, formato e origem do artefato | "APK próprio v1.2" (fictício) |
+| `{{OBJETIVO}}` | Sim | Pergunta concreta a responder (interoperabilidade, migração, depuração, auditoria, recuperação) | "por que pede permissão de localização" (fictício) |
+| `{{PROVA_AUTORIZACAO}}` | Sim | Prova de propriedade/autorização: repositório/conta própria, autorização escrita de quem tem poder sobre o artefato, contrato/chamado, ou "apenas superfície pública documentada" | "conta de desenvolvedor própria" (fictício) |
+| `{{RESPONSAVEL}}` | Sim | Quem autorizou e canal para reportar segredo/dado pessoal encontrado | "tech lead, canal interno de incidentes" (fictício) |
+| `{{ESCOPO_PERMITIDO}}` | Sim | Métodos e ambiente permitidos (leitura estática, execução isolada, captura do próprio tráfego) | "leitura estática; emulador isolado sem rede" (fictício) |
+| `{{FORA_DE_ESCOPO}}` | Sim | O que não fazer (rede de produção, contas de terceiros, redistribuição, etc.) | "backend de produção; contas de usuários" (fictício) |
+| `{{TERMOS_LICENCA}}` | Não | ToS/EULA/licença aplicáveis, se conhecidos; se desconhecidos, declarar | "licenças dos SDKs no repositório" (fictício) |
+| `{{CLEAN_ROOM}}` | Não | `sim` se for reimplementação compatível de terceiro (definir papéis A/B); `não` caso contrário, com motivo | "não — artefato próprio" (fictício) |
+| `{{DESTINO_RESULTADO}}` | Sim | Quem recebe o relatório, o que pode ser publicado e prazo de retenção das cópias | "relatório interno; cópias apagadas em 30 dias" (fictício) |
+| `{{AMBIENTE}}` | Não | Ambiente isolado disponível (VM, sem rede, rede controlada) e ferramentas já aprovadas | "VM isolada; ferramentas já aprovadas" (fictício) |
 
 ## Prompt (copiar e preencher)
 ```text
@@ -89,7 +90,36 @@ Entrega:
 - Destino das cópias e notas conforme a retenção combinada.
 ```
 
-## Exemplo de preenchimento (fictício)
+## Saída esperada
+
+- Registro do Gate 0 aprovado — ou, se reprovado, apenas a lista
+  objetiva do que falta para autorizar, sem nenhuma inspeção feita.
+- Com o gate aprovado: inventário, achados em tabela com tipo,
+  evidência, confiança e limitação, incidentes por tipo/localização
+  (sem valores), incertezas e destino das cópias, conforme a seção
+  "Entrega" do prompt acima.
+
+## Critério de qualidade
+
+- Nenhuma inspeção antes do Gate 0 aprovado e registrado.
+- Observação, inferência e hipótese separados, cada achado com
+  evidência, localização e confiança.
+- Nenhum segredo/dado pessoal com valor no relatório; nenhum contorno
+  de autenticação, licença, DRM, pagamento ou controle de acesso.
+- Sem conclusão jurídica própria sobre termos/licença.
+
+### Critérios de saída
+
+- **Pronto:** objetivo respondido com evidência dentro do escopo, ou
+  Gate 0 reprovado com a lista do que falta (reprovação fundamentada
+  também é saída válida e completa).
+- **Parcial com lacunas:** parte do objetivo respondida; o restante
+  como incerteza nomeada com plano de validação, sem virar fato.
+- **Parar e escalar:** segredo/dado pessoal encontrado, comportamento
+  malicioso, artefato diferente do autorizado ou necessidade de
+  ampliar escopo — parar e reabrir o Gate 0 antes de continuar.
+
+## Exemplo preenchido (fictício — não copiar para entrega real)
 | Variável | Valor de exemplo |
 | --- | --- |
 | `{{ARTEFATO}}` | APK do app próprio "Loja Exemplo" v2.3, gerado pela nossa conta de desenvolvedor |
@@ -103,7 +133,8 @@ Entrega:
 | `{{DESTINO_RESULTADO}}` | Relatório interno da equipe; cópias apagadas em 30 dias |
 | `{{AMBIENTE}}` | VM isolada; JADX e aapt2 já aprovados |
 
-## Erros comuns ao usar este template
+## Anti-padrões (erros comuns ao usar este template)
+
 - Deixar `{{PROVA_AUTORIZACAO}}` vaga ("tenho permissão") para artefato de
   terceiro: o gate deve reprovar até existir prova registrável.
 - Pedir "analise e recrie igual" sem `{{CLEAN_ROOM}}` nem destino do
@@ -111,3 +142,7 @@ Entrega:
   de implementação/assets não é entrega válida.
 - Colar segredo encontrado na conversa para "mostrar o achado": reporte tipo
   e localização; o valor nunca entra no relatório.
+- Inspecionar "só um pouco" enquanto a autorização não chega, ou
+  ampliar método/escopo no meio sem reabrir o Gate 0.
+- Apresentar inferência como observação, ou confiança alta sem
+  evidência localizada no artefato.

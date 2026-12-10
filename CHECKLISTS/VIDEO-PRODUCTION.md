@@ -43,26 +43,37 @@ Presets e padrões técnicos: `VIDEO/PLATFORM-EXPORT-PRESETS.md` e
   - N/A: render único sem etapa de preview por limitação de prazo/ferramenta —
     registre a limitação; o item de revisão do render final vira obrigatório.
 - [ ] Áudio, voz e legendas revisados.
-  - Verificar: sem trechos mudos/estourados não intencionais; voz inteligível sobre
-    a trilha; legendas conferidas contra o áudio (nomes e números inclusos), sem
-    assumir transcrição automática perfeita. Loudness: alvo da plataforma
-    confirmado (ponto de partida de -14 LUFS para streaming, conforme
-    `VIDEO/PLATFORM-EXPORT-PRESETS.md` — confirme o alvo do canal).
-  - Evidência: loudness medido (LUFS) + método de revisão de legendas + correções feitas.
+  - Verificar: sem trechos mudos não intencionais e sem clipping (pico verdadeiro
+    acima do teto do preset/canal: `[PREENCHER: teto de true peak]` — sem teto
+    definido, registre o pico medido sem declarar Passou nesse ponto); voz
+    conferida ouvindo o arquivo final, não só o projeto; legendas conferidas
+    contra o áudio (nomes e números inclusos), sem assumir transcrição automática
+    perfeita — legenda gerada e não relida = Pendente. Loudness: alvo da
+    plataforma confirmado (ponto de partida de -14 LUFS para streaming, conforme
+    `VIDEO/PLATFORM-EXPORT-PRESETS.md` — confirme o alvo do canal) e tolerância
+    registrada (`[PREENCHER: tolerância em LU]`).
+  - Evidência: loudness integrado e pico medidos + ferramenta de medição + método
+    de revisão de legendas (quem leu, contra o áudio final) + correções feitas.
   - N/A: vídeo sem áudio/voz/legenda por design — declare; loudness vira N/A junto.
 - [ ] Continuidade e safe areas conferidas.
-  - Verificar: texto e elementos essenciais dentro das safe areas da plataforma;
-    contraste texto × fundo ≥ 4,5:1 (padrão de `VIDEO/MOTION-DESIGN-PRINCIPLES.md`);
-    sem corte de cabeça/texto, frame preto ou salto de continuidade não intencional.
-  - Evidência: frames de conferência (início/meio/fim e cada cena com texto) ou
-    registro de revisão quadro a quadro dos trechos críticos.
+  - Verificar: texto e elementos essenciais dentro das safe areas da plataforma
+    (margens do preset/canal nomeadas: `[PREENCHER: safe area da plataforma]` se
+    o preset não as der); contraste texto × fundo ≥ 4,5:1 (padrão de
+    `VIDEO/MOTION-DESIGN-PRINCIPLES.md`), medido no pior frame de cada cena com
+    texto; sem corte de cabeça/texto, frame preto ou salto de continuidade não
+    intencional nos trechos assistidos.
+  - Evidência: frames de conferência (início/meio/fim e cada cena com texto, com
+    a safe area sobreposta ou as margens medidas) + razões de contraste obtidas.
   - N/A: safe areas são N/A só sem texto/elemento essencial perto das bordas —
     justifique; continuidade nunca é N/A em vídeo editado.
 - [ ] ⛔ Export técnico validado com ffprobe.
   - Verificar: arquivo final inspecionado (codec, resolução, fps, duração, streams
-    de áudio/vídeo) e cada valor confere com o brief/preset da plataforma;
-    divergência = reexportar ou registrar aceitação.
-  - Evidência: saída resumida do ffprobe do arquivo final + preset/brief comparado.
+    de áudio/vídeo) e cada valor confere com o brief/preset da plataforma,
+    incluindo a tolerância de duração do brief; o arquivo inspecionado é o mesmo
+    entregue (nome + hash conferem); divergência = reexportar ou registrar
+    aceitação de quem responde pelo canal.
+  - Evidência: saída resumida do ffprobe do arquivo final + nome/hash dele +
+    preset/brief comparado valor a valor.
   - N/A: entrega sem arquivo de vídeo (só projeto) — registre o que foi entregue
     e que a validação cabe a quem renderizar.
 - [ ] ⛔ Render assistido/revisado ou limitação declarada.

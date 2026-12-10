@@ -16,6 +16,7 @@ documento dono (ver "Regra anti-duplicação" abaixo).
 |---|---|---|
 | Como o pacote é organizado? Como uma tarefa vira módulos carregados? Onde entra um módulo novo? | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Quem contribui ou audita a estrutura |
 | Como instalo além do caminho rápido do README? Como confirmo que instalou? E se der errado? | [`INSTALLATION.md`](INSTALLATION.md) | Quem instala em cliente diferente ou sem suporte nativo a Skills |
+| Como levo a Skill para outro cliente de IA (Claude Code, Codex, Gemini, Copilot, Cursor, só chat)? O que copio em cada um? | [`PORTABILITY.md`](PORTABILITY.md) (matriz) + adaptadores finos em [`adapters/`](adapters/): [`claude-code.md`](adapters/claude-code.md), [`codex.md`](adapters/codex.md), [`gemini.md`](adapters/gemini.md), [`copilot.md`](adapters/copilot.md), [`cursor.md`](adapters/cursor.md), [`chat-only.md`](adapters/chat-only.md) | Quem usa cliente diferente do caminho rápido do README |
 | Posso remover/renomear um arquivo publicado? Como descontinuar sem quebrar cópias locais? | [`ADDITIVE-STRUCTURE-POLICY.md`](ADDITIVE-STRUCTURE-POLICY.md) | Mantenedores |
 | Dois arquivos tratam do mesmo tema: qual carrego? Qual é legado? | [`MODULE-MIGRATION-MAP.md`](MODULE-MIGRATION-MAP.md) | Agentes e mantenedores |
 | O que conta como "verificado"? O que uma entrega precisa provar? | [`QUALITY-AND-EVIDENCE.md`](QUALITY-AND-EVIDENCE.md) | Agentes e revisores |
@@ -27,6 +28,11 @@ documento dono (ver "Regra anti-duplicação" abaixo).
 
 - **Primeiro uso:** `README.md` (raiz) → `SKILL.md` → `CORE/ROUTER.md`.
   Só abra `docs/` se algo falhar ou se quiser entender a estrutura.
+- **Outro cliente de IA:** `PORTABILITY.md` (escolher o modo na matriz) →
+  adaptador do cliente em `adapters/` (o que copiar) →
+  `INSTALLATION.md` (confirmar com os três testes e diagnosticar falha).
+  Nenhuma regra de comportamento mora no adaptador: ele só aponta para
+  `SKILL.md` + `CORE/ROUTER.md`.
 - **Contribuir com módulo novo:** `ARCHITECTURE.md` (onde entra) →
   `MODULE-MIGRATION-MAP.md` (não duplicar tema existente) →
   `ADDITIVE-STRUCTURE-POLICY.md` (o que não pode quebrar) →
@@ -55,7 +61,9 @@ documento dono (ver "Regra anti-duplicação" abaixo).
 
 - Documento novo em `docs/` só entra com linha na tabela acima e dono de
   tema claro. Sem dono claro, provavelmente é seção de um documento
-  existente.
+  existente. Adaptador novo em `adapters/` só entra com linha em
+  `PORTABILITY.md` (matriz), link neste hub e na tabela de portabilidade
+  do `README.md` da raiz — adaptador sem esses três apontamentos é órfão.
 - Renomear/remover documento daqui segue
   [`ADDITIVE-STRUCTURE-POLICY.md`](ADDITIVE-STRUCTURE-POLICY.md): caminho
   publicado é contrato.

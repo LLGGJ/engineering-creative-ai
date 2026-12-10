@@ -36,16 +36,22 @@ documentação, decisão de entregar); isso é
   - Evidência: comando + contagem passou/falhou/pulado + lista de falhas tratadas.
   - N/A: projeto sem testes unitários ou mudança sem lógica testável unitariamente
     — justifique e indique o nível que cobre o risco no lugar.
-- [ ] Testes de integração/E2E conforme risco.
-  - Verificar: fluxos que cruzam fronteiras (API, banco, arquivos, terceiros,
-    interface) tocados pela mudança têm ≥1 caso de integração/E2E ou justificativa
-    de risco aceito; casos incluem caminho feliz e ≥1 erro esperado por fluxo crítico.
+- [ ] Testes de integração/E2E por fluxo que cruza fronteira.
+  - Verificar: inventarie os fluxos tocados que cruzam fronteiras (API, banco,
+    arquivos, terceiros, interface); cada um tem ≥1 caso de integração/E2E ou
+    justificativa de risco aceito por escrito (quem aceitou); fluxo é "crítico"
+    se a falha dele impede o uso principal, perde/corrompe dado ou cobra/paga
+    errado — crítico exige caminho feliz e ≥1 erro esperado; fluxo tocado fora
+    do inventário não conta como coberto.
   - Evidência: lista de fluxos tocados → caso(s) executados e resultado.
   - N/A: mudança confinada a uma unidade sem fronteira externa — nomeie a unidade.
 - [ ] Casos de borda e negativos cobertos onde há entrada externa.
-  - Verificar: para cada entrada nova/alterada (usuário, API, arquivo), há caso de
-    valor inválido/vazio/limite; ausência = lacuna listada.
-  - Evidência: entrada → casos de borda/negativos executados.
+  - Verificar: para cada entrada nova/alterada (usuário, API, arquivo), há caso
+    executado de cada categoria aplicável — vazio/ausente, tipo/formato inválido,
+    limite inferior e superior (ou acima do máximo) e, se houver coleção/texto,
+    tamanho zero e tamanho excessivo; categoria sem caso é lacuna nomeada, não
+    cobertura presumida.
+  - Evidência: entrada → categoria → caso executado e resultado esperado/obtido.
   - N/A: nenhuma entrada externa nova/alterada — declare.
 - [ ] Lint/typecheck/build executados quando disponíveis.
   - Verificar: rodam até o fim no código testado; erros novos = 0. (O julgamento
@@ -78,8 +84,11 @@ documentação, decisão de entregar); isso é
 - [ ] Resultado reproduzível.
   - Verificar: repetir os comandos registrados, no ambiente registrado, produz a
     mesma contagem passou/falhou; dependência de ordem, relógio ou rede não
-    registrada = Falhou até registrar ou corrigir.
-  - Evidência: comandos exatos + contagens de ≥1 execução completa.
+    registrada = Falhou até registrar ou corrigir. Teste que passou e falhou em
+    execuções do mesmo código é instável: registre as duas contagens, não só a
+    última.
+  - Evidência: comandos exatos + contagens de cada execução completa feita
+    (≥1; se houve reexecução, todas, com o motivo de cada uma).
   - N/A: nunca; limitação de ambiente vira limitação declarada, não N/A.
 
 ## Fechamento

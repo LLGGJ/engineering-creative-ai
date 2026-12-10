@@ -28,21 +28,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght@0,14..72,600;1,14..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261210-7">
-  <script src="app.js?v=20261210-4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261210-10">
+  <script src="app.js?v=20261210-9" defer></script>
 </head>
-<body>
+<body id="topo">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./" aria-label="Planta Azul — página inicial">
+      <a class="brand" href="./">
         <span class="brand-mark" aria-hidden="true">
           <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1E40D8"/><rect x="18" y="9" width="28" height="36" fill="#F7F5EF"/><g stroke="#1E40D8" stroke-width="1.4" opacity="0.11"><line x1="18" y1="18" x2="46" y2="18"/><line x1="18" y1="27" x2="46" y2="27"/><line x1="18" y1="36" x2="46" y2="36"/><line x1="27.3" y1="9" x2="27.3" y2="45"/><line x1="36.7" y1="9" x2="36.7" y2="45"/></g><polyline points="23.5,27.5 29.5,33.5 41,18.5" fill="none" stroke="#A9340D" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#F7F5EF" stroke-linecap="square"><line x1="18" y1="52.5" x2="46" y2="52.5" stroke-width="2.2"/><line x1="16.9" y1="53.6" x2="19.1" y2="51.4" stroke-width="2.2"/><line x1="44.9" y1="53.6" x2="47.1" y2="51.4" stroke-width="2.2"/></g></svg>
         </span>
         <span class="brand-text">
           <span class="brand-name">Planta <span class="brand-name-azul">Azul</span></span>
-          <span class="brand-version">v3.2.0</span>
+          <span class="brand-version">v3.2.0</span><span class="visually-hidden">— página inicial</span>
         </span>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Abrir menu">
@@ -64,12 +64,13 @@
         <span>Ver no GitHub</span>
       </a>
     </div>
+    <span class="scroll-progress" aria-hidden="true"></span>
   </header>
 
   <main id="conteudo" tabindex="-1">
-    <section class="section privacy-section" aria-labelledby="privacidade-title">
+    <section class="section privacy-section">
       <div class="container">
-        <article class="privacy-article">
+        <article class="privacy-article" aria-labelledby="privacidade-title">
           <p class="back-link-wrap">
             <a class="back-link" href="./">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
@@ -127,9 +128,9 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a class="brand" href="./" aria-label="Planta Azul — página inicial">
+          <a class="brand" href="./">
             <span class="brand-mark" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1E40D8"/><rect x="18" y="9" width="28" height="36" fill="#F7F5EF"/><g stroke="#1E40D8" stroke-width="1.4" opacity="0.11"><line x1="18" y1="18" x2="46" y2="18"/><line x1="18" y1="27" x2="46" y2="27"/><line x1="18" y1="36" x2="46" y2="36"/><line x1="27.3" y1="9" x2="27.3" y2="45"/><line x1="36.7" y1="9" x2="36.7" y2="45"/></g><polyline points="23.5,27.5 29.5,33.5 41,18.5" fill="none" stroke="#A9340D" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#F7F5EF" stroke-linecap="square"><line x1="18" y1="52.5" x2="46" y2="52.5" stroke-width="2.2"/><line x1="16.9" y1="53.6" x2="19.1" y2="51.4" stroke-width="2.2"/><line x1="44.9" y1="53.6" x2="47.1" y2="51.4" stroke-width="2.2"/></g></svg></span>
-            <span class="brand-text"><span class="brand-name">Planta <span class="brand-name-azul">Azul</span></span><span class="brand-version">v3.2.0</span></span>
+            <span class="brand-text"><span class="brand-name">Planta <span class="brand-name-azul">Azul</span></span><span class="brand-version">v3.2.0</span><span class="visually-hidden">— página inicial</span></span>
           </a>
           <p class="footer-desc">Skill modular para agentes de IA: roteamento por tarefa, menor conjunto de módulos e entrega com evidência.</p>
           <div class="footer-seal"><svg class="seal-verified" width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g transform="rotate(-4 32 32)" fill="none" stroke="#FFB59D"><rect x="7" y="7" width="50" height="50" rx="8" stroke-width="4"/><rect x="13.5" y="13.5" width="37" height="37" rx="5" stroke-width="1.6"/><polyline points="20,33.5 28.5,42 45,22" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><p class="footer-motto">Desenhe na prancheta. Prove na tela.</p></div>
@@ -162,5 +163,9 @@
       </div>
     </div>
   </footer>
+  <!-- Voltar ao topo em paridade com a home: âncora #topo funciona sem
+       JS; com JS o app.js assume mostrar/esconder e o foco (antes ele
+       criava um botão próprio só nesta página). -->
+  <a class="back-to-top" href="#topo" aria-label="Voltar ao topo da página" title="Voltar ao topo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 15-6-6-6 6"/></svg></a>
 </body>
 </html>

@@ -22,18 +22,25 @@ com [RELEASE.md](RELEASE.md). Índice e regras de preenchimento: [README.md](REA
     lista de pendências da entrega com o que falta e de quem depende.
   - Evidência: contagem de ocorrências + lista de pendências entregue.
   - N/A: nenhuma pendência — evidência é a busca com 0 ocorrências.
-- [ ] Objetivo e CTA claros.
-  - Verificar: cada página tem um objetivo e um CTA principal identificável sem
-    rolar além da primeira tela (ou justificativa de design registrada); CTAs
-    concorrentes de mesmo destaque na mesma página = revisar.
-  - Evidência: página → objetivo/CTA principal, conferido em captura ou navegação.
+- [ ] Cada página tem objetivo e um CTA principal identificável.
+  - Verificar: cada página tem um objetivo escrito e um CTA principal
+    identificável sem rolar além da primeira tela (ou justificativa de design
+    registrada); dois ou mais CTAs de mesmo destaque visual na mesma tela =
+    Falhou até hierarquizar ou justificar; CTA cujo destino não é o objetivo da
+    página = Falhou.
+  - Evidência: página → objetivo/CTA principal/destino, conferido em captura ou
+    navegação, com a contagem de páginas conferidas/total.
   - N/A: página puramente informativa/legal sem CTA — nomeie quais são.
 
 ## Design e experiência
-- [ ] Identidade visual coerente.
-  - Verificar: cores, tipografia e logo seguem a identidade fornecida/aprovada em
-    todas as páginas; página fora do padrão = Falhou até alinhar ou justificar.
-  - Evidência: referência da identidade (arquivo/guia/aprovação) + páginas conferidas.
+- [ ] Identidade visual aplicada em todas as páginas conferidas.
+  - Verificar: cores, tipografia e logo de cada página conferida são os da
+    identidade fornecida/aprovada (valores/fontes/arquivo comparados, não só
+    impressão visual); página fora do padrão = Falhou até alinhar ou justificar
+    por escrito. Sem identidade de referência, este item não passa por
+    "coerência" — vale o N/A abaixo.
+  - Evidência: referência da identidade (arquivo/guia/aprovação) + páginas
+    conferidas/total + divergências encontradas.
   - N/A: cliente sem identidade definida — registre a direção visual aprovada no lugar.
 - [ ] Ícones somente Lucide, sem emoji de interface (`WEB/ICONS-LUCIDE.md`).
   - Verificar: busca/inspeção de ícones e emojis na interface; emoji como ícone ou
@@ -42,16 +49,20 @@ com [RELEASE.md](RELEASE.md). Índice e regras de preenchimento: [README.md](REA
   - N/A: site sem ícones — declare.
 - [ ] Mobile testado.
   - Verificar: páginas principais navegadas em largura móvel real ou emulada
-    registrada (ex.: 360–430 px): sem rolagem horizontal, texto legível, alvos de
-    toque acionáveis, menu funcional.
-  - Evidência: larguras/dispositivos testados + capturas ou registro por página.
+    registrada (ex.: 360–430 px): sem rolagem horizontal, nenhum texto cortado/
+    sobreposto, alvos de toque ≥ 24×24 px CSS (WCAG 2.2, critério 2.5.8;
+    prefira 44 px — `WEB/WEB-BUILD-STANDARDS.md`), menu abre/fecha e navega.
+  - Evidência: larguras/dispositivos testados + capturas ou registro por página
+    + menor alvo de toque medido nas páginas conferidas.
   - N/A: nunca para site público; limitação de dispositivo vira limitação declarada.
-- [ ] 3D otimizado e com fallback.
-  - Verificar: cena 3D carrega sem travar a página, respeita
-    `prefers-reduced-motion`/dispositivo fraco com fallback estático ou simplificado,
-    e o conteúdo essencial existe sem o 3D.
-  - Evidência: comportamento observado com/sem WebGL ou com movimento reduzido +
-    peso dos modelos carregados.
+- [ ] 3D com fallback e sem bloquear o conteúdo essencial.
+  - Verificar: cena 3D não bloqueia o conteúdo essencial — texto/CTA utilizáveis
+    antes e sem o 3D; com `prefers-reduced-motion`, sem WebGL ou em dispositivo
+    fraco declarado, aparece fallback estático/simplificado em vez de tela
+    vazia/erro; peso dos modelos dentro do orçamento do item de imagens abaixo
+    (sem orçamento, registre o peso sem declarar Passou por desempenho).
+  - Evidência: comportamento observado com/sem WebGL e com movimento reduzido +
+    peso dos modelos carregados + dispositivo/navegador do teste.
   - N/A: site sem 3D — declare.
 - [ ] Imagens e modelos comprimidos.
   - Verificar: peso total por página dentro do orçamento do projeto:
@@ -69,7 +80,7 @@ com [RELEASE.md](RELEASE.md). Índice e regras de preenchimento: [README.md](REA
     em cada parada, nenhum foco preso.
   - Evidência: páginas percorridas + problemas encontrados (ou "nenhum").
   - N/A: nunca para site público.
-- [ ] Contraste e legibilidade adequados (WCAG 2.2 AA).
+- [ ] Contraste medido nos mínimos WCAG 2.2 AA.
   - Verificar: contraste medido ≥ 4,5:1 para texto e ≥ 3:1 para texto grande e
     componentes de interface (`WEB/WEB-BUILD-STANDARDS.md`); texto sobre imagem/
     vídeo conferido no pior fundo.

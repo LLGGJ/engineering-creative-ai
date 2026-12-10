@@ -6,6 +6,10 @@
    Hooks: .menu-toggle/#site-nav (+ scrollspy aria-current/.is-active),
    .copy-btn (data-copy ou texto do <code>), [data-reveal] sob html.js-reveal,
    .site-header.is-scrolled, --header-h medido,
+   #prancha-index/.prancha-pager/.prancha-pill/.prancha-seal
+   + --reading-progress (navegação de pranchas),
+   .step.is-current/.steps-chip + manifesto sem view()
+   (scroll storytelling, estilo #scroll-story-styles),
    [data-os-toggle]/[data-os-panel] (defensivo: sem a marcação,
    nada acontece).
    Movimento avançado (contrato completo no bloco
@@ -77,6 +81,7 @@
      a partir dos caches, zero leitura de layout). Tarefa sai do
      registro quando não é mais necessária (workflow longe). */
   var frameTasks = [];
+  var tickTasks = []; /* contínuas (contadores): mesmo rAF do scroll */
   var frameRaf = 0;
   var pendingScroll = false;
   var pendingResize = false;
@@ -84,7 +89,7 @@
   var frameHooksReady = false;
   var lastBodyHeight = -1;
 
-  function runFrameTasks() {
+  function runFrameTasks(now) {
     frameRaf = 0;
     var doScroll = pendingScroll;
     var doResize = pendingResize;
@@ -101,6 +106,40 @@
     if (doLayout) run('layout');
     if (doResize) run('resize');
     if (doScroll) run('scroll');
+    /* Tick contínuo no MESMO rAF: contador não abre um segundo
+       loop. Aba oculta: o rAF não dispara e tudo pausa junto;
+       na volta, o dt do contador tem teto (sem salto). */
+    if (tickTasks.length) {
+      var stamp = typeof now === 'number' ? now : nowMs();
+      tickTasks.slice().forEach(function (fn) {
+        try { fn(stamp); } catch (e) { /* tarefa isolada */ }
+      });
+      if (tickTasks.length) scheduleFrame();
+    }
+  }
+
+  /* Registra tarefa por frame (contínua) no rAF compartilhado;
+     devolve o removedor. Sem rAF, quem chama usa seu fallback. */
+  function addTickTask(fn) {
+    if (tickTasks.indexOf(fn) === -1) tickTasks.push(fn);
+    scheduleFrame();
+    return function removeTickTask() {
+      var index = tickTasks.indexOf(fn);
+      if (index !== -1) tickTasks.splice(index, 1);
+    };
+  }
+
+  /* Um frame só (ex.: restaurar transition após foco), também
+     pelo rAF compartilhado em vez de abrir outro. */
+  function scheduleNextFrame(fn) {
+    if (!window.requestAnimationFrame) {
+      window.setTimeout(fn, 16);
+      return;
+    }
+    var remove = addTickTask(function once() {
+      remove();
+      fn();
+    });
   }
 
   function scheduleFrame() {
@@ -330,25 +369,31 @@
     var panel = doc.getElementById('site-nav');
     if (!panel) return;
 
-    /* UM item ativo, sempre: se dois links apontam p/ a mesma
-       âncora, só o primeiro é gerenciado (o duplicado nunca
-       acende junto) e qualquer .is-active/aria-current=
-       "location" prévio fora do conjunto é limpo na largada. */
+    /* UM item ativo, sempre: links p/ a mesma âncora (nav
+       principal + índice de pranchas) acendem juntos, no mesmo
+       grupo; qualquer .is-active/aria-current="location" prévio
+       fora do conjunto é limpo na largada. O índice também traz
+       #principios, que o nav principal não lista. */
     var entries = [];
-    qsa('a[href^="#"]', panel).forEach(function (link) {
+    var rail = doc.getElementById('prancha-index');
+    var sources = qsa('a[href^="#"]', panel)
+      .concat(rail ? qsa('a[href^="#"]', rail) : []);
+    sources.forEach(function (link) {
       if (link.getAttribute('aria-current') === 'page') return;
       var section = targetFromHash(link.getAttribute('href'));
-      var duplicate = entries.some(function (e) {
-        return e.section === section;
-      });
-      if (!section || duplicate) {
+      if (!section) {
         link.classList.remove('is-active');
         if (link.getAttribute('aria-current') === 'location') {
           link.removeAttribute('aria-current');
         }
         return;
       }
-      entries.push({ links: [link], section: section, top: 0 });
+      var entry = null;
+      entries.forEach(function (e) {
+        if (e.section === section) entry = e;
+      });
+      if (entry) entry.links.push(link);
+      else entries.push({ links: [link], section: section, top: 0 });
     });
     if (!entries.length) return;
 
@@ -449,12 +494,26 @@
     var buttons = qsa('.copy-btn');
     if (!buttons.length) return;
 
-    var status = doc.createElement('p');
-    status.className = 'visually-hidden copy-status';
-    status.setAttribute('role', 'status');
-    status.setAttribute('aria-live', 'polite');
-    status.setAttribute('aria-atomic', 'true');
-    doc.body.appendChild(status);
+    /* Região viva pré-renderizada no HTML (o leitor de tela já a
+       conhece): reutiliza a primeira e remove duplicatas, nunca
+       cria uma segunda. Só cria se a marcação não trouxer nenhuma. */
+    var existing = qsa('.copy-status');
+    var status = existing[0] || null;
+    existing.slice(1).forEach(function (extra) {
+      if (extra.parentNode) extra.parentNode.removeChild(extra);
+    });
+    if (!status) {
+      status = doc.createElement('p');
+      status.className = 'visually-hidden copy-status';
+      doc.body.appendChild(status);
+    }
+    if (!status.getAttribute('role')) status.setAttribute('role', 'status');
+    if (!status.getAttribute('aria-live')) {
+      status.setAttribute('aria-live', 'polite');
+    }
+    if (!status.getAttribute('aria-atomic')) {
+      status.setAttribute('aria-atomic', 'true');
+    }
 
     var statusTimer = null;
     function announce(message) {
@@ -1010,8 +1069,9 @@
      visível, crava o valor final exato em vez de deixar um
      número intermediário (ou 0) parado na tela. */
   var counterQueue = [];
-  var counterRaf = 0;
   var counterTimer = 0;
+  var counterTicking = false;
+  var removeCounterTick = null;
   var counterLast = 0;
 
   function nowMs() {
@@ -1020,9 +1080,12 @@
   }
 
   function scheduleCounterFrame() {
-    if (counterRaf || counterTimer) return;
+    if (counterTicking || counterTimer) return;
     if (window.requestAnimationFrame) {
-      counterRaf = window.requestAnimationFrame(counterFrame);
+      /* Tick do frame compartilhado: um único rAF p/ scroll,
+         resize e contadores (antes o contador tinha o seu). */
+      counterTicking = true;
+      removeCounterTick = addTickTask(counterFrame);
     } else {
       counterTimer = window.setTimeout(function () {
         counterTimer = 0;
@@ -1031,22 +1094,21 @@
     }
   }
 
+  function stopCounterFrame() {
+    if (removeCounterTick) { removeCounterTick(); removeCounterTick = null; }
+    counterTicking = false;
+    if (counterTimer) window.clearTimeout(counterTimer);
+    counterTimer = 0;
+    counterLast = 0;
+  }
+
   function removeCounter(state) {
     var index = counterQueue.indexOf(state);
     if (index !== -1) counterQueue.splice(index, 1);
-    if (!counterQueue.length) {
-      if (counterRaf && window.cancelAnimationFrame) {
-        window.cancelAnimationFrame(counterRaf);
-      }
-      if (counterTimer) window.clearTimeout(counterTimer);
-      counterRaf = 0;
-      counterTimer = 0;
-      counterLast = 0;
-    }
+    if (!counterQueue.length) stopCounterFrame();
   }
 
   function counterFrame(now) {
-    counterRaf = 0;
     var dt = counterLast ? Math.min(now - counterLast, 100) : 0;
     counterLast = now;
     counterQueue.slice().forEach(function (state) {
@@ -1061,7 +1123,7 @@
       } catch (e) { finalizeCounter(state); }
     });
     if (counterQueue.length) scheduleCounterFrame();
-    else counterLast = 0;
+    else stopCounterFrame();
   }
 
   function finalizeCounter(state) {
@@ -1531,7 +1593,14 @@
           }
         }
       });
-      if (due.length) refreshSweepCache();
+      /* Reveal é transform/opacity: o topo de layout dos que
+         restam não muda — só descarta os vencidos, sem reler
+         layout de todos (refresh completo só em resize/layout). */
+      if (due.length) {
+        sweepCache = sweepCache.filter(function (entry) {
+          return due.indexOf(entry) === -1;
+        });
+      }
       if (!sweepCache.length) stopSweep();
     }
     removeSweepTask = addFrameTask({
@@ -1678,7 +1747,11 @@
             ? 0 : Math.min(index, 4)));
         markVisible(entry.el);
       });
-      if (due.length) refreshRevealCache();
+      if (due.length) {
+        revealCache = revealCache.filter(function (entry) {
+          return due.indexOf(entry) === -1;
+        });
+      }
       if (!revealCache.length) stopRevealSweep();
     }
     removeRevealSweep = addFrameTask({
@@ -1700,15 +1773,7 @@
           node.style.transition = 'none';
           markVisible(node);
           (function (el) {
-            if (window.requestAnimationFrame) {
-              window.requestAnimationFrame(function () {
-                el.style.transition = '';
-              });
-            } else {
-              window.setTimeout(function () {
-                el.style.transition = '';
-              }, 16);
-            }
+            scheduleNextFrame(function () { el.style.transition = ''; });
           })(node);
         }
         node = node.parentElement;
@@ -1856,6 +1921,24 @@
       } catch (e) { /* sem IO utilizável: loop roda, sem pausa */ }
     });
 
+    /* Aba oculta / reduced-motion ligado no meio da sessão:
+       mesmo mecanismo de razões — pausa sem dessincronizar
+       (hero retoma na fase de parede ao voltar). */
+    function syncGlobalReasons() {
+      zones.forEach(function (zone) {
+        setReason(zone, 'hidden', !!doc.hidden);
+        setReason(zone, 'reduced', !!reducedMotion);
+      });
+    }
+    doc.addEventListener('visibilitychange', syncGlobalReasons);
+    if (motionQuery && motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', function () {
+        reducedMotion = !!motionQuery.matches;
+        syncGlobalReasons();
+      });
+    }
+    syncGlobalReasons();
+
     if (marquee) {
       var zone = zones[0].el === marquee ? zones[0] : null;
       if (zone) {
@@ -1938,12 +2021,18 @@
         'opacity 240ms ease-out,transform 240ms ease-out' +
         (visible ? '' : ',visibility 0s linear 240ms');
     }
+    var threshold = (window.innerHeight || 0) * 2.5;
     function update() {
-      var threshold = (window.innerHeight || 0) * 2.5;
       apply((window.scrollY || 0) > threshold ||
         doc.activeElement === btn);
     }
-    addFrameTask({ scroll: update, resize: update });
+    addFrameTask({
+      scroll: update,
+      resize: function () {
+        threshold = (window.innerHeight || 0) * 2.5;
+        update();
+      }
+    });
     btn.addEventListener('blur', update);
     btn.addEventListener('click', function (event) {
       event.preventDefault(); /* âncora #topo: quem rola é o JS */
@@ -2032,6 +2121,492 @@
     });
   }
 
+  /* ----------------- navegação de pranchas: índice, paginação,
+     progresso e assinatura "a prancha se confere"
+     O índice (#prancha-index, no HTML) é a régua lateral do
+     desktop e alimenta o scrollspy acima (.is-active +
+     aria-current="location", inclusive #principios). Daqui saem:
+     - progresso de leitura: a régua .scroll-progress já anima
+       por CSS scroll() onde há suporte e movimento; sem suporte
+       ou com reduced-motion (onde o CSS a esconde), este módulo
+       a conduz por transform — progresso é informação, não
+       enfeite — e publica --reading-progress (0..1) na raiz;
+     - paginação elegante: nav.prancha-pager ao fim de cada
+       prancha (anterior/próxima, rel=prev/next) e, no mobile,
+       a pílula .prancha-pill anterior/atual/próxima na zona do
+       polegar, que some no hero e no CTA final;
+     - assinatura: prancha lida até o fim (fim da seção cruza
+       70% da viewport, ou a próxima já virou a atual) ganha o
+       selo laranja -4° no cabeçalho (.prancha-seal.is-stamped)
+       e o mini-selo no índice (.is-conferred). Só nesta visita:
+       nada persiste, e quem chega por âncora profunda vê as
+       anteriores já carimbadas, sem animação retroativa.
+     O estilo mora aqui (#prancha-nav-styles, injetado uma vez)
+     até migrar p/ styles.css; as classes são o contrato. */
+  function initPranchaNav() {
+    var rail = doc.getElementById('prancha-index');
+    if (!rail) return;
+    var links = qsa('a[data-prancha]', rail);
+    var entries = [];
+    links.forEach(function (link) {
+      var section = targetFromHash(link.getAttribute('href'));
+      if (!section) return;
+      entries.push({
+        link: link, section: section,
+        num: link.getAttribute('data-prancha') || '',
+        label: link.getAttribute('data-label') || '',
+        top: 0, bottom: 0, conferred: false, seal: null
+      });
+    });
+    if (!entries.length) return;
+    entries.sort(function (a, b) {
+      return (a.section.compareDocumentPosition(b.section) &
+        Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
+    });
+
+    if (!doc.getElementById('prancha-nav-styles')) {
+      var style = doc.createElement('style');
+      style.id = 'prancha-nav-styles';
+      style.textContent = [
+                '.prancha-index__track{position:absolute;left:16px;top:22px;bottom:22px;z-index:0;width:2px;background:var(--line,#D9D3C3);border-radius:2px;overflow:hidden}',
+        '.prancha-index__fill{display:block;width:100%;height:100%;background:var(--accent,#1E40D8);transform-origin:top;transform:scaleY(var(--reading-progress,0))}',
+        /* Rótulo do rail só no hover/foco: em 80px ele truncava */
+        '#prancha-index{width:auto;max-width:none;padding:8px 6px;border:1px solid transparent;border-radius:14px}',
+        '#prancha-index:hover,#prancha-index:focus-within{background:var(--paper,#F7F5EF);border-color:var(--line,#D9D3C3);box-shadow:var(--shadow-hover,0 12px 28px -12px rgba(23,32,43,.22))}',
+        '#prancha-index .prancha-index__link{width:auto}',
+        '#prancha-index .prancha-index__label{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;transition:max-width 220ms var(--ease,ease-out),opacity 160ms ease-out}',
+        '#prancha-index:hover .prancha-index__label,#prancha-index:focus-within .prancha-index__label{max-width:170px;opacity:1}',
+        '.prancha-pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:clamp(2.5rem,6vw,4rem)}',
+        '.prancha-pager__link{display:flex;flex-direction:column;gap:6px;min-height:78px;padding:16px 18px;background:var(--surface,#FFFEFA);border:1.5px solid var(--line,#D9D3C3);border-radius:var(--r-md,14px);color:var(--ink,#17202B);text-decoration:none;transition:transform var(--dur,160ms) ease-out,box-shadow var(--dur,160ms) ease-out,border-color var(--dur,160ms) ease-out}',
+        '.prancha-pager__link--next{align-items:flex-end;text-align:right}',
+        '.prancha-pager__kicker{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#556274)}',
+        '.prancha-pager__kicker svg{width:15px;height:15px;flex:none;transition:transform var(--dur,160ms) ease-out}',
+        '.prancha-pager__title{font-family:var(--font-display,Georgia,serif);font-size:20px;font-weight:600;line-height:1.2}',
+        '.prancha-pager__num{color:var(--signal,#A9340D)}',
+        '@media(hover:hover) and (pointer:fine){.prancha-pager__link:hover{transform:translateY(-2px);border-color:var(--accent,#1E40D8);box-shadow:var(--shadow-hover,0 12px 28px -12px rgba(23,32,43,.22))}.prancha-pager__link--prev:hover svg{transform:translateX(-3px)}.prancha-pager__link--next:hover svg{transform:translateX(3px)}}',
+        '.prancha-pager__link:focus-visible{outline:2px solid var(--accent,#1E40D8);outline-offset:3px}',
+        '.prancha-pager__link:active{transform:translateY(1px)}',
+        '@media(max-width:640px){.prancha-pager{gap:8px}.prancha-pager__link{min-height:68px;padding:12px 13px}.prancha-pager__title{font-size:16px}.prancha-pager__kicker{font-size:10px;letter-spacing:.08em}}',
+        '.prancha-seal{opacity:0}',
+        '.prancha-seal.is-stamped{opacity:1}',
+        '@media(min-width:768px){.has-prancha-seal .eyebrow{padding-right:150px}}',
+        '.prancha-pill{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:85;display:flex;align-items:stretch;background:var(--surface,#FFFEFA);border:1.5px solid var(--ink,#17202B);border-radius:999px;box-shadow:var(--offset-md,4px 4px 0 #ECE8DC);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity 200ms ease-out,transform 200ms ease-out,visibility 0s linear 200ms}',
+        '.prancha-pill.is-visible{opacity:1;visibility:visible;transform:none;transition:opacity 200ms ease-out,transform 200ms ease-out}',
+        '@media(min-width:1440px){.prancha-pill{display:none}}',
+        '.prancha-pill__btn{display:grid;place-items:center;min-width:44px;min-height:46px;color:var(--ink,#17202B);text-decoration:none;border-radius:999px}',
+        '.prancha-pill__btn svg{width:18px;height:18px}',
+        '.prancha-pill__btn:active{transform:translateY(1px)}',
+        '.prancha-pill__btn:focus-visible,.prancha-pill__now:focus-visible{outline:2px solid var(--accent,#1E40D8);outline-offset:2px}',
+        '.prancha-pill__btn.is-disabled{opacity:.3;pointer-events:none}',
+        '.prancha-pill__now{display:flex;align-items:center;max-width:42vw;padding:0 4px;color:var(--ink,#17202B);text-decoration:none;font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+        '.prancha-pill__now b{color:var(--accent-deep,#17339E)}',
+        '@media(prefers-reduced-motion:reduce){.prancha-pager__link,.prancha-pager__kicker svg,.prancha-pill{transition:none}.prancha-pill{transform:none}.scroll-progress{display:block}}',
+        '@media(forced-colors:active){.prancha-pager__link,.prancha-pill{border-color:ButtonText}.prancha-index__fill{background:Highlight}}',
+        '@media print{.prancha-index,.prancha-pager,.prancha-pill{display:none!important}}'
+      ].join('\n');
+      doc.head.appendChild(style);
+    }
+
+    var SEAL_SVG = '<svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+      '<g fill="none" stroke="currentColor"><rect x="7" y="7" width="50" height="50" rx="8" stroke-width="5"/>' +
+      '<polyline points="20,33.5 28.5,42 45,22" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+    var ARROW_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
+    var ARROW_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+
+    /* Selo no cabeçalho de cada prancha (decorativo p/ AT: o
+       estado "conferida" entra no aria-label do índice). */
+    entries.forEach(function (e) {
+      var head = e.section.querySelector('.section-head');
+      if (!head || head.querySelector('.prancha-seal')) return;
+      var seal = doc.createElement('span');
+      seal.className = 'section-seal section-seal--corner prancha-seal';
+      seal.setAttribute('aria-hidden', 'true');
+      seal.innerHTML = SEAL_SVG + 'Conferida';
+      head.classList.add('has-prancha-seal');
+      head.insertBefore(seal, head.firstChild);
+      e.seal = seal;
+    });
+
+    /* Paginação ao fim de cada prancha. Extremos honestos:
+       antes da 01 é o início; depois da 07, o CTA final. */
+    var stops = [{ href: '#topo', num: '', label: 'Início' }]
+      .concat(entries.map(function (e) {
+        return { href: '#' + e.section.id, num: e.num, label: e.label };
+      }))
+      .concat([{ href: '#comecar', num: '', label: 'Começar agora' }]);
+    function pagerLink(stop, kind) {
+      var a = doc.createElement('a');
+      a.className = 'prancha-pager__link prancha-pager__link--' + kind;
+      a.href = stop.href;
+      a.setAttribute('rel', kind === 'prev' ? 'prev' : 'next');
+      var kicker = (kind === 'prev' ? ARROW_L + 'Anterior'
+        : 'Próxima' + ARROW_R);
+      a.innerHTML = '<span class="prancha-pager__kicker">' + kicker +
+        (stop.num ? ' · <span class="prancha-pager__num">' + stop.num +
+          '</span>' : '') + '</span>' +
+        '<span class="prancha-pager__title"></span>';
+      a.querySelector('.prancha-pager__title').textContent = stop.label;
+      a.setAttribute('aria-label',
+        (kind === 'prev' ? 'Prancha anterior' : 'Próxima prancha') +
+        (stop.num ? ' ' + stop.num : '') + ': ' + stop.label);
+      return a;
+    }
+    entries.forEach(function (e, i) {
+      var box = e.section.querySelector('.container') || e.section;
+      if (box.querySelector('.prancha-pager')) return;
+      var nav = doc.createElement('nav');
+      nav.className = 'prancha-pager';
+      nav.setAttribute('aria-label', 'Paginação das pranchas, após ' +
+        e.label);
+      nav.appendChild(pagerLink(stops[i], 'prev'));
+      nav.appendChild(pagerLink(stops[i + 2], 'next'));
+      box.appendChild(nav);
+    });
+
+    /* Pílula mobile: anterior / prancha atual / próxima. */
+    var pill = doc.createElement('nav');
+    pill.className = 'prancha-pill';
+    pill.setAttribute('aria-label', 'Paginação das pranchas');
+    pill.innerHTML =
+      '<a class="prancha-pill__btn prancha-pill__btn--prev">' + ARROW_L + '</a>' +
+      '<a class="prancha-pill__now"></a>' +
+      '<a class="prancha-pill__btn prancha-pill__btn--next">' + ARROW_R + '</a>';
+    doc.body.appendChild(pill);
+    var pillPrev = pill.querySelector('.prancha-pill__btn--prev');
+    var pillNow = pill.querySelector('.prancha-pill__now');
+    var pillNext = pill.querySelector('.prancha-pill__btn--next');
+    var status = rail.querySelector('.prancha-index__status');
+    var progressBar = doc.querySelector('.scroll-progress');
+    var cssTimeline = false;
+    try {
+      cssTimeline = !!(window.CSS && CSS.supports &&
+        CSS.supports('animation-timeline: scroll()'));
+    } catch (e) { cssTimeline = false; }
+    /* Com scroll() + movimento, o CSS já conduz a régua do
+       header; nos demais casos quem conduz é daqui. */
+    var driveBar = !!progressBar && (!cssTimeline || reducedMotion);
+
+    var docH = 0, viewH = 0, ctaTop = Infinity, firstTop = 0;
+    var lastCurrent = -2, lastPillKey = '', lastProgress = -1;
+    var lastPillShow = null;
+    var primed = false;
+
+    function refresh() {
+      entries.forEach(function (e) {
+        e.top = layoutTop(e.section);
+        e.bottom = e.top + e.section.offsetHeight;
+      });
+      firstTop = entries[0].top;
+      var cta = doc.getElementById('comecar');
+      ctaTop = cta ? layoutTop(cta) : Infinity;
+      docH = doc.documentElement.scrollHeight;
+      viewH = window.innerHeight || 0;
+    }
+
+    function confer(e, animate) {
+      if (e.conferred) return;
+      e.conferred = true;
+      e.link.classList.add('is-conferred');
+      e.link.classList.add('is-conferida');
+      e.link.setAttribute('aria-label', 'Prancha ' + e.num + ' — ' +
+        e.label + ' (conferida)');
+      if (e.seal) {
+        var r = e.seal.getBoundingClientRect();
+        var onScreen = r.bottom > 0 && r.top < viewH;
+        if (!animate || reducedMotion || !onScreen) {
+          e.seal.style.animation = 'none';
+        }
+        e.seal.classList.add('is-stamped');
+      }
+    }
+
+    function setPillBtn(btn, stop, kind) {
+      if (!stop) {
+        btn.removeAttribute('href');
+        btn.classList.add('is-disabled');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.setAttribute('aria-label',
+          kind === 'prev' ? 'Sem prancha anterior' : 'Sem próxima prancha');
+        btn.tabIndex = -1;
+        return;
+      }
+      btn.href = stop.href;
+      btn.classList.remove('is-disabled');
+      btn.removeAttribute('aria-disabled');
+      btn.removeAttribute('tabindex');
+      btn.setAttribute('aria-label',
+        (kind === 'prev' ? 'Prancha anterior' : 'Próxima prancha') +
+        (stop.num ? ' ' + stop.num : '') + ': ' + stop.label);
+    }
+
+    function update() {
+      var y = window.scrollY || 0;
+      var max = Math.max(docH - viewH, 1);
+      var progress = Math.min(Math.max(y / max, 0), 1);
+      if (y <= 0) progress = 0;
+      if (viewH + y >= docH - 2) progress = 1;
+      if (Math.abs(progress - lastProgress) > 0.001) {
+        lastProgress = progress;
+        root.style.setProperty('--reading-progress',
+          progress.toFixed(4));
+        root.style.setProperty('--progress', progress.toFixed(4));
+        if (driveBar) {
+          progressBar.style.transform = 'scaleX(' +
+            progress.toFixed(4) + ')';
+        }
+      }
+      var line = y + headerH + 24;
+      var current = -1;
+      entries.forEach(function (e, i) {
+        if (e.top <= line) current = i;
+      });
+      if (viewH + y >= docH - 2) current = entries.length - 1;
+
+      /* Conferida: leu até o fim ou já passou p/ a seguinte.
+         Na primeira passada (âncora profunda/recarga no meio)
+         carimba sem animar o que já ficou p/ trás. */
+      entries.forEach(function (e, i) {
+        if (i < current || e.bottom <= y + viewH * 0.7) {
+          confer(e, primed);
+        }
+      });
+      primed = true;
+
+      if (current !== lastCurrent) {
+        lastCurrent = current;
+        if (status) {
+          status.textContent = current < 0
+            ? 'Índice: 7 pranchas'
+            : 'Prancha ' + entries[current].num + ' de 7: ' +
+              entries[current].label;
+        }
+      }
+
+      /* Pílula: aparece depois do hero, some no CTA final
+         (lá a ação é instalar, não paginar). */
+      var show = y + viewH > firstTop + viewH * 0.35 &&
+        y + viewH * 0.85 < ctaTop;
+      if (show !== lastPillShow) {
+        lastPillShow = show;
+        pill.classList.toggle('is-visible', show);
+      }
+      var key = current + '|' + show;
+      if (key !== lastPillKey) {
+        lastPillKey = key;
+        var stopIdx = current + 1; /* stops[0] = início */
+        setPillBtn(pillPrev, current < 0 ? null : stops[stopIdx - 1],
+          'prev');
+        setPillBtn(pillNext, stops[stopIdx + 1] || null, 'next');
+        var now = stops[Math.max(stopIdx, 1)];
+        pillNow.href = now.href;
+        pillNow.innerHTML = current < 0
+          ? 'Pranchas <b>01–07</b>'
+          : '<b>' + entries[current].num + '/07</b> · ' +
+            entries[current].label;
+        pillNow.setAttribute('aria-label', current < 0
+          ? 'Ir para a prancha 01: ' + entries[0].label
+          : 'Prancha atual ' + entries[current].num + ' de 7: ' +
+            entries[current].label);
+      }
+    }
+
+    refresh();
+    addFrameTask({ scroll: update, resize: refresh, layout: refresh });
+    update();
+  }
+
+
+  /* ---------------- scroll storytelling: passo atual + manifesto
+     CSS-first onde já existe (styles.css §26: máscara nos H2,
+     cota dos passos, sticky do cabeçalho ≥1024, progresso,
+     parallax da pauta, manifesto por view()). Aqui só o que o
+     CSS não alcança:
+     1) Passo atual dos 5 passos em qualquer largura
+        (.step.is-current) + chip sticky "Passo N de 5" no
+        mobile/tablet (<1024, onde o cabeçalho não pina) —
+        storytelling óbvio no celular, sem prender a rolagem.
+        O chip é decorativo (aria-hidden): os passos já estão
+        no DOM; sem JS ele nem existe e nada se esconde.
+     2) Manifesto entintando palavra a palavra como FALLBACK
+        onde animation-timeline:view() não existe (Safari/
+        Firefox antigos): mesmo gesto do CSS (.22 → 1), scrub
+        no frame compartilhado (1 rAF p/ a página), só perto
+        do manifesto (gate IO). Com view(), o CSS conduz e
+        este bloco não toca nas palavras.
+     Reduced-motion: manifesto nasce na tinta cheia (nada é
+     escrito) e chip/passo atual viram estado sem transição —
+     é informação de posição, não movimento. */
+  function initScrollStory() {
+    var section = doc.getElementById('como-funciona');
+    var stepsList = section ? section.querySelector('.steps') : null;
+    var steps = stepsList ? qsa('.step', stepsList) : [];
+    var manifesto = doc.querySelector('.manifesto');
+    var mwords = manifesto ? qsa('.mword', manifesto) : [];
+    if (!steps.length && !mwords.length) return;
+
+    if (!doc.getElementById('scroll-story-styles')) {
+      var style = doc.createElement('style');
+      style.id = 'scroll-story-styles';
+      style.textContent = [
+        '.step{transition:border-color 200ms ease-out,box-shadow 200ms ease-out}',
+        '.step.is-current{border-color:var(--accent,#1E40D8);box-shadow:0 0 0 1.5px var(--accent,#1E40D8),var(--offset-md,4px 4px 0 #ECE8DC)}',
+        '.step.is-current .step-number{transform:scale(1.12)}',
+        '.step .step-number{transition:transform 200ms ease-out,background-color 200ms ease-out,color 200ms ease-out}',
+        '.steps-chip{display:none}',
+        '@media(max-width:1023px){',
+        '.steps-chip{position:sticky;top:calc(var(--header-h,64px) + 10px);z-index:40;display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 14px;background:var(--surface,#FFFEFA);border:1.5px solid var(--ink,#17202B);border-radius:999px;box-shadow:var(--offset-md,4px 4px 0 #ECE8DC);pointer-events:none;transition:opacity 200ms ease-out,transform 200ms ease-out}',
+        '.steps-chip.is-done{opacity:0;transform:translateY(-8px)}',
+        '.steps-chip__now{font-family:var(--font-mono,monospace);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-deep,#17339E);white-space:nowrap}',
+        '.steps-chip__title{flex:1 1 auto;min-width:0;font-family:var(--font-display,Georgia,serif);font-size:15px;font-weight:600;line-height:1.15;color:var(--ink,#17202B);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+        '.steps-chip__segs{display:flex;gap:4px;flex:0 1 64px;min-width:40px}',
+        '.steps-chip__segs i{flex:1;height:3px;border-radius:2px;background:var(--line,#D9D3C3);transition:background-color 200ms ease-out}',
+        '.steps-chip__segs i.is-on{background:var(--accent,#1E40D8)}',
+        '}',
+        '@media(max-width:380px){.steps-chip__title{display:none}}',
+        '@media(prefers-reduced-motion:reduce){.step,.step .step-number,.steps-chip,.steps-chip__segs i{transition:none}.step.is-current .step-number{transform:none}.steps-chip.is-done{transform:none}}',
+        '@media(forced-colors:active){.steps-chip{border-color:ButtonText}.steps-chip__segs i.is-on{background:Highlight}.step.is-current{border-color:Highlight}}',
+        '@media print{.steps-chip{display:none!important}}'
+      ].join('\n');
+      (doc.head || root).appendChild(style);
+    }
+
+    /* --- 1) passo atual + chip sticky mobile --- */
+    if (steps.length && stepsList) {
+      var titles = steps.map(function (step) {
+        var t = step.querySelector('.step-title');
+        return t ? t.textContent.replace(/\s+/g, ' ').trim() : '';
+      });
+      var chip = doc.createElement('div');
+      chip.className = 'steps-chip';
+      chip.setAttribute('aria-hidden', 'true');
+      chip.innerHTML =
+        '<span class="steps-chip__now"></span>' +
+        '<span class="steps-chip__title"></span>' +
+        '<span class="steps-chip__segs">' +
+        steps.map(function () { return '<i></i>'; }).join('') +
+        '</span>';
+      stepsList.parentNode.insertBefore(chip, stepsList);
+      var chipNow = chip.querySelector('.steps-chip__now');
+      var chipTitle = chip.querySelector('.steps-chip__title');
+      var chipSegs = qsa('i', chip);
+
+      var stepTops = [];
+      var stepsBottom = 0;
+      var currentStep = -1;
+      var chipDone = null;
+      function refreshSteps() {
+        stepTops = steps.map(layoutTop);
+        stepsBottom = layoutTop(stepsList) +
+          (stepsList.offsetHeight || 0);
+      }
+      function updateSteps() {
+        var y = window.scrollY || 0;
+        var line = y + headerH + (window.innerHeight || 0) * 0.42;
+        var current = 0;
+        stepTops.forEach(function (top, i) {
+          if (top <= line) current = i;
+        });
+        if (current !== currentStep) {
+          currentStep = current;
+          steps.forEach(function (step, i) {
+            step.classList.toggle('is-current', i === current);
+          });
+          chipSegs.forEach(function (seg, i) {
+            seg.classList.toggle('is-on', i <= current);
+          });
+          chipNow.textContent = 'Passo ' + (current + 1) +
+            ' de ' + steps.length;
+          chipTitle.textContent = titles[current] || '';
+        }
+        /* Passou da lista: o chip sai de cena em vez de grudar
+           sobre o pager/próxima prancha. */
+        var done = y + headerH + 72 > stepsBottom;
+        if (done !== chipDone) {
+          chipDone = done;
+          chip.classList.toggle('is-done', done);
+        }
+      }
+      refreshSteps();
+      updateSteps();
+      addFrameTask({
+        scroll: updateSteps,
+        resize: refreshSteps,
+        layout: refreshSteps
+      });
+    }
+
+    /* --- 2) manifesto: fallback sem view() --- */
+    var cssView = false;
+    try {
+      cssView = !!(window.CSS && CSS.supports &&
+        CSS.supports('animation-timeline: view()'));
+    } catch (e) { cssView = false; }
+    if (mwords.length && !cssView && !reducedMotion &&
+        'IntersectionObserver' in window) {
+      var manTop = 0;
+      var inked = mwords.map(function () { return -1; });
+      function refreshManifesto() {
+        manTop = layoutTop(manifesto);
+      }
+      function inkManifesto() {
+        var vh = window.innerHeight || 1;
+        var rectTop = manTop - (window.scrollY || 0);
+        /* Entra a 90% da tela, tinta cheia com o topo a 40%
+           (manifesto centrado = frase pronta p/ ler): meia
+           tela de rolagem p/ entintar tudo. Já passou
+           (âncora/recarga): progresso 1, sem replay. */
+        var p = (vh * 0.9 - rectTop) / (vh * 0.5);
+        p = Math.max(0, Math.min(1, p));
+        var n = mwords.length;
+        mwords.forEach(function (word, i) {
+          var local = Math.max(0, Math.min(1,
+            (p * (n + 4) - i) / 4));
+          var opacity = 0.22 + 0.78 * local;
+          if (Math.abs(opacity - inked[i]) < 0.01) return;
+          inked[i] = opacity;
+          word.style.opacity = opacity.toFixed(3);
+        });
+      }
+      var manTask = {
+        scroll: inkManifesto,
+        resize: refreshManifesto,
+        layout: refreshManifesto
+      };
+      var removeManTask = null;
+      try {
+        var manGate = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && !removeManTask) {
+              refreshManifesto();
+              removeManTask = addFrameTask(manTask);
+              inkManifesto();
+            } else if (!entry.isIntersecting && removeManTask) {
+              inkManifesto(); /* crava 0 ou 1 ao sair */
+              removeManTask();
+              removeManTask = null;
+            }
+          });
+        }, { rootMargin: '80% 0px 80% 0px', threshold: 0 });
+        refreshManifesto();
+        manGate.observe(manifesto);
+        inkManifesto();
+        if (motionQuery && motionQuery.addEventListener) {
+          motionQuery.addEventListener('change', function () {
+            if (!motionQuery.matches) return;
+            manGate.disconnect();
+            if (removeManTask) { removeManTask(); removeManTask = null; }
+            mwords.forEach(function (word) {
+              word.style.opacity = '';
+            });
+          });
+        }
+      } catch (e) {
+        /* IO quebrado: tinta cheia, estado final. */
+        mwords.forEach(function (word) { word.style.opacity = ''; });
+      }
+    }
+  }
+
   onReady(function () {
     /* Cada módulo isolado: erro num não mata menu, copiar,
        toggle Unix/Windows nem os contadores. Acordeão/FAQ são
@@ -2043,6 +2618,7 @@
     safe(initHeader);
     safe(initMenu);
     safe(initScrollspy);
+    safe(initPranchaNav);
     safe(initCopy);
     safe(initOsToggle);
     safe(initLoopPause);
@@ -2052,5 +2628,6 @@
        data-reveal deles) e dispara/observa os contadores. */
     safe(initAdvancedMotion);
     safe(initReveal);
+    safe(initScrollStory);
   });
 })();

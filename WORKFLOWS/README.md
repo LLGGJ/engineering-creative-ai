@@ -1,9 +1,9 @@
 # WORKFLOWS — Índice
 
 Workflows são procedimentos executáveis ponta a ponta: um resultado
-verificável por arquivo, com inputs, passos com evidência, deliverables,
-critério de qualidade mensurável, critério de parada e rollback quando
-aplicável. Para conhecimento de domínio, carregue o especialista
+verificável por arquivo, com inputs, passos com evidência, outputs
+(deliverables), critério de qualidade mensurável, critério de parada,
+rollback quando aplicável, riscos e evidência de conclusão. Para conhecimento de domínio, carregue o especialista
 correspondente em `SPECIALISTS/`; para conferência item a item, os
 `CHECKLISTS/`. Workflow não substitui nenhum dos dois — ele os orquestra.
 
@@ -34,14 +34,23 @@ arquivo-modelo `PRIVACY-AND-COOKIE-AUDIT.md`:
 1. **Quando usar / não usar** — fronteira com os workflows vizinhos.
 2. **Inputs** — obrigatórios (sem eles, parar e pedir) e opcionais.
 3. **Steps** — cada passo com a evidência que o comprova.
-4. **Deliverables** — artefatos nomeados, incluindo o que não foi feito.
+4. **Deliverables (outputs)** — artefatos nomeados, incluindo o que não
+   foi feito.
 5. **Critério de qualidade verificável** — limiar/teste, método de medição
    e o que fazer se falhar. Critério sem limiar não é critério.
 6. **Critério de parada** — sucesso, bloqueio e escalada ao usuário.
 7. **Rollback** — como desfazer, ou declaração fundamentada de
    não-aplicável (workflows somente leitura).
-8. **Statuses** — vocabulário único para o relatório:
-   `PASS`, `FAIL`, `NEEDS-REVIEW`, `NOT-APPLICABLE`, `NOT-TESTED`.
+8. **Riscos** — o que pode dar errado neste workflow, como é detectado e
+   qual é a mitigação ou a escalada correspondente.
+9. **Evidência de conclusão** — conjunto mínimo e conferível que prova que
+   o workflow terminou (outputs presentes + status por critério + o que
+   ficou `NOT-TESTED`/pendente). Sem ela, a entrega é alegação, não
+   conclusão.
+10. **Statuses** — vocabulário único para o relatório:
+    `PASS`, `FAIL`, `NEEDS-REVIEW`, `NOT-APPLICABLE`, `NOT-TESTED`.
+    Status específico de um workflow (ex.: `BLOCKED-AUTHORIZATION`) pode
+    coexistir, desde que mapeado para esse vocabulário no relatório.
 
 Regras que valem para todos: não inventar fato, resultado de teste ou dado
 jurídico — lacuna vira `[PREENCHER: campo]` e pendência listada; ação

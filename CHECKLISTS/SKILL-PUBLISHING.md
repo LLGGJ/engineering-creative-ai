@@ -14,14 +14,18 @@ política aditiva se aplicar. Release de software comum: [RELEASE.md](RELEASE.md
 - [ ] Nome e descrição explicam gatilhos de uso.
   - Verificar: a descrição diz quando usar **e** quando não usar (ou o que outra
     skill cobre melhor); descrição que casaria com qualquer tarefa técnica sem
-    recorte = Falhou até delimitar.
+    recorte = Falhou até delimitar. Teste observável: dado só nome+descrição, um
+    terceiro classifica os exemplos abaixo sem ler o corpo da skill; exemplo que
+    ele classifica errado ou não sabe classificar = descrição a corrigir.
   - Evidência: texto da descrição conferido + ≥2 exemplos de tarefa que deve
-    disparar e ≥1 que não deve.
+    disparar e ≥1 que não deve, com a classificação obtida.
   - N/A: nunca.
-- [ ] Instruções centrais concisas e modulares.
+- [ ] Arquivo central roteia sem duplicar os módulos.
   - Verificar: o arquivo central roteia para módulos em vez de repetir o conteúdo
     deles; duplicação de regra em dois lugares com risco de divergência = item
-    listado para corrigir ou declarar qual é a fonte canônica.
+    listado para corrigir ou declarar qual é a fonte canônica. Tamanho máximo do
+    central, se o formato/projeto definir: `[PREENCHER: limite de linhas/bytes]`
+    — sem limite definido, registre o tamanho sem declarar Passou por concisão.
   - Evidência: contagem de linhas/tamanho do `SKILL.md` + duplicações encontradas
     (ou "nenhuma" com método de busca).
   - N/A: skill de arquivo único sem módulos — declare; o critério vira só concisão.
@@ -64,10 +68,13 @@ política aditiva se aplicar. Release de software comum: [RELEASE.md](RELEASE.md
   - N/A: distribuição sem ZIP — registre o artefato/canal real e a conferência equivalente.
 - [ ] README explica instalação e limitações.
   - Verificar: seguindo só o README, um usuário novo instala e confirma que
-    funcionou (critério de sucesso pós-instalação descrito); limitações e o que a
-    skill **não** é/faz estão escritos.
-  - Evidência: seção de instalação conferida passo a passo ou limitação registrada
-    de não ter sido testada num cliente real.
+    funcionou (critério de sucesso pós-instalação descrito e observável — o que
+    ele vê/executa para saber que deu certo); limitações e o que a skill **não**
+    é/faz estão escritos. Passo que exige conhecimento fora do README (conta,
+    ferramenta, permissão não citada) = Falhou até documentar.
+  - Evidência: seção de instalação conferida passo a passo (por quem, em que
+    cliente/versão) ou limitação registrada de não ter sido testada num cliente
+    real — leitura do autor não conta como teste de instalação.
   - N/A: nunca em publicação pública.
 - [ ] Versão e changelog atualizados.
   - Verificar: versão é a mesma em todos os lugares que a declaram (frontmatter,

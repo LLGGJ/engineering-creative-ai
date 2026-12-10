@@ -25,15 +25,21 @@ comum ele evita e como verificar na prática.
 | Modelar tabelas, consulta lenta, SQL ou NoSQL, migração, backup | `DATA-FUNDAMENTALS.md` |
 | Login, permissão, segredo vazado, entrada do usuário, header de segurança | `SECURITY-BASICS.md` |
 | Vídeo pesado/borrado, codec, bitrate, áudio baixo, legenda, exportação | `MEDIA-VIDEO-FUNDAMENTALS.md` |
+| Bug intermitente, "funciona aqui", regressão, o que testar, teste flaky | `TESTING-AND-DEBUGGING.md` |
+| App Android fecha/perde estado, permissão negada, APK/AAB, emulador × aparelho | `ANDROID-FUNDAMENTALS.md` |
+| Contraste, teclado/foco, leitor de tela, texto alternativo, erro de formulário | `ACCESSIBILITY-AND-UX.md` |
+| Preço/lei/versão/estatística, comparar opções, fonte confiável, número na entrega | `RESEARCH-AND-SOURCES.md` |
 
 ## Formato de cada ficha
 
 1. **Quando carregar** — gatilhos concretos.
 2. **Conceitos que mudam decisão** — conceito + "quando isso importa".
-3. **Erros comuns** — sintoma reconhecível, não teoria.
-4. **Como verificar** — medição ou teste executável; sem verificar, declarar
+   Afirmação externa cita a fonte; o resto é marcado como prática.
+3. **Passos** — sequência curta de aplicação (quando a ficha pede ação).
+4. **Erros comuns (armadilhas)** — sintoma reconhecível, não teoria.
+5. **Como verificar** — medição ou teste executável; sem verificar, declarar
    "não verificado" em vez de afirmar.
-5. **Referências internas** — onde está o processo/padrão completo.
+6. **Referências internas** — onde está o processo/padrão completo.
 
 Números citados são **orçamentos de partida** (heurísticas amplamente usadas),
 não garantias: ajuste com medição no projeto real e registre o valor adotado.

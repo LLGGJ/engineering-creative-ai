@@ -84,6 +84,40 @@ redução. Nunca: pular validação, segurança, obrigação legal ou o padrão
 obrigatório do domínio (ex.: `WEB/WEB-BUILD-STANDARDS.md` em site) para
 caber no teto.
 
+## Exemplo trabalhado de orçamento (estimativas do Apêndice A do roteador)
+
+Pedido: "cria um site institucional simples" → porte M (teto ≤ 12k).
+Candidatos pela tabela: `WEB/WEB-BUILD-STANDARDS.md` (≈1,8k, obrigatório) +
+`WEB/ICONS-LUCIDE.md` (≈1,3k, obrigatório) = ≈3,1k na fase de execução.
+`WORKFLOWS/WEBSITE-PRODUCTION.md` (≈1,9k) entra se a produção for
+multi-etapa; `CHECKLISTS/WEBSITE-QUALITY.md` (≈2,6k) fica **adiado** para a
+fase de verificação, não somado agora. Total por fase fica abaixo do teto sem
+cortar nada obrigatório — o ganho veio de fasear, não de remover. Se o pedido
+fosse só "troca a cor do botão" (XS, ≤ 3k), nenhum dos quatro entraria por
+rotina: só o padrão obrigatório se a alteração tocar regra dele, lido por
+seção. Números são estimativas bytes÷4 do apêndice; arquivo alterado desde
+então exige remedida antes de decidir corte.
+
+## Resumo entre fases (modelo mínimo)
+
+Ao trocar de fase em tarefa G/XL, o resumo que substitui o detalhe solto tem
+quatro linhas, nem mais: decisão tomada e motivo; fato verificado e fonte;
+pendência/`[PREENCHER]` aberto; próximo passo concreto. Resumo que repete o
+histórico não economiza; resumo sem fonte obriga reler tudo depois.
+
+## Sinais observáveis de orçamento mal gasto
+
+- Módulo carregado e nunca citado na decisão ou na entrega.
+- Índice e todos os módulos da pasta no mesmo contexto.
+- Legado e canônico do mesmo par carregados juntos.
+- Checklist de verificação ocupando contexto durante a execução.
+- Releitura integral de arquivo já resumido em `PROJECT_STATE.md` sem
+  mudança de fonte/versão que a justifique.
+
+Qualquer sinal acima em tarefa M ou maior: corrigir na fase seguinte e
+registrar o corte no fechamento do orçamento (passo 10), em vez de repetir o
+padrão até o fim.
+
 ## Não fazer
 
 - Carregar todos os módulos, a pasta inteira ou legado + canônico juntos.

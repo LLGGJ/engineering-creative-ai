@@ -28,9 +28,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght@0,14..72,600;1,14..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261210-7">
-  <script src="app.js?v=20261210-4" defer></script>
-  <script src="scene.js?v=20261210-4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261210-10">
+  <script src="app.js?v=20261210-9" defer></script>
+  <script src="scene.js?v=20261210-9" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -53,7 +53,7 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./">
+      <a class="brand" href="./" aria-current="page">
         <span class="brand-mark" aria-hidden="true">
           <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1E40D8"/><rect x="18" y="9" width="28" height="36" fill="#F7F5EF"/><g stroke="#1E40D8" stroke-width="1.4" opacity="0.11"><line x1="18" y1="18" x2="46" y2="18"/><line x1="18" y1="27" x2="46" y2="27"/><line x1="18" y1="36" x2="46" y2="36"/><line x1="27.3" y1="9" x2="27.3" y2="45"/><line x1="36.7" y1="9" x2="36.7" y2="45"/></g><polyline points="23.5,27.5 29.5,33.5 41,18.5" fill="none" stroke="#A9340D" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#F7F5EF" stroke-linecap="square"><line x1="18" y1="52.5" x2="46" y2="52.5" stroke-width="2.2"/><line x1="16.9" y1="53.6" x2="19.1" y2="51.4" stroke-width="2.2"/><line x1="44.9" y1="53.6" x2="47.1" y2="51.4" stroke-width="2.2"/></g></svg>
         </span>
@@ -84,11 +84,33 @@
     <span class="scroll-progress" aria-hidden="true"></span>
   </header>
 
+
+  <!-- Índice de pranchas (01–07): régua lateral no desktop; no
+       mobile vira a pílula anterior/próxima criada pelo app.js.
+       Sem JS é uma lista de âncoras comum; o app.js injeta o
+       estilo (#prancha-nav-styles) até ele migrar p/ styles.css,
+       alimenta o scrollspy e carimba a prancha conferida. -->
+  <nav class="prancha-index prancha-index--fixed" id="prancha-index" aria-label="Índice das pranchas">
+    <span class="prancha-index__track" aria-hidden="true"><span class="prancha-index__fill"></span></span>
+    <ol class="prancha-index__list">
+      <li><a class="prancha-index__link" href="#como-funciona" data-prancha="01" data-label="Como funciona" aria-label="Prancha 01 — Como funciona"><span class="prancha-index__num" aria-hidden="true">01</span><span class="prancha-index__label" aria-hidden="true">Como funciona</span></a></li>
+      <li><a class="prancha-index__link" href="#modulos" data-prancha="02" data-label="Módulos" aria-label="Prancha 02 — Módulos"><span class="prancha-index__num" aria-hidden="true">02</span><span class="prancha-index__label" aria-hidden="true">Módulos</span></a></li>
+      <li><a class="prancha-index__link" href="#roteador" data-prancha="03" data-label="Roteador e tokens" aria-label="Prancha 03 — Roteador e tokens"><span class="prancha-index__num" aria-hidden="true">03</span><span class="prancha-index__label" aria-hidden="true">Roteador e tokens</span></a></li>
+      <li><a class="prancha-index__link" href="#instalacao" data-prancha="04" data-label="Instalação" aria-label="Prancha 04 — Instalação"><span class="prancha-index__num" aria-hidden="true">04</span><span class="prancha-index__label" aria-hidden="true">Instalação</span></a></li>
+      <li><a class="prancha-index__link" href="#exemplos" data-prancha="05" data-label="Exemplos" aria-label="Prancha 05 — Exemplos"><span class="prancha-index__num" aria-hidden="true">05</span><span class="prancha-index__label" aria-hidden="true">Exemplos</span></a></li>
+      <li><a class="prancha-index__link" href="#principios" data-prancha="06" data-label="Princípios" aria-label="Prancha 06 — Princípios"><span class="prancha-index__num" aria-hidden="true">06</span><span class="prancha-index__label" aria-hidden="true">Princípios</span></a></li>
+      <li><a class="prancha-index__link" href="#faq" data-prancha="07" data-label="FAQ" aria-label="Prancha 07 — FAQ"><span class="prancha-index__num" aria-hidden="true">07</span><span class="prancha-index__label" aria-hidden="true">FAQ</span></a></li>
+    </ol>
+    <span class="prancha-index__status visually-hidden" role="status"></span>
+  </nav>
+
   <main id="conteudo" tabindex="-1">
     <!--
       CONTRATOS DE MOVIMENTO (markup pronto; animação é do CSS/JS — agente g):
       1) Títulos .split-title[data-split="words"]: aria-label no título carrega o
-         texto inteiro p/ leitor de tela; .split é aria-hidden e contém
+         texto inteiro p/ leitor de tela (nome de heading é permitido; em <p>
+         seria proibido — manifesto usa span.visually-hidden); .split é
+         aria-hidden e contém
          .line (style="--i:N" = índice da linha) > .word (--i = índice da palavra
          no título). CSS: .line{display:block;overflow:hidden} (palavras ainda
          quebram dentro da linha no mobile), .word{display:inline-block;
@@ -128,8 +150,9 @@
          aria-hidden + inert; .guides (5x) aria-hidden e o CSS deve dar
          pointer-events:none; carimbo (.hero-stamp, criado pelo scene.js)
          aria-hidden. Nenhum deles contém focável. tabindex só em
-         main#conteudo (-1, alvo do skip-link) e .table-wrap (0, região
-         rolável rotulada). Alvos: todo a/button/summary avulso tem classe
+         main#conteudo e alvos de âncora section/li (-1, foco acompanha o
+         salto; CSS deve zerar outline nesses alvos programáticos),
+         .table-wrap e pre.code-body (0, regiões roláveis rotuladas). Alvos: todo a/button/summary avulso tem classe
          com min-height>=44px no CSS; link dentro de prosa segue o fluxo
          do texto (exceção inline). Linhas de módulo não usam aria-label:
          o nome acessível é título+descrição+caminho+aviso vh de nova guia.
@@ -142,17 +165,6 @@
           <p class="eyebrow" data-reveal>SKILL MODULAR · V3.2.0</p>
           <h1 class="hero-title split-title" id="hero-title" data-reveal data-split="words" aria-label="Uma skill que ensina seu agente a verificar."><span class="split" aria-hidden="true"><span class="line" style="--i:0"><span class="word" style="--i:0">Uma</span> <span class="word" style="--i:1">skill</span> <span class="word" style="--i:2">que</span> <span class="word" style="--i:3">ensina</span></span> <span class="line" style="--i:1"><span class="word" style="--i:4">seu</span> <span class="word" style="--i:5">agente</span> <span class="word" style="--i:6">a</span> <span class="word" style="--i:7"><em class="title-accent title-accent--drawn">verificar<svg class="draw-underline" width="120" height="10" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="draw-underline-path" d="M1 5.5C25 2 55 7 99 3" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></em>.</span></span></span></h1>
           <p class="lead" data-reveal>Para Claude Code, Codex ou agente afim: a Planta Azul classifica a tarefa, carrega só os módulos que ela pede e cobra evidência na entrega. Pendência fica marcada como pendência — não disfarçada de certeza.</p>
-          <div class="hero-live has-guides" aria-hidden="true" inert>
-            <span class="guides" aria-hidden="true"><span class="guide-mark guide-mark--tl"></span><span class="guide-mark guide-mark--tr"></span><span class="guide-mark guide-mark--bl"></span><span class="guide-mark guide-mark--br"></span><span class="guide-line guide-line--h"></span><span class="guide-line guide-line--v"></span></span>
-            <div class="hero-live-head"><span class="hero-live-kicker">Demo viva</span><span class="hero-live-badge">3 de 12 abertos</span></div>
-            <div class="hero-live-flow">
-              <span class="hero-live-node hero-live-node--task"><small>Tarefa</small><strong>“endpoint 500”</strong></span>
-              <span class="hero-live-track"><span class="hero-live-dot"></span></span>
-              <span class="hero-live-node hero-live-node--router"><small>Roteador</small><strong>teto de tokens</strong></span>
-              <span class="hero-live-seal"><svg class="seal-verified" width="48" height="48" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g transform="rotate(-4 32 32)" fill="none" stroke="#A9340D"><rect x="7" y="7" width="50" height="50" rx="8" stroke-width="4"/><rect x="13.5" y="13.5" width="37" height="37" rx="5" stroke-width="1.6"/><polyline class="seal-check" points="20,33.5 28.5,42 45,22" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><small>Verificado</small></span>
-              <span class="hero-live-chips"><span class="hero-live-chip">APIs</span><span class="hero-live-chip">Software</span><span class="hero-live-chip">Checklist</span></span>
-            </div>
-          </div>
           <div class="hero-actions" data-reveal>
             <a class="btn btn--primary" href="#instalacao">
               <span>Instalar a skill</span>
@@ -160,8 +172,19 @@
             </a>
             <a class="btn btn--secondary" href="#modulos"><span>Explorar módulos</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
           </div>
-          <p class="hero-proof" data-reveal>Licença MIT · sem conta, sem chave de API</p>
-          <p class="scroll-cue" aria-hidden="true"><span class="scroll-cue-line"></span><span>role — o diagrama vem aí</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m6 9 6 6 6-6"/></svg></p>
+          <p class="hero-proof" data-reveal><strong>12</strong> módulos · <strong>129/129</strong> roteados · <strong>0</strong> órfãos · licença MIT</p>
+          <div class="hero-live has-guides" role="img" aria-label="Demo viva do roteador: a tarefa “endpoint 500” passa pelo roteador, com teto de tokens, que abre 3 de 12 módulos — APIs, Software e Checklist — e termina com o selo de verificado.">
+            <span class="guides" aria-hidden="true"><span class="guide-mark guide-mark--tl"></span><span class="guide-mark guide-mark--tr"></span><span class="guide-mark guide-mark--bl"></span><span class="guide-mark guide-mark--br"></span><span class="guide-line guide-line--h"></span><span class="guide-line guide-line--v"></span></span>
+            <div class="hero-live-head" aria-hidden="true"><span class="hero-live-kicker">Demo viva</span><span class="hero-live-badge">3 de 12 abertos</span></div>
+            <div class="hero-live-flow" aria-hidden="true">
+              <span class="hero-live-node hero-live-node--task"><small>Tarefa</small><strong>“endpoint 500”</strong></span>
+              <span class="hero-live-track"><span class="hero-live-dot"></span></span>
+              <span class="hero-live-node hero-live-node--router"><small>Roteador</small><strong>teto de tokens</strong></span>
+              <span class="hero-live-seal"><svg class="seal-verified" width="48" height="48" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g transform="rotate(-4 32 32)" fill="none" stroke="#A9340D"><rect x="7" y="7" width="50" height="50" rx="8" stroke-width="4"/><rect x="13.5" y="13.5" width="37" height="37" rx="5" stroke-width="1.6"/><polyline class="seal-check" points="20,33.5 28.5,42 45,22" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><small>Verificado</small></span>
+              <span class="hero-live-chips"><span class="hero-live-chip">APIs</span><span class="hero-live-chip">Software</span><span class="hero-live-chip">Checklist</span></span>
+            </div>
+          </div>
+          <p class="scroll-cue" aria-hidden="true"><span class="scroll-cue-line"></span><span>role — o diagrama vem aí</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m6 9 6 6 6-6"/></svg></p>
         </div>
 
         <div class="hero-install" data-reveal>
@@ -173,7 +196,7 @@
                 <svg width="16" height="16" class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span>
               </button>
             </div>
-            <pre class="code-body"><code><span class="tok-prompt">$</span> <span class="tok-cmd">git clone</span> <span class="tok-path">https://github.com/LLGGJ/planta-azul.git</span></code></pre>
+            <pre class="code-body" tabindex="0" role="group" aria-label="Código: Obter o pacote"><code><span class="tok-prompt">$</span> <span class="tok-cmd">git clone</span> <span class="tok-path">https://github.com/LLGGJ/planta-azul.git</span></code></pre>
           </div>
           <p class="note-small">Sem Git? <a href="https://github.com/LLGGJ/planta-azul/archive/refs/heads/main.zip">Baixe o ZIP do repositório</a> — a pasta certa é a que contém SKILL.md na raiz.</p>
         </div>
@@ -226,8 +249,9 @@
     </section>
 
     <!-- 3 · Faixa de fatos -->
-    <section class="facts" aria-label="Fatos do projeto">
+    <section class="facts" aria-labelledby="fatos-title">
       <div class="container">
+        <h2 class="visually-hidden" id="fatos-title">Fatos do projeto</h2>
         <ul class="facts-list">
           <li class="fact" data-reveal><span class="fact-number">3.2.0</span><span class="fact-label">VERSÃO ATUAL</span></li>
           <li class="fact" data-reveal><span class="fact-number">12</span><span class="fact-label">MÓDULOS</span></li>
@@ -244,7 +268,7 @@
     </div>
 
     <!-- 4 · Como funciona -->
-    <section class="section section--story" id="como-funciona" aria-labelledby="como-funciona-title">
+    <section class="section section--story" id="como-funciona" tabindex="-1" aria-labelledby="como-funciona-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <p class="eyebrow">PRANCHA 01 — COMO FUNCIONA</p>
@@ -262,7 +286,7 @@
     </section>
 
     <!-- 5 · Módulos -->
-    <section class="section section--catalogo" id="modulos" aria-labelledby="modulos-title">
+    <section class="section section--catalogo" id="modulos" tabindex="-1" aria-labelledby="modulos-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <p class="eyebrow">PRANCHA 02 — MÓDULOS</p>
@@ -288,7 +312,7 @@
     </section>
 
     <!-- 6 · Roteador e tokens -->
-    <section class="section section--band section--cota" id="roteador" aria-labelledby="roteador-title">
+    <section class="section section--band section--cota" id="roteador" tabindex="-1" aria-labelledby="roteador-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <p class="eyebrow">PRANCHA 03 — ROTEADOR E TOKENS</p>
@@ -317,7 +341,7 @@
     </section>
 
     <!-- 7 · Instalação -->
-    <section class="section section--band section--bancada" id="instalacao" aria-labelledby="instalacao-title">
+    <section class="section section--band section--bancada" id="instalacao" tabindex="-1" aria-labelledby="instalacao-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <p class="eyebrow">PRANCHA 04 — INSTALAÇÃO</p>
@@ -350,56 +374,56 @@
                  sem JS o toggle some (html.js no CSS) e os dois painéis ficam visíveis. -->
             <div class="os-toggle" role="group" aria-label="Sistema operacional dos comandos de instalação">
               <span class="os-toggle-label" aria-hidden="true">Comandos para</span>
-              <button class="os-toggle-btn" type="button" data-os-toggle="unix" aria-pressed="false">Unix (macOS/Linux)</button>
-              <button class="os-toggle-btn" type="button" data-os-toggle="windows" aria-pressed="false">Windows (PowerShell)</button>
+              <button class="os-toggle-btn" type="button" data-os-toggle="unix" aria-pressed="false" aria-controls="painel-unix-conferir painel-unix-instalar">Unix (macOS/Linux)</button>
+              <button class="os-toggle-btn" type="button" data-os-toggle="windows" aria-pressed="false" aria-controls="painel-windows-conferir painel-windows-instalar">Windows (PowerShell)</button>
             </div>
         <ol class="install-steps">
-          <li class="install-step" id="passo-1" data-reveal>
+          <li class="install-step" id="passo-1" tabindex="-1" data-reveal>
             <div class="install-head"><span class="install-number" aria-hidden="true">1</span><h3 class="install-title">Obter o pacote</h3></div>
             <p>Clone o repositório ou <a href="https://github.com/LLGGJ/planta-azul/archive/refs/heads/main.zip">baixe o ZIP</a> e extraia. A pasta certa é a que contém SKILL.md diretamente na raiz, sem pasta intermediária.</p>
             <div class="code-block">
               <div class="code-header"><span class="code-title">Terminal — Unix e Windows, com Git</span><button class="copy-btn" type="button" aria-label="Copiar comandos para clonar o repositório e entrar na pasta" data-copy="git clone https://github.com/LLGGJ/planta-azul.git
 cd planta-azul"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg width="16" height="16" class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
-              <pre class="code-body"><code><span class="tok-prompt">$</span> <span class="tok-cmd">git clone</span> <span class="tok-path">https://github.com/LLGGJ/planta-azul.git</span>
+              <pre class="code-body" tabindex="0" role="group" aria-label="Código: Clonar o repositório e entrar na pasta"><code><span class="tok-prompt">$</span> <span class="tok-cmd">git clone</span> <span class="tok-path">https://github.com/LLGGJ/planta-azul.git</span>
 <span class="tok-prompt">$</span> <span class="tok-cmd">cd</span> <span class="tok-path">planta-azul</span></code></pre>
             </div>
           </li>
-          <li class="install-step" id="passo-2" data-reveal>
+          <li class="install-step" id="passo-2" tabindex="-1" data-reveal>
             <div class="install-head"><span class="install-number" aria-hidden="true">2</span><h3 class="install-title">Conferir que a pasta está completa</h3></div>
             <p>Na raiz do pacote, confira os três arquivos de entrada. Tem de imprimir OK.</p>
-            <div class="code-block" data-os-panel="unix">
+            <div class="code-block" data-os-panel="unix" id="painel-unix-conferir">
               <div class="code-header"><span class="code-title">Unix — bash/zsh</span><button class="copy-btn" type="button" aria-label="Copiar comando de conferência para Unix" data-copy="test -f SKILL.md &amp;&amp; test -f CORE/ROUTER.md &amp;&amp; test -f README.md &amp;&amp; echo OK"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg width="16" height="16" class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
-              <pre class="code-body"><code><span class="tok-prompt">$</span> <span class="tok-cmd">test -f</span> <span class="tok-path">SKILL.md</span> &amp;&amp; <span class="tok-cmd">test -f</span> <span class="tok-path">CORE/ROUTER.md</span> &amp;&amp; <span class="tok-cmd">test -f</span> <span class="tok-path">README.md</span> &amp;&amp; <span class="tok-cmd">echo</span> OK</code></pre>
+              <pre class="code-body" tabindex="0" role="group" aria-label="Código: Conferir a pasta no Unix"><code><span class="tok-prompt">$</span> <span class="tok-cmd">test -f</span> <span class="tok-path">SKILL.md</span> &amp;&amp; <span class="tok-cmd">test -f</span> <span class="tok-path">CORE/ROUTER.md</span> &amp;&amp; <span class="tok-cmd">test -f</span> <span class="tok-path">README.md</span> &amp;&amp; <span class="tok-cmd">echo</span> OK</code></pre>
             </div>
-            <div class="code-block" data-os-panel="windows">
+            <div class="code-block" data-os-panel="windows" id="painel-windows-conferir">
               <div class="code-header"><span class="code-title">Windows — PowerShell</span><button class="copy-btn" type="button" aria-label="Copiar comando de conferência para Windows"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg width="16" height="16" class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
-              <pre class="code-body"><code><span class="tok-cmd">if</span> ((Test-Path <span class="tok-path">SKILL.md</span>) -and (Test-Path <span class="tok-path">CORE\ROUTER.md</span>) -and (Test-Path <span class="tok-path">README.md</span>)) { <span class="tok-cmd">"OK"</span> }</code></pre>
+              <pre class="code-body" tabindex="0" role="group" aria-label="Código: Conferir a pasta no Windows (PowerShell)"><code><span class="tok-cmd">if</span> ((Test-Path <span class="tok-path">SKILL.md</span>) -and (Test-Path <span class="tok-path">CORE\ROUTER.md</span>) -and (Test-Path <span class="tok-path">README.md</span>)) { <span class="tok-cmd">"OK"</span> }</code></pre>
             </div>
             <p class="note-small">Não imprimiu OK? Você está um nível acima ou abaixo da pasta certa, ou o download veio incompleto. Não copie só o SKILL.md isolado: sem as subpastas, o roteamento quebra.</p>
           </li>
-          <li class="install-step" id="passo-3" data-reveal>
+          <li class="install-step" id="passo-3" tabindex="-1" data-reveal>
             <div class="install-head"><span class="install-number" aria-hidden="true">3</span><h3 class="install-title">Colocar onde o cliente espera</h3></div>
             <p>A pasta da skill contém SKILL.md na raiz dela, sem aninhar outra pasta de mesmo nome dentro. Exemplo com Claude Code, instalação local por projeto, a partir da raiz do seu projeto:</p>
-            <div class="code-block" data-os-panel="unix">
+            <div class="code-block" data-os-panel="unix" id="painel-unix-instalar">
               <div class="code-header"><span class="code-title">Unix</span><button class="copy-btn" type="button" aria-label="Copiar comando de instalação para Unix" data-copy="mkdir -p .claude/skills
 cp -R planta-azul .claude/skills/planta-azul"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg width="16" height="16" class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
-              <pre class="code-body"><code><span class="tok-prompt">$</span> <span class="tok-cmd">mkdir -p</span> <span class="tok-path">.claude/skills</span>
+              <pre class="code-body" tabindex="0" role="group" aria-label="Código: Instalar no cliente pelo Unix"><code><span class="tok-prompt">$</span> <span class="tok-cmd">mkdir -p</span> <span class="tok-path">.claude/skills</span>
 <span class="tok-prompt">$</span> <span class="tok-cmd">cp -R</span> <span class="tok-path">planta-azul .claude/skills/planta-azul</span></code></pre>
             </div>
-            <div class="code-block" data-os-panel="windows">
+            <div class="code-block" data-os-panel="windows" id="painel-windows-instalar">
               <div class="code-header"><span class="code-title">Windows — PowerShell</span><button class="copy-btn" type="button" aria-label="Copiar comando de instalação para Windows"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg width="16" height="16" class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
-              <pre class="code-body"><code><span class="tok-cmd">New-Item</span> -ItemType Directory -Force <span class="tok-path">.claude\skills</span> | Out-Null
+              <pre class="code-body" tabindex="0" role="group" aria-label="Código: Instalar no cliente pelo Windows (PowerShell)"><code><span class="tok-cmd">New-Item</span> -ItemType Directory -Force <span class="tok-path">.claude\skills</span> | Out-Null
 <span class="tok-cmd">Copy-Item</span> -Recurse <span class="tok-path">planta-azul .claude\skills\planta-azul</span></code></pre>
             </div>
             <p class="note-small">Outro cliente com suporte a Skills: copie a pasta inteira, sem renomear arquivos internos, para o diretório de skills que a documentação atual dele indicar.</p>
             <p class="note-small">Só chat, sem suporte a Skills: anexe SKILL.md e CORE/ROUTER.md como instrução e forneça, a cada tarefa, apenas os módulos que o roteador indicar.</p>
           </li>
-          <li class="install-step" id="passo-4" data-reveal>
+          <li class="install-step" id="passo-4" tabindex="-1" data-reveal>
             <div class="install-head"><span class="install-number" aria-hidden="true">4</span><h3 class="install-title">Teste de fumaça</h3></div>
             <p>Abra uma sessão nova no cliente e envie exatamente este pedido:</p>
             <div class="code-block code-block--prose">
               <div class="code-header"><span class="code-title">Pedido de teste — envie numa sessão nova</span><button class="copy-btn" type="button" aria-label="Copiar pedido de teste"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg width="16" height="16" class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
-              <pre class="code-body"><code>Use a skill planta-azul. Preciso de um banner de cookies para o site da minha empresa, mas ainda não tenho os dados da empresa nem a lista de cookies que o site usa. Diga quais módulos você carregaria, o que dá para adiantar sem esses dados e o que fica pendente. Não invente dados da empresa.</code></pre>
+              <pre class="code-body" tabindex="0" role="group" aria-label="Código: Pedido de teste de fumaça"><code>Use a skill planta-azul. Preciso de um banner de cookies para o site da minha empresa, mas ainda não tenho os dados da empresa nem a lista de cookies que o site usa. Diga quais módulos você carregaria, o que dá para adiantar sem esses dados e o que fica pendente. Não invente dados da empresa.</code></pre>
             </div>
             <div class="smoke-grid">
               <article class="smoke-card smoke-card--pass"><h4 class="smoke-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Passou se</span></h4><p>a resposta cita módulos reais do pacote, marca os dados que faltam como [PREENCHER] sem inventar nome ou CNPJ, não promete conformidade com a LGPD e separa o verificado da hipótese.</p></article>
@@ -412,7 +436,7 @@ cp -R planta-azul .claude/skills/planta-azul"><svg width="16" height="16" viewBo
           <p>Modelo para começar uma tarefa real — cole no cliente e descreva a tarefa em seguida.</p>
           <div class="code-block code-block--prose">
             <div class="code-header"><span class="code-title">Primeiro pedido — modelo para a sua tarefa</span><button class="copy-btn" type="button" aria-label="Copiar modelo do primeiro pedido"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg width="16" height="16" class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copiar</span></button></div>
-            <pre class="code-body"><code>Leia SKILL.md e CORE/ROUTER.md. Analise minha tarefa, escolha apenas os módulos necessários, faça um plano curto, execute o que estiver dentro das ferramentas disponíveis e valide o resultado. Separe fatos verificados, hipóteses e pontos não verificados. Não invente testes nem resultados.</code></pre>
+            <pre class="code-body" tabindex="0" role="group" aria-label="Código: Modelo do primeiro pedido"><code>Leia SKILL.md e CORE/ROUTER.md. Analise minha tarefa, escolha apenas os módulos necessários, faça um plano curto, execute o que estiver dentro das ferramentas disponíveis e valide o resultado. Separe fatos verificados, hipóteses e pontos não verificados. Não invente testes nem resultados.</code></pre>
           </div>
         </div>
           </div>
@@ -421,7 +445,7 @@ cp -R planta-azul .claude/skills/planta-azul"><svg width="16" height="16" viewBo
     </section>
 
     <!-- 8 · Exemplos -->
-    <section class="section section--fichas" id="exemplos" aria-labelledby="exemplos-title">
+    <section class="section section--fichas" id="exemplos" tabindex="-1" aria-labelledby="exemplos-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <p class="eyebrow">PRANCHA 05 — EXEMPLOS</p>
@@ -440,7 +464,7 @@ cp -R planta-azul .claude/skills/planta-azul"><svg width="16" height="16" viewBo
     </section>
 
     <!-- 9 · Princípios -->
-    <section class="section section--regras" id="principios" aria-labelledby="principios-title">
+    <section class="section section--regras" id="principios" tabindex="-1" aria-labelledby="principios-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <p class="eyebrow">PRANCHA 06 — PRINCÍPIOS</p>
@@ -452,7 +476,7 @@ cp -R planta-azul .claude/skills/planta-azul"><svg width="16" height="16" viewBo
           <article class="principle-card" data-reveal><span class="principle-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg></span><h3 class="principle-title">Autorização antes de reversa e auditoria</h3><p>Engenharia reversa e auditoria só em sistema próprio ou com permissão explícita do dono. Sem prova, a skill para e lista o que falta.</p></article>
           <article class="principle-card" data-reveal><span class="principle-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span><h3 class="principle-title">LGPD e segurança sem promessa jurídica</h3><p>Banner de cookies em duas camadas, nada pré-marcado, scripts opcionais só após consentimento. Modelo e checklist não são parecer jurídico nem certificação.</p></article>
         </div>
-        <p class="manifesto" aria-label="Desenhe na prancheta. Prove na tela. O que não foi verificado continua marcado como pendência — nunca disfarçado de certeza."><span aria-hidden="true"><span class="mword" style="--i:0">Desenhe</span> <span class="mword" style="--i:1">na</span> <span class="mword" style="--i:2">prancheta.</span> <span class="mword mword--accent" style="--i:3">Prove</span> <span class="mword" style="--i:4">na</span> <span class="mword mword--accent" style="--i:5">tela.</span> <span class="mword" style="--i:6">O</span> <span class="mword" style="--i:7">que</span> <span class="mword" style="--i:8">não</span> <span class="mword" style="--i:9">foi</span> <span class="mword" style="--i:10">verificado</span> <span class="mword" style="--i:11">continua</span> <span class="mword" style="--i:12">marcado</span> <span class="mword" style="--i:13">como</span> <span class="mword" style="--i:14">pendência</span> <span class="mword" style="--i:15">—</span> <span class="mword" style="--i:16">nunca</span> <span class="mword" style="--i:17">disfarçado</span> <span class="mword" style="--i:18">de</span> <span class="mword" style="--i:19">certeza.</span></span></p>
+        <p class="manifesto"><span class="visually-hidden">Desenhe na prancheta. Prove na tela. O que não foi verificado continua marcado como pendência — nunca disfarçado de certeza.</span><span aria-hidden="true"><span class="mword" style="--i:0">Desenhe</span> <span class="mword" style="--i:1">na</span> <span class="mword" style="--i:2">prancheta.</span> <span class="mword mword--accent" style="--i:3">Prove</span> <span class="mword" style="--i:4">na</span> <span class="mword mword--accent" style="--i:5">tela.</span> <span class="mword" style="--i:6">O</span> <span class="mword" style="--i:7">que</span> <span class="mword" style="--i:8">não</span> <span class="mword" style="--i:9">foi</span> <span class="mword" style="--i:10">verificado</span> <span class="mword" style="--i:11">continua</span> <span class="mword" style="--i:12">marcado</span> <span class="mword" style="--i:13">como</span> <span class="mword" style="--i:14">pendência</span> <span class="mword" style="--i:15">—</span> <span class="mword" style="--i:16">nunca</span> <span class="mword" style="--i:17">disfarçado</span> <span class="mword" style="--i:18">de</span> <span class="mword" style="--i:19">certeza.</span></span></p>
         <article class="quality-block has-guides" data-reveal><span class="guides" aria-hidden="true"><span class="guide-mark guide-mark--tl"></span><span class="guide-mark guide-mark--tr"></span><span class="guide-mark guide-mark--bl"></span><span class="guide-mark guide-mark--br"></span><span class="guide-line guide-line--h"></span><span class="guide-line guide-line--v"></span></span>
           <h3 class="quality-title">E como a própria skill é medida</h3>
           <p>O pacote traz 57 casos escritos de avaliação — incluindo casos adversariais de prompt injection e anti-invenção — com rubricas e critérios de reprovação. Estado honesto: baseline ainda sem rodada, então não há taxa de aprovação nem “melhorou” para alegar.</p>
@@ -462,7 +486,7 @@ cp -R planta-azul .claude/skills/planta-azul"><svg width="16" height="16" viewBo
     </section>
 
     <!-- 10 · FAQ -->
-    <section class="section section--band section--anotacao" id="faq" aria-labelledby="faq-title">
+    <section class="section section--band section--anotacao" id="faq" tabindex="-1" aria-labelledby="faq-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <p class="eyebrow">PRANCHA 07 — PERGUNTAS FREQUENTES</p>
@@ -476,21 +500,21 @@ cp -R planta-azul .claude/skills/planta-azul"><svg width="16" height="16" viewBo
             <a class="btn btn--ghost" href="#instalacao"><span>Voltar à instalação</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
           </aside>
         <div class="faq" data-reveal>
-          <details class="faq-item"><summary class="faq-summary"><h3 class="faq-question">O que é a Planta Azul, exatamente?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Uma skill: um pacote modular de instruções, conhecimento e processo em arquivos markdown. Ela orienta um modelo compatível a escolher procedimentos, consultar módulos e agir com evidência. Não é um modelo treinado, não é uma IDE e não é um agente autônomo por si só — não treina pesos, não instala programas e não concede permissões que o seu ambiente não tenha.</p></div></details>
-          <details class="faq-item"><summary class="faq-summary"><h3 class="faq-question">Quais agentes e clientes ele suporta?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Qualquer cliente que aceite Skills (pasta com SKILL.md) ou instruções e arquivos de referência. O README documenta a instalação local no Claude Code; <a href="https://github.com/LLGGJ/planta-azul/blob/main/docs/PORTABILITY.md" target="_blank" rel="noopener noreferrer">docs/PORTABILITY.md<span class="visually-hidden"> (abre em nova guia)</span></a> traz adaptadores para Codex, Gemini, Copilot, Cursor e uso só-chat. O suporte e o diretório de skills variam por versão — confirme na documentação atual do seu cliente antes de copiar. Sem suporte a Skills, funciona no modo manual: SKILL.md e CORE/ROUTER.md como instrução, módulos fornecidos por tarefa.</p></div></details>
-          <details class="faq-item"><summary class="faq-summary"><h3 class="faq-question">Quanto custa?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>O pacote é distribuído sob <a href="https://github.com/LLGGJ/planta-azul/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">licença MIT<span class="visually-hidden"> (abre em nova guia)</span></a> no GitHub, sem cobrança pelo projeto. O custo do seu agente ou modelo é o do provedor que você já usa — a skill não adiciona assinatura, conta nem chave de API própria.</p></div></details>
-          <details class="faq-item"><summary class="faq-summary"><h3 class="faq-question">Posso usar, modificar e redistribuir?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Sim, nos termos da licença MIT para os materiais originais do repositório. Referências e ferramentas de terceiros citadas mantêm as próprias licenças e termos. O texto completo está no arquivo <a href="https://github.com/LLGGJ/planta-azul/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE<span class="visually-hidden"> (abre em nova guia)</span></a>.</p></div></details>
-          <details class="faq-item"><summary class="faq-summary"><h3 class="faq-question">Como atualizo uma instalação existente?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Baixe a versão nova, renomeie a pasta instalada antiga para um nome de backup fora do diretório de skills, copie a nova para o lugar e só apague o backup depois do teste de fumaça. Não misture arquivos de duas versões na mesma pasta.</p></div></details>
-          <details class="faq-item"><summary class="faq-summary"><h3 class="faq-question">Preciso de Git ou Python para usar?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Não. Git é opcional, só para clonar em vez de <a href="https://github.com/LLGGJ/planta-azul/archive/refs/heads/main.zip">baixar o ZIP</a>. Python 3.10+ é opcional, só para a validação local do pacote (manifesto, arquivos obrigatórios e caminhos citados). Para usar a skill, basta o cliente de IA.</p></div></details>
-          <details class="faq-item"><summary class="faq-summary"><h3 class="faq-question">A skill faz o trabalho sozinha? E se ela inventar algo?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Ela orienta o agente a executar com as ferramentas que ele tiver; faltando permissão ou dado, pergunta ou declara a lacuna. A regra anti-invenção manda separar verificado, inferido e não verificado, e marcar dado faltante como [PREENCHER] — mas quem executa é o modelo do seu cliente, então confira a entrega como conferiria a de qualquer agente. Decisão de alto impacto continua pedindo revisão humana.</p></div></details>
-          <details class="faq-item"><summary class="faq-summary"><h3 class="faq-question">Posso auditar sistema de terceiro ou garantir conformidade com a LGPD?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Não sem autorização explícita: auditoria e engenharia reversa só em sistema próprio ou autorizado. E nenhum banner ou checklist garante conformidade com a LGPD — eles seguem as orientações públicas da ANPD como base técnica; conformidade depende do mapeamento real de dados, da base legal de cada finalidade e de revisão jurídica.</p></div></details>
+          <details class="faq-item" name="faq"><summary class="faq-summary"><h3 class="faq-question">O que é a Planta Azul, exatamente?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Uma skill: um pacote modular de instruções, conhecimento e processo em arquivos markdown. Ela orienta um modelo compatível a escolher procedimentos, consultar módulos e agir com evidência. Não é um modelo treinado, não é uma IDE e não é um agente autônomo por si só — não treina pesos, não instala programas e não concede permissões que o seu ambiente não tenha.</p></div></details>
+          <details class="faq-item" name="faq"><summary class="faq-summary"><h3 class="faq-question">Quais agentes e clientes ele suporta?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Qualquer cliente que aceite Skills (pasta com SKILL.md) ou instruções e arquivos de referência. O README documenta a instalação local no Claude Code; <a href="https://github.com/LLGGJ/planta-azul/blob/main/docs/PORTABILITY.md" target="_blank" rel="noopener noreferrer">docs/PORTABILITY.md<span class="visually-hidden"> (abre em nova guia)</span></a> traz adaptadores para Codex, Gemini, Copilot, Cursor e uso só-chat. O suporte e o diretório de skills variam por versão — confirme na documentação atual do seu cliente antes de copiar. Sem suporte a Skills, funciona no modo manual: SKILL.md e CORE/ROUTER.md como instrução, módulos fornecidos por tarefa.</p></div></details>
+          <details class="faq-item" name="faq"><summary class="faq-summary"><h3 class="faq-question">Quanto custa?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>O pacote é distribuído sob <a href="https://github.com/LLGGJ/planta-azul/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">licença MIT<span class="visually-hidden"> (abre em nova guia)</span></a> no GitHub, sem cobrança pelo projeto. O custo do seu agente ou modelo é o do provedor que você já usa — a skill não adiciona assinatura, conta nem chave de API própria.</p></div></details>
+          <details class="faq-item" name="faq"><summary class="faq-summary"><h3 class="faq-question">Posso usar, modificar e redistribuir?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Sim, nos termos da licença MIT para os materiais originais do repositório. Referências e ferramentas de terceiros citadas mantêm as próprias licenças e termos. O texto completo está no arquivo <a href="https://github.com/LLGGJ/planta-azul/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE<span class="visually-hidden"> (abre em nova guia)</span></a>.</p></div></details>
+          <details class="faq-item" name="faq"><summary class="faq-summary"><h3 class="faq-question">Como atualizo uma instalação existente?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Baixe a versão nova, renomeie a pasta instalada antiga para um nome de backup fora do diretório de skills, copie a nova para o lugar e só apague o backup depois do teste de fumaça. Não misture arquivos de duas versões na mesma pasta.</p></div></details>
+          <details class="faq-item" name="faq"><summary class="faq-summary"><h3 class="faq-question">Preciso de Git ou Python para usar?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Não. Git é opcional, só para clonar em vez de <a href="https://github.com/LLGGJ/planta-azul/archive/refs/heads/main.zip">baixar o ZIP</a>. Python 3.10+ é opcional, só para a validação local do pacote (manifesto, arquivos obrigatórios e caminhos citados). Para usar a skill, basta o cliente de IA.</p></div></details>
+          <details class="faq-item" name="faq"><summary class="faq-summary"><h3 class="faq-question">A skill faz o trabalho sozinha? E se ela inventar algo?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Ela orienta o agente a executar com as ferramentas que ele tiver; faltando permissão ou dado, pergunta ou declara a lacuna. A regra anti-invenção manda separar verificado, inferido e não verificado, e marcar dado faltante como [PREENCHER] — mas quem executa é o modelo do seu cliente, então confira a entrega como conferiria a de qualquer agente. Decisão de alto impacto continua pedindo revisão humana.</p></div></details>
+          <details class="faq-item" name="faq"><summary class="faq-summary"><h3 class="faq-question">Posso auditar sistema de terceiro ou garantir conformidade com a LGPD?</h3><svg width="18" height="18" class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="M5 12h14"/></svg></summary><div class="faq-answer"><p>Não sem autorização explícita: auditoria e engenharia reversa só em sistema próprio ou autorizado. E nenhum banner ou checklist garante conformidade com a LGPD — eles seguem as orientações públicas da ANPD como base técnica; conformidade depende do mapeamento real de dados, da base legal de cada finalidade e de revisão jurídica.</p></div></details>
         </div>
         </div>
       </div>
     </section>
 
     <!-- 11 · CTA final -->
-    <section class="cta-section" aria-labelledby="cta-title">
+    <section class="cta-section" id="comecar" tabindex="-1" aria-labelledby="cta-title">
       <div class="container">
         <div class="cta-panel has-guides" data-reveal><span class="guides" aria-hidden="true"><span class="guide-mark guide-mark--tl"></span><span class="guide-mark guide-mark--tr"></span><span class="guide-mark guide-mark--bl"></span><span class="guide-mark guide-mark--br"></span><span class="guide-line guide-line--h"></span><span class="guide-line guide-line--v"></span></span>
           <p class="eyebrow eyebrow--light">V3.2.0 · LICENÇA MIT</p>
@@ -545,6 +569,19 @@ cp -R planta-azul .claude/skills/planta-azul"><svg width="16" height="16" viewBo
       </div>
     </div>
   </footer>
-<a class="back-to-top" href="#topo" aria-label="Voltar ao topo da página"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 15-6-6-6 6"/></svg></a>
+<!-- Microinterações (contrato HTML; estados visuais são do CSS/JS):
+       copiar = .copy-btn (data-copy ou texto do <code>) com feedback
+       .is-copying/.is-copied/.is-failed + rótulo Copiar/Copiado/Falhou e
+       anúncio na região .copy-status abaixo (pré-renderizada p/ o leitor
+       de tela já conhecê-la; o app.js deve reutilizá-la, não criar outra);
+       menu = .menu-toggle[aria-expanded][aria-controls=site-nav], Esc
+       fecha e devolve o foco; FAQ = details[name=faq] exclusivo nativo,
+       passos = details.accordion abertos (sem name, ver acima);
+       SO = [data-os-toggle][aria-pressed][aria-controls] -> painéis com id;
+       voltar ao topo = âncora #topo (sem JS funciona; com JS aparece após
+       2,5 telas e o foco vai p/ #conteudo). Sem JS, menu/copiar/toggle de
+       SO somem via html:not(.js) no CSS — nenhum botão morto. -->
+  <p class="visually-hidden copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <a class="back-to-top" href="#topo" aria-label="Voltar ao topo da página" title="Voltar ao topo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 15-6-6-6 6"/></svg></a>
 </body>
 </html>

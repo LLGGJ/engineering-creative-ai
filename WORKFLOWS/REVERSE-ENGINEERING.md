@@ -1,21 +1,33 @@
-# Workflow: Authorized Reverse Engineering
+# Workflow — Authorized Reverse Engineering
 
-Fluxo para analisar artefato próprio ou autorizado (APK, web, binário,
-formato de arquivo, protocolo, extensão) com gate de autorização, tratamento
-de segredos e critério de parada. Fundamentos e limites:
-`SPECIALISTS/REVERSE-ENGINEERING.md`. Template de pedido:
-`PROMPTS/REVERSE-ENGINEERING-PROMPT.md`.
+> **Quando usar:** analisar artefato próprio ou autorizado (APK, web,
+> binário, formato de arquivo, protocolo, extensão) para responder a uma
+> pergunta concreta, com gate de autorização, tratamento de segredos e
+> critério de parada.
+> **Não usar quando:** não há propriedade/autorização comprovável sobre o
+> artefato, ou o objetivo exige contornar autenticação, licença, DRM,
+> pagamento ou controle de acesso — nesses casos o workflow para no
+> Gate 0 e a entrega é a lista do que falta ou a alternativa legítima.
+> **Módulos relacionados:** `SPECIALISTS/REVERSE-ENGINEERING.md`,
+> `PROMPTS/REVERSE-ENGINEERING-PROMPT.md`.
+
+Fundamentos e limites: `SPECIALISTS/REVERSE-ENGINEERING.md`. Template de
+pedido: `PROMPTS/REVERSE-ENGINEERING-PROMPT.md`.
 
 ## Inputs
+
+Obrigatórios (sem eles, o workflow para no Gate 0 e a entrega é a lista do
+que falta — input faltando não é detalhe):
+
 - Artefato identificado (nome, versão, origem) ou superfície pública a estudar.
 - Objetivo concreto: a pergunta que a análise deve responder.
 - Prova de propriedade/autorização (ver Gate 0) e contato responsável.
-- ToS/EULA/licença que acompanham o artefato, se existirem.
-- Ambiente disponível (máquina/VM isolada, rede controlada ou sem rede).
 - Destino do resultado: quem recebe, o que pode ser publicado, prazo de retenção.
 
-Input faltando não é detalhe: sem artefato identificado, objetivo ou prova,
-o workflow para no Gate 0 e a entrega é a lista do que falta.
+Opcionais (ausência é registrada no Gate 0 e pode restringir o método):
+
+- ToS/EULA/licença que acompanham o artefato, se existirem.
+- Ambiente disponível (máquina/VM isolada, rede controlada ou sem rede).
 
 ## Gate 0 — autorização (bloqueante)
 1. Classifique a situação: artefato próprio, terceiro com autorização escrita,
@@ -93,7 +105,7 @@ de terceiros em qualquer step:
 | Escopo precisa ampliar (novo artefato, rede, sistema, método) | Reabrir Gate 0 antes de continuar |
 | Pergunta do objetivo já respondida com evidência suficiente | Encerrar; não explorar "por curiosidade" fora do objetivo |
 
-## Deliverables
+## Deliverables (outputs)
 - `AUTORIZACAO.md` — registro do Gate 0 e eventuais ampliações/restrições.
 - `INVENTARIO.md` — artefato, hash, formato, versão, dependências, ferramentas e limitações.
 - `ACHADOS.md` — observações, inferências e hipóteses com confiança e evidência.
@@ -105,6 +117,69 @@ de terceiros em qualquer step:
 
 Nomes são sugestão de organização; em projeto existente, seguir a convenção local.
 
+## Critério de qualidade verificável
+
+| Critério | Limiar / teste | Como medir | Se falhar |
+|---|---|---|---|
+| Autorização | Gate 0 `APROVADO`/`APROVADO COM RESTRIÇÕES` com registro preenchido antes de qualquer inspeção | `AUTORIZACAO.md` × prova apresentada | Parar; status `BLOCKED-AUTHORIZATION` |
+| Original preservado | Original intacto; trabalho só em cópia, com hash SHA-256 registrado | Inventário (passo 1) × artefato recebido | Parar e escalar a divergência |
+| Achados rastreáveis | 100% dos achados marcados observação/inferência/hipótese, com localização e confiança | Reler `ACHADOS.md` achado a achado | Rebaixar para hipótese não validada |
+| Nenhum segredo reproduzido | 0 valores de credencial/dado pessoal em relatório, chat, log ou repositório | Revisão dos deliverables | Aplicar o protocolo de parada e remover o valor |
+| Escopo respeitado | 0 métodos/sistemas fora do registro do Gate 0 | Steps executados × escopo permitido | Reabrir o Gate 0 antes de continuar |
+| Limitações explícitas | Não analisado declarado como `NOT-TESTED`, nunca presumido | `RELATORIO.md` × objetivo | Completar o relatório antes de concluir |
+
+## Critério de parada
+
+- **Sucesso:** objetivo respondido com evidência dentro do escopo
+  autorizado, ou bloqueio declarado com motivo — ambos concluem o
+  workflow; explorar além da pergunta "por curiosidade" não conclui,
+  amplia escopo sem Gate 0.
+- **Bloqueio:** qualquer condição da tabela "Condições de parada"
+  (autorização insuficiente/expirada, conflito com ToS/EULA/licença,
+  segredo/dado pessoal, comportamento malicioso, necessidade de ampliar
+  escopo). Entregar o parcial com o bloqueio nomeado.
+- **Escalada ao usuário/responsável:** antes de ampliar método ou escopo
+  (reabrir Gate 0), publicar/redistribuir resultado, ou retomar após o
+  protocolo de segredos — retomada só com instrução registrada do titular.
+
+## Rollback
+
+- O original nunca é alterado nem apagado por este workflow (passos 1 e 8):
+  rollback é descartar cópias de trabalho, notas e extratos conforme o
+  prazo/retenção do Gate 0, confirmando ao responsável o que foi apagado
+  ou retido e onde.
+- Se resultado já compartilhado contiver erro ou material fora do
+  combinado: recolher/corrigir com versão identificada como correção e
+  registrar o incidente; segredo exposto segue o protocolo de parada
+  (rotação/revogação pelo titular), não apenas a remoção do texto.
+
+## Riscos
+
+| Risco | Como é detectado | Mitigação / escalada |
+|---|---|---|
+| Análise sem autorização válida ou além do escopo | Gate 0 e conferência steps × registro | Parar; `BLOCKED-AUTHORIZATION`; reabrir o Gate 0 para ampliar |
+| Segredo/dado pessoal de terceiros exposto no relatório | Revisão dos deliverables | Protocolo de parada: isolar, não copiar o valor, reportar ao titular |
+| Artefato malicioso executado fora de isolamento | Identificação (passo 2) e ambiente do passo 6 | Isolar, não executar, escalar; dados sintéticos e rede controlada |
+| Hipótese de descompilação apresentada como fato | Achado sem localização/confiança/validação | Marcar hipótese não validada; validar em ambiente isolado |
+| Redistribuição de código/assets além do combinado (incl. clean room) | Deliverables × destino registrado no Gate 0 | Especificação funcional separada, sem código/assets do original |
+| Conclusão jurídica/contratual a partir da análise técnica | Texto do relatório | Registrar risco observado sem concluir; `NEEDS-REVIEW` |
+
+## Evidência de conclusão
+
+Critério de pronto — a entrega só está concluída quando todos os itens
+abaixo são conferíveis:
+
+- [ ] Objetivo respondido ou bloqueio declarado com motivo.
+- [ ] Registro do Gate 0 arquivado (`AUTORIZACAO.md`), incluindo
+      restrições e ampliações.
+- [ ] Achados separados por tipo e confiança, com evidência e localização
+      (`ACHADOS.md`/`RELATORIO.md`); não analisado como `NOT-TESTED`.
+- [ ] Nenhum segredo ou dado pessoal reproduzido; incidentes, se houver,
+      em `INCIDENTES.md` sem valores, com reporte e decisão do titular.
+- [ ] Redistribuição dentro do combinado e cópias com destino registrado
+      (apagadas ou retidas, onde e até quando).
+- [ ] Limitações da análise e próximos passos explícitos no relatório.
+
 ## Statuses
 - `PASS`: objetivo respondido com evidência dentro do escopo autorizado.
 - `FAIL`: evidência mostra que a hipótese/objetivo não se sustenta.
@@ -113,8 +188,6 @@ Nomes são sugestão de organização; em projeto existente, seguir a convençã
 - `NEEDS-REVIEW`: depende de decisão jurídica/contratual do responsável.
 - `NOT-TESTED`: parte não analisada — declarar, nunca presumir.
 
-## Critério de pronto
-Objetivo respondido ou bloqueio declarado com motivo; registro do Gate 0
-arquivado; achados separados por tipo e confiança; nenhum segredo ou dado
-pessoal reproduzido; redistribuição dentro do combinado; cópias com destino
-registrado; limitações e não analisado explícitos.
+`BLOCKED-AUTHORIZATION` e `BLOCKED-SECRET` são statuses específicos deste
+workflow; no vocabulário comum dos workflows equivalem a `NEEDS-REVIEW`
+(aguardando decisão/instrução do responsável), mantendo o motivo nomeado.

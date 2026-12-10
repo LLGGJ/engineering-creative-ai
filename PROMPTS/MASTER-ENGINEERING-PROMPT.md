@@ -49,3 +49,34 @@ dos testes, limitações, lacunas restantes e próximos passos.
 - Fatos, hipóteses e lacunas `{{PENDENTE: ...}}` separados no
   relatório.
 - Escopo mínimo: sem mudanças alheias ao objetivo.
+
+### Critérios de saída
+
+- **Pronto:** objetivo demonstrado por evidência (teste/medição) e
+  relatório completo (resumo, arquivos, comandos, resultados,
+  limitações, lacunas, próximos passos).
+- **Parcial com lacunas:** parte do objetivo entregue; o restante
+  listado como `{{PENDENTE: ...}}` ou bloqueio nomeado, sem ser
+  apresentado como feito.
+- **Parar e escalar:** autorização insuficiente para a próxima etapa,
+  risco de perda de dados ou objetivo contraditório — parar antes da
+  operação, não depois.
+
+## Exemplo preenchido (fictício — não copiar para entrega real)
+
+```text
+Objetivo: corrigir a exportação de relatório que falha com lista vazia
+(fictício). Ambiente: repositório do projeto, branch de trabalho
+(fictício). Restrições: não alterar a API pública (fictício).
+Autorização: editar e testar localmente; publicar só com confirmação
+(fictício).
+```
+
+## Anti-padrões
+
+- Objetivo descrito como método ("refatorar tudo") sem resultado
+  observável: não há critério de saída possível.
+- `{{AUTORIZACAO}}` genérica ("pode fazer o que precisar"): autoriza
+  tudo e nada; liste operações permitidas e as que exigem confirmação.
+- Relatório que afirma "testado" sem comando e resultado reais, ou que
+  esconde lacuna no meio de um parágrafo em vez de listá-la.

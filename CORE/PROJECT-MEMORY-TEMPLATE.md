@@ -45,6 +45,43 @@ histórico da conversa consegue, só lendo o `PROJECT_STATE.md`, responder
 como testa e qual é o próximo passo" sem precisar perguntar. Se alguma
 resposta depender de memória da conversa, o arquivo está incompleto.
 
+## Qualidade de cada campo (observável)
+
+- **Decisão:** registra o que foi decidido, o motivo e a alternativa
+  descartada. "Usamos X" sem motivo obriga a próxima sessão a redecidir;
+  decisão substituída é marcada como tal, com data, nunca apagada em silêncio
+  nem deixada vigente ao lado da nova.
+- **Validação:** cada linha nomeia o que rodou, quando e o resultado
+  observado. "Testado" sem objeto nem resultado é opinião; teste planejado
+  mora em "Testes pendentes".
+- **Próxima ação:** verbo + objeto + condição de conclusão ("publicar a
+  página e conferir o link público"), não tema ("ver a página").
+- **Frescor:** "Última atualização" anterior à última mudança relevante do
+  projeto = arquivo suspeito; antes de confiar, conferir os campos contra o
+  estado real e corrigir o que divergir, declarando a divergência.
+
+## Exemplo trabalhado (ilustrativo, projeto fictício)
+
+Fraco: "Estado: quase pronto. Testes: ok. Próximo: finalizar." — nada aqui é
+conferível nem retomável. Forte: "O que funciona: formulário envia e grava
+(conferido em [data]). O que não funciona: anexo acima do limite retorna erro
+genérico. Testes pendentes: envio com anexo válido. Próxima ação: corrigir a
+mensagem de erro do anexo e repetir o envio inválido até mostrar o limite."
+A diferença não é tamanho: é que cada frase forte pode ser confirmada ou
+refutada por quem retoma.
+
+## Anti-padrões
+
+- **Diário da conversa:** colar histórico em vez de estado; quem retoma
+  precisa do agora, não do caminho inteiro.
+- **Segredo "temporário":** token colado para "não perder" — estado registra
+  o nome da variável/serviço, nunca o valor.
+- **Duas verdades:** decisão nova adicionada sem aposentar a contraditória.
+- **Preencher por plausibilidade:** stack/versão/comando deduzidos sem
+  conferência; o campo correto é `[PREENCHER: ...]`.
+- **Estado no template:** escrever aqui em vez de no `PROJECT_STATE.md` do
+  projeto (ver aviso no topo).
+
 ## Modelo para copiar
 
 ```markdown

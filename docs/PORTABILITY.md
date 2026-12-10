@@ -1,6 +1,10 @@
 # Portabilidade — usar a Skill em outros clientes de IA
 
-Versão do pacote: **3.2.0** (2026-12-09). Este documento diz como levar a
+Versão do pacote: **3.2.0** (2026-12-09) — a fonte declarada é o título de
+`SKILL.md`; este número é espelho conferido a cada release (ver
+[`RELEASE-AND-VERSIONING.md`](RELEASE-AND-VERSIONING.md)). Para instalar
+pelo caminho rápido, comece pelo [`README.md`](../README.md) da raiz
+("Início rápido"); este documento diz como levar a
 Planta Azul para clientes diferentes sem duplicar regras: a fonte
 única continua sendo [`../SKILL.md`](../SKILL.md) (entrada e princípios) +
 [`../CORE/ROUTER.md`](../CORE/ROUTER.md) (qual módulo carregar por tarefa).
@@ -27,6 +31,22 @@ Em todos os modos: **instalar a Skill não instala ferramentas nem concede
 permissões**. `ARCHIVE/`, `portal/` e `landing-page/` nunca são fonte de
 instrução, mesmo se forem copiados junto. Detalhes de instalação, atualização
 e diagnóstico: [`INSTALLATION.md`](INSTALLATION.md).
+
+## Escolher em 30 segundos
+
+1. O cliente documenta suporte a **Skills** (pasta com `SKILL.md`)? →
+   modo **Skill nativa**: copie a pasta inteira para a pasta de skills
+   documentada e verifique com os três testes abaixo.
+2. Não suporta Skills, mas aceita **instruções/arquivos do projeto**? →
+   modo **Instruções + anexos**: `SKILL.md` como instrução e os módulos do
+   tema acessíveis ou anexados por tarefa.
+3. Só aceita **colar texto/anexar por conversa**? → modo **Só chat**
+   ([`adapters/chat-only.md`](adapters/chat-only.md)), repetindo a cada
+   conversa nova.
+
+Na dúvida entre dois modos, prefira o de cima: é o que preserva
+roteamento e contexto entre tarefas. O adaptador do seu cliente, na
+matriz abaixo, diz o que copiar naquele cliente específico.
 
 ## Matriz por cliente
 

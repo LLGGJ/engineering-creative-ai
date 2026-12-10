@@ -184,6 +184,7 @@
   var pointerInside = false;
   var pointerListening = false;
   var pointerIdleTimer = null;
+  var pointerTimerAt = 0;
 
   /* Carimbo "PRONTO" criado pelo JS (decorativo, filho direto). */
   var stamp = null;
@@ -753,11 +754,20 @@
       pointerInside = true;
       if (panel) panel.classList.add('is-pointer');
     }
-    /* Toque parado não fica aceso p/ sempre: apaga após 2,5s. */
-    window.clearTimeout(pointerIdleTimer);
-    pointerIdleTimer = null;
+    /* Toque parado não fica aceso p/ sempre: apaga após 2,5s.
+       Reprogramar o timer a cada pointermove é churn: só
+       renova se o último agendamento já tem >400ms (o prazo
+       efetivo fica entre 2,1s e 2,5s após o último toque). */
     if (isTouch) {
-      pointerIdleTimer = window.setTimeout(clearPointer, 2500);
+      var nowT = Date.now();
+      if (!pointerIdleTimer || nowT - pointerTimerAt > 400) {
+        window.clearTimeout(pointerIdleTimer);
+        pointerTimerAt = nowT;
+        pointerIdleTimer = window.setTimeout(clearPointer, 2500);
+      }
+    } else if (pointerIdleTimer) {
+      window.clearTimeout(pointerIdleTimer);
+      pointerIdleTimer = null;
     }
   }
 
@@ -822,6 +832,11 @@
 
   function frame(now) {
     if (!running) return;
+    if (document.hidden) { /* sync() na volta religa o loop */
+      running = false;
+      rafId = 0;
+      return;
+    }
     rafId = window.requestAnimationFrame(frame);
     if (now - lastDraw < minFrameMs) return;
     var dt = lastDraw ? Math.min(now - lastDraw, 100) / 1000 : 0.016;
@@ -986,4 +1001,367 @@
       });
     } catch (e2) {}
   }
+})();
+
+/* Planta Azul — seletor de cenário do hero (scene.js, 2ª parte)
+   Agencia-ref §1 P0/P1/P2: a demo viva vira produto testável em
+   1 toque. Três tarefas REAIS já citadas na seção Exemplos
+   (endpoint 500, APK do próprio app, cookies/LGPD) trocam a
+   tarefa, os chips da demo compacta e as caixas do painel do
+   roteador — sempre rotulado como exemplo de roteamento, sem
+   fato novo: módulos e arquivos de entrada são os da lista de
+   módulos do site, limites são os dos cards de Exemplos.
+
+   Progressive enhancement de verdade: seletor, anotação
+   "fig. 01" e o estilo deles (#hero-scenario-styles, mesmo
+   padrão do #prancha-nav-styles do app.js até migrar p/
+   styles.css) só existem com JS — sem JS o hero nasce completo
+   e legível, sem botão morto. Gestos do vocabulário fechado:
+   indicador que desliza (seleção), pressionar 1px, carimbar
+   (selo re-carimba na troca), traçar (ponto da trilha reinicia).
+   Troca em 160ms (--dur), só transform/opacity. Teclado:
+   botões nativos com aria-pressed + setas ←/→ no rail; troca
+   anunciada em role=status. Reduced-motion: troca instantânea,
+   sem parallax. Parallax P2: painel desloca ≤6px contra a
+   pauta no scroll, só ≥1024px com pointer:fine. */
+(function () {
+  'use strict';
+  try {
+    var live = document.querySelector('.hero-live');
+    var copy = document.querySelector('.hero-copy');
+    if (!live || !copy) return;
+    var panel = document.querySelector('.router-panel');
+    var visual = document.querySelector('.hero-visual');
+    var reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    var SCENARIOS = [
+      {
+        btn: 'Endpoint 500', btnLabel: 'Tarefa de exemplo: endpoint que retorna 500',
+        task: '“endpoint 500”',
+        chips: ['APIs', 'Software', 'Checklist'],
+        panelTask: '“Esse endpoint retorna 500 às vezes”',
+        modules: [
+          ['APIs e integrações', 'SPECIALISTS/API-INTELLIGENCE.md'],
+          ['Engenharia de software', 'SPECIALISTS/SOFTWARE-ENGINEERING.md'],
+          ['Checklist de entrega', 'CHECKLISTS/README.md']
+        ],
+        result: 'fatos × hipóteses · correção · como validar'
+      },
+      {
+        btn: 'APK', btnLabel: 'Tarefa de exemplo: APK do meu próprio app',
+        task: '“APK do meu app”',
+        chips: ['Reversa', 'Fluxos', 'Checklist'],
+        panelTask: '“Analisa o comportamento deste APK do meu próprio app”',
+        modules: [
+          ['Especialistas', 'SPECIALISTS/README.md'],
+          ['Fluxos de trabalho', 'WORKFLOWS/README.md'],
+          ['Checklist de entrega', 'CHECKLISTS/README.md']
+        ],
+        result: 'autorização primeiro · comportamento · limites declarados'
+      },
+      {
+        btn: 'Cookies', btnLabel: 'Tarefa de exemplo: cookies e LGPD do meu site',
+        task: '“cookies do site”',
+        chips: ['Web/LGPD', 'Política', 'Checklist'],
+        panelTask: '“Audita os cookies e a política de privacidade do meu site”',
+        modules: [
+          ['Web e LGPD', 'WEB/WEB-BUILD-STANDARDS.md'],
+          ['Documentação', 'docs/README.md'],
+          ['Checklist de entrega', 'CHECKLISTS/README.md']
+        ],
+        result: 'inventário · lacunas · sem promessa jurídica'
+      }
+    ];
+
+    /* Estilo injetado (migrar p/ styles.css: classes
+       .hero-scenarios, .hero-scenarios-label/-hint,
+       .hero-scenario-rail/-indicator/-btn(.is-active),
+       .hero-scenario-status, .hero-fig e estados
+       .is-swapping/.is-restamp no hero). Só tokens existentes. */
+    var style = document.createElement('style');
+    style.id = 'hero-scenario-styles';
+    style.textContent =
+      '.hero-copy{position:relative}' +
+      '.hero-proof strong{color:var(--ink);font-weight:700}' +
+      '.hero-title .title-accent{font-size:1.1em}' +
+      '.hero-fig{position:absolute;top:4px;right:0;transform:rotate(-2deg);' +
+      'font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;' +
+      'text-transform:uppercase;color:var(--signal);pointer-events:none}' +
+      '@media (max-width:639px){.hero-fig{display:none}}' +
+      '.hero-scenarios{margin-top:var(--s6)}' +
+      '.hero-scenarios-label{display:flex;justify-content:space-between;gap:var(--s3);' +
+      'font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.12em;' +
+      'text-transform:uppercase;color:var(--signal);margin-bottom:8px}' +
+      '.hero-scenarios-hint{color:var(--muted);letter-spacing:.04em;text-transform:none}' +
+      '@media (max-width:479px){.hero-scenarios-hint{display:none}}' +
+      '.hero-scenario-rail{position:relative;display:flex;gap:4px;padding:4px;' +
+      'overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;' +
+      'background:var(--surface);border:1.5px solid var(--ink);border-radius:var(--r-pill);' +
+      'box-shadow:var(--offset-sm)}' +
+      '.hero-scenario-rail::-webkit-scrollbar{display:none}' +
+      '.hero-scenario-indicator{position:absolute;top:4px;left:0;height:calc(100% - 8px);' +
+      'background:var(--accent);border-radius:var(--r-pill);pointer-events:none;' +
+      /* Só transform anima; width é escrita seca (botões flex
+         iguais) — animar width forçava layout a cada frame. */
+      'transition:transform var(--dur) var(--ease)}' +
+      '.hero-scenario-btn{position:relative;z-index:1;flex:1 1 0;min-width:0;scroll-snap-align:start;' +
+      'min-height:44px;padding:8px 6px;border:0;border-radius:var(--r-pill);background:transparent;' +
+      'font-family:var(--font-mono);font-size:12.5px;font-weight:500;color:var(--ink-2);' +
+      'cursor:pointer;white-space:nowrap;transition:color var(--dur) var(--ease)}' +
+      '.hero-scenario-btn .hero-scenario-num{color:var(--signal);margin-right:6px}' +
+      '.hero-scenario-btn.is-active{color:var(--on-ink)}' +
+      '.hero-scenario-btn.is-active .hero-scenario-num{color:var(--on-ink-signal)}' +
+      '.hero-scenario-btn:active{transform:translateY(1px)}' +
+      '.hero-scenario-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}' +
+      '@media (hover:hover) and (pointer:fine){' +
+      '.hero-scenario-btn:not(.is-active):hover{color:var(--accent-deep)}}' +
+      '.hero-scenario-status{position:absolute;width:1px;height:1px;overflow:hidden;' +
+      'clip-path:inset(50%);white-space:nowrap}' +
+      '@media (prefers-reduced-motion:no-preference){' +
+      '.hero-scenarios{animation:rise-in var(--dur-reveal) var(--ease) 700ms backwards}' +
+      '.hero-fig{animation:rise-in var(--dur-reveal) var(--ease) 900ms backwards}' +
+      '.hero-live.is-swapping .hero-live-node--task strong,' +
+      '.hero-live.is-swapping .hero-live-chip{' +
+      'animation:hero-swap var(--dur) var(--ease) backwards}' +
+      '.hero-live.is-swapping .hero-live-chip:nth-child(2){animation-delay:40ms}' +
+      '.hero-live.is-swapping .hero-live-chip:nth-child(3){animation-delay:80ms}' +
+      '.router-panel.is-swapping .router-box--task .router-box-meta,' +
+      '.router-panel.is-swapping .router-box--module,' +
+      '.router-panel.is-swapping .router-box--result .router-box-meta{' +
+      'animation:hero-swap var(--dur) var(--ease) backwards}' +
+      '.router-panel.is-swapping .router-box--module:nth-child(2){animation-delay:40ms}' +
+      '.router-panel.is-swapping .router-box--module:nth-child(3){animation-delay:80ms}' +
+      '@keyframes hero-swap{from{opacity:0;transform:translateY(6px)}}' +
+      'html.js .hero-live-seal.is-restamp{animation:hero-restamp 500ms var(--ease)}' +
+      '@keyframes hero-restamp{0%{transform:scale(1.55) rotate(-10deg);opacity:.4}' +
+      '60%{transform:scale(.94) rotate(-3deg);opacity:1}100%{transform:none}}}' +
+      '@media (prefers-reduced-motion:reduce){' +
+      '.hero-scenario-indicator,.hero-scenario-btn{transition:none}}' +
+      '@media (forced-colors:active){.hero-scenario-btn{border:1px solid ButtonText}' +
+      '.hero-scenario-btn.is-active{background:Highlight;color:HighlightText}' +
+      '.hero-scenario-indicator{display:none}}' +
+      '@media print{.hero-scenarios,.hero-fig{display:none}}';
+    document.head.appendChild(style);
+
+    /* Anotação marginal de cota (agencia-ref §1 P1). */
+    var fig = document.createElement('span');
+    fig.className = 'hero-fig';
+    fig.setAttribute('aria-hidden', 'true');
+    fig.textContent = 'fig. 01 — verificação';
+    copy.appendChild(fig);
+
+    /* Seletor: rail com indicador deslizante, antes da demo. */
+    var wrap = document.createElement('div');
+    wrap.className = 'hero-scenarios';
+    var label = document.createElement('p');
+    label.className = 'hero-scenarios-label';
+    label.innerHTML = '<span>Troque a tarefa</span>' +
+      '<span class="hero-scenarios-hint">o roteador responde na hora</span>';
+    var rail = document.createElement('div');
+    rail.className = 'hero-scenario-rail';
+    rail.setAttribute('role', 'group');
+    rail.setAttribute('aria-label', 'Exemplos de tarefa para a demo do roteador');
+    var indicator = document.createElement('span');
+    indicator.className = 'hero-scenario-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    rail.appendChild(indicator);
+    var status = document.createElement('span');
+    status.className = 'hero-scenario-status';
+    status.setAttribute('role', 'status');
+    wrap.appendChild(label);
+    wrap.appendChild(rail);
+    wrap.appendChild(status);
+    live.parentNode.insertBefore(wrap, live);
+
+    var taskEl = live.querySelector('.hero-live-node--task strong');
+    var chipEls = live.querySelectorAll('.hero-live-chip');
+    var seal = live.querySelector('.hero-live-seal');
+    var dot = live.querySelector('.hero-live-dot');
+    var panelTask = panel && panel.querySelector('.router-box--task .router-box-meta');
+    var panelMods = panel ? panel.querySelectorAll('.router-box--module') : [];
+    var panelResult = panel && panel.querySelector('.router-box--result .router-box-meta');
+    var panelFooter = panel && panel.querySelector('.router-footer');
+    var buttons = [];
+    var current = 0;
+
+    /* Geometria dos botões cacheada: clique não lê layout,
+       só escreve transform. Cache relido em resize/fonte. */
+    var indicatorGeom = null;
+    function measureIndicator() {
+      indicatorGeom = buttons.map(function (btn) {
+        return { left: btn.offsetLeft, width: btn.offsetWidth };
+      });
+    }
+    function moveIndicator() {
+      if (!indicatorGeom || !indicatorGeom[current]) measureIndicator();
+      var geom = indicatorGeom[current];
+      if (!geom) return;
+      indicator.style.width = geom.width + 'px';
+      indicator.style.transform = 'translateX(' + geom.left + 'px)';
+    }
+
+    /* Reinicia várias animações com UM reflow (antes: um
+       void offsetWidth por elemento, 4 por troca). */
+    function restartAll(pairs) {
+      if (reducedMq.matches) return;
+      var livePairs = pairs.filter(function (pair) { return pair[0]; });
+      if (!livePairs.length) return;
+      livePairs.forEach(function (pair) { pair[0].classList.remove(pair[1]); });
+      if (dot) dot.style.animation = 'none';
+      void rail.offsetWidth; /* único reflow do lote */
+      livePairs.forEach(function (pair) { pair[0].classList.add(pair[1]); });
+      if (dot) dot.style.animation = '';
+    }
+
+    function apply(index, announce) {
+      current = index;
+      var sc = SCENARIOS[index];
+      buttons.forEach(function (b, i) {
+        b.classList.toggle('is-active', i === index);
+        b.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+      });
+      moveIndicator();
+      if (taskEl) taskEl.textContent = sc.task;
+      chipEls.forEach(function (chip, i) {
+        if (sc.chips[i]) chip.textContent = sc.chips[i];
+      });
+      if (panelTask) panelTask.textContent = sc.panelTask;
+      panelMods.forEach(function (box, i) {
+        var mod = sc.modules[i];
+        if (!mod) return;
+        var title = box.querySelector('.router-box-title');
+        var meta = box.querySelector('.router-box-meta');
+        if (title) title.textContent = mod[0];
+        if (meta) {
+          /* <wbr> após a barra, como no HTML original. */
+          meta.innerHTML = mod[1].replace('/', '/<wbr>');
+        }
+      });
+      if (panelResult) panelResult.textContent = sc.result;
+      if (panelFooter) {
+        panelFooter.textContent =
+          '12 módulos no pacote · 3 abertos neste exemplo';
+      }
+      if (panel) {
+        panel.setAttribute('aria-label',
+          'Diagrama: a tarefa ' + sc.panelTask +
+          ' é classificada pelo roteador, com teto de tokens, que carrega três módulos — ' +
+          sc.modules.map(function (m) { return m[0]; }).join(', ') +
+          ' — e termina numa entrega com evidência: ' + sc.result +
+          '. São 12 módulos no pacote, 3 abertos neste exemplo.');
+      }
+      if (announce) {
+        status.textContent = 'Exemplo de roteamento: tarefa ' + sc.task +
+          '. Módulos abertos: ' + sc.chips.join(', ') + ' — 3 de 12.';
+        restartAll([[live, 'is-swapping'], [panel, 'is-swapping'],
+          [seal, 'is-restamp']]);
+      }
+    }
+
+    SCENARIOS.forEach(function (sc, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hero-scenario-btn';
+      btn.setAttribute('aria-label', sc.btnLabel);
+      btn.innerHTML = '<span class="hero-scenario-num" aria-hidden="true">0' +
+        (i + 1) + '</span>' + sc.btn;
+      btn.addEventListener('click', function () {
+        if (i !== current) apply(i, true);
+      });
+      btn.addEventListener('keydown', function (event) {
+        var next = null;
+        if (event.key === 'ArrowRight') next = (i + 1) % SCENARIOS.length;
+        if (event.key === 'ArrowLeft') {
+          next = (i + SCENARIOS.length - 1) % SCENARIOS.length;
+        }
+        if (next !== null) {
+          event.preventDefault();
+          apply(next, true);
+          buttons[next].focus();
+        }
+      });
+      rail.appendChild(btn);
+      buttons.push(btn);
+    });
+    apply(0, false);
+    /* Indicador mede de novo quando a fonte chega / a tela gira
+       (invalida o cache de geometria e reposiciona). */
+    function refreshIndicator() {
+      indicatorGeom = null;
+      moveIndicator();
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(refreshIndicator);
+    }
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(refreshIndicator, 120);
+    }, { passive: true });
+
+    /* Parallax contido do painel (agencia-ref §1 P2): ≤6px,
+       desktop com ponteiro fino, nunca no texto, nunca em
+       reduced-motion. Um rAF por rajada de scroll. */
+    if (visual) {
+      var parallaxMq = window.matchMedia(
+        '(min-width:1024px) and (pointer:fine)');
+      var ticking = false;
+      var parallaxRaf = 0;
+      var parallaxInView = true; /* otimista, como a cena */
+      var lastParallax = null;
+      var updateParallax = function () {
+        ticking = false;
+        parallaxRaf = 0;
+        if (!parallaxMq.matches || reducedMq.matches) {
+          if (lastParallax !== '') {
+            lastParallax = '';
+            visual.style.transform = '';
+          }
+          return;
+        }
+        /* Fora da tela/aba oculta: nada a desenhar — o scroll
+           nem agenda frame (gate abaixo) e a volta recalcula. */
+        if (!parallaxInView || document.hidden) return;
+        var progress = Math.max(0, Math.min(1, window.scrollY / 600));
+        var next = 'translateY(' + (-6 * progress).toFixed(2) + 'px)';
+        if (next === lastParallax) return; /* escrita só se mudou */
+        lastParallax = next;
+        visual.style.transform = next;
+      };
+      window.addEventListener('scroll', function () {
+        if (!parallaxInView || document.hidden) return;
+        if (!ticking) {
+          ticking = true;
+          parallaxRaf = window.requestAnimationFrame(updateParallax);
+        }
+      }, { passive: true });
+      if ('IntersectionObserver' in window) {
+        try {
+          new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              parallaxInView = entry.isIntersecting;
+            });
+            if (parallaxInView) updateParallax();
+            else if (parallaxRaf) {
+              window.cancelAnimationFrame(parallaxRaf);
+              parallaxRaf = 0;
+              ticking = false;
+            }
+          }, { threshold: 0, rootMargin: '120px 0px 120px 0px' })
+            .observe(visual);
+        } catch (e) { /* sem IO: gate só por aba oculta */ }
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) updateParallax();
+      });
+      var onParallaxChange = function () { updateParallax(); };
+      if (parallaxMq.addEventListener) {
+        parallaxMq.addEventListener('change', onParallaxChange);
+      }
+      if (reducedMq.addEventListener) {
+        reducedMq.addEventListener('change', onParallaxChange);
+      }
+      updateParallax();
+    }
+  } catch (e) { /* demo estática do HTML segue completa */ }
 })();

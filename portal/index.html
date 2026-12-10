@@ -29,8 +29,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght@0,14..72,600;1,14..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261210-5">
-  <script defer src="script.js?v=20261210-5"></script>
+  <link rel="stylesheet" href="styles.css?v=20261210-9">
+  <script defer src="script.js?v=20261210-9"></script>
   <noscript>
     <style>
       /* Sem JS: sem botão de menu morto, nav visível; busca/filtros ocultos
@@ -41,14 +41,14 @@
   </noscript>
 </head>
 <body>
-  <a class="skip-link" href="#catalogo">Pular para o catálogo</a>
+  <a class="skip-link" href="#catalogo-titulo">Pular para o catálogo</a>
   <div class="reading-progress" aria-hidden="true"><span></span></div>
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="../" aria-label="Planta Azul — voltar à página inicial">
+      <a class="brand" href="../">
         <span class="brand-mark" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1E40D8"/><rect x="18" y="9" width="28" height="36" fill="#F7F5EF"/><g stroke="#1E40D8" stroke-width="1.4" opacity="0.11"><line x1="18" y1="18" x2="46" y2="18"/><line x1="18" y1="27" x2="46" y2="27"/><line x1="18" y1="36" x2="46" y2="36"/><line x1="27.3" y1="9" x2="27.3" y2="45"/><line x1="36.7" y1="9" x2="36.7" y2="45"/></g><polyline points="23.5,27.5 29.5,33.5 41,18.5" fill="none" stroke="#A9340D" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#F7F5EF" stroke-linecap="square"><line x1="18" y1="52.5" x2="46" y2="52.5" stroke-width="2.2"/><line x1="16.9" y1="53.6" x2="19.1" y2="51.4" stroke-width="2.2"/><line x1="44.9" y1="53.6" x2="47.1" y2="51.4" stroke-width="2.2"/></g></svg></span>
-        <span class="brand-text"><span class="brand-name">Planta <span class="brand-name-azul">Azul</span></span><span class="brand-version">v3.2.0</span></span>
+        <span class="brand-text"><span class="brand-name">Planta <span class="brand-name-azul">Azul</span></span><span class="brand-version">v3.2.0</span><span class="sr-only">— voltar à página inicial</span></span>
       </a>
       <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menu"><svg class="icon icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><svg class="icon icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <nav id="primary-nav" class="site-nav" aria-label="Navegação principal">
@@ -91,38 +91,53 @@
       </div>
     </section>
 
-    <div class="portal-tools" id="catalogo" tabindex="-1">
+    <section class="portal-tools" id="catalogo" tabindex="-1" aria-labelledby="catalogo-titulo">
       <div class="container">
+        <h2 class="sr-only" id="catalogo-titulo" tabindex="-1">Catálogo de módulos</h2>
         <div class="search-field">
           <label class="search-label" for="module-search">Buscar módulo</label>
           <div class="search-box">
             <svg class="icon search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="module-search" class="search-input" type="search" data-module-search placeholder="Nome ou problema…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="search" enterkeyhint="search" aria-keyshortcuts="/" aria-describedby="busca-ajuda">
+            <label class="sr-only" for="module-scope">Escopo da busca</label>
+            <select id="module-scope" class="search-scope" data-search-scope>
+              <option value="all" selected>Tudo</option>
+              <option value="title">Título</option>
+              <option value="path">Arquivo</option>
+              <option value="desc">Descrição</option>
+            </select>
+            <input id="module-search" class="search-input" type="search" data-module-search placeholder="Nome ou arquivo…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="search" enterkeyhint="search" aria-keyshortcuts="/" aria-describedby="busca-ajuda">
             <kbd aria-hidden="true">/</kbd><button class="search-clear" type="button" data-clear-search hidden aria-label="Limpar busca"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
           </div>
-          <span class="sr-only" id="busca-ajuda">Busque por nome, arquivo ou problema. Atalho: tecla barra.</span>
+          <span class="sr-only" id="busca-ajuda">Busque por nome, arquivo ou problema. O seletor ao lado limita a busca ao título, ao arquivo ou à descrição. Atalho: tecla barra.</span>
         </div>
         <div class="tools-row">
           <div class="filter-chips" role="group" aria-label="Filtrar por área — role para ver todas as áreas">
-              <button class="filter-chip" type="button" data-filter-category="all" aria-pressed="true">Todas <span class="chip-count">60</span></button>
-              <button class="filter-chip" type="button" data-filter-category="core" aria-pressed="false">Núcleo <span class="chip-count">6</span></button>
-              <button class="filter-chip" type="button" data-filter-category="specialists" aria-pressed="false">Especialistas <span class="chip-count">10</span></button>
-              <button class="filter-chip" type="button" data-filter-category="workflows" aria-pressed="false">Fluxos <span class="chip-count">8</span></button>
-              <button class="filter-chip" type="button" data-filter-category="prompts" aria-pressed="false">Prompts <span class="chip-count">6</span></button>
-              <button class="filter-chip" type="button" data-filter-category="checklists" aria-pressed="false">Conferências <span class="chip-count">6</span></button>
-              <button class="filter-chip" type="button" data-filter-category="web" aria-pressed="false">Web <span class="chip-count">5</span></button>
-              <button class="filter-chip" type="button" data-filter-category="video" aria-pressed="false">Vídeo <span class="chip-count">6</span></button>
-              <button class="filter-chip" type="button" data-filter-category="knowledge" aria-pressed="false">Conhecimento <span class="chip-count">5</span></button>
-              <button class="filter-chip" type="button" data-filter-category="evaluations" aria-pressed="false">Avaliações <span class="chip-count">4</span></button>
-              <button class="filter-chip" type="button" data-filter-category="tools" aria-pressed="false">Ferramentas <span class="chip-count">4</span></button>
+              <button class="filter-chip" type="button" data-filter-category="all" aria-pressed="true">Todas <span class="chip-count">60</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="core" aria-pressed="false">Núcleo <span class="chip-count">6</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="specialists" aria-pressed="false">Especialistas <span class="chip-count">10</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="workflows" aria-pressed="false">Fluxos <span class="chip-count">8</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="prompts" aria-pressed="false">Prompts <span class="chip-count">6</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="checklists" aria-pressed="false">Conferências <span class="chip-count">6</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="web" aria-pressed="false">Web <span class="chip-count">5</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="video" aria-pressed="false">Vídeo <span class="chip-count">6</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="knowledge" aria-pressed="false">Conhecimento <span class="chip-count">5</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="evaluations" aria-pressed="false">Avaliações <span class="chip-count">4</span><span class="sr-only"> módulos</span></button>
+              <button class="filter-chip" type="button" data-filter-category="tools" aria-pressed="false">Ferramentas <span class="chip-count">4</span><span class="sr-only"> módulos</span></button>
           </div>
-          <p class="results-count" data-results-count role="status">60&nbsp;módulos · 10&nbsp;áreas</p>
+          <div class="tools-meta">
+            <p class="results-count" data-results-count role="status" aria-atomic="true">60&nbsp;módulos · 10&nbsp;áreas</p>
+            <button class="tools-clear" type="button" data-clear-filters hidden>Limpar filtros</button>
+          </div>
         </div>
-        <noscript><p class="no-js-note">Busca e filtros precisam de JavaScript. Sem ele, o catálogo completo continua abaixo, agrupado por área.</p></noscript>
+        <div class="portal-notice" data-portal-notice role="status" aria-atomic="true" hidden>
+          <p data-notice-text></p>
+          <button class="portal-notice__close" type="button" data-notice-close aria-label="Fechar aviso"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        </div>
+        <noscript><p class="no-js-note">Busca, filtros e paginação precisam de JavaScript. Sem ele, o catálogo completo continua abaixo, agrupado por área.</p></noscript>
       </div>
-    </div>
+    </section>
 
-      <section class="area-section" id="core" data-module-section data-area="core" aria-labelledby="core-titulo">
+      <section class="area-section" id="core" data-module-section data-area="core" aria-labelledby="core-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">01 · 6 módulos</p>
@@ -211,7 +226,7 @@
           </ul>
         </div>
       </section>
-      <section class="area-section" id="specialists" data-module-section data-area="specialists" aria-labelledby="specialists-titulo">
+      <section class="area-section" id="specialists" data-module-section data-area="specialists" aria-labelledby="specialists-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">02 · 10 módulos</p>
@@ -352,7 +367,7 @@
           </ul>
         </div>
       </section>
-      <section class="area-section" id="workflows" data-module-section data-area="workflows" aria-labelledby="workflows-titulo">
+      <section class="area-section" id="workflows" data-module-section data-area="workflows" aria-labelledby="workflows-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">03 · 8 módulos</p>
@@ -467,7 +482,7 @@
           </ul>
         </div>
       </section>
-      <section class="area-section" id="prompts" data-module-section data-area="prompts" aria-labelledby="prompts-titulo">
+      <section class="area-section" id="prompts" data-module-section data-area="prompts" aria-labelledby="prompts-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">04 · 6 módulos</p>
@@ -556,7 +571,7 @@
           </ul>
         </div>
       </section>
-      <section class="area-section" id="checklists" data-module-section data-area="checklists" aria-labelledby="checklists-titulo">
+      <section class="area-section" id="checklists" data-module-section data-area="checklists" aria-labelledby="checklists-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">05 · 6 módulos</p>
@@ -645,7 +660,7 @@
           </ul>
         </div>
       </section>
-      <section class="area-section" id="web" data-module-section data-area="web" aria-labelledby="web-titulo">
+      <section class="area-section" id="web" data-module-section data-area="web" aria-labelledby="web-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">06 · 5 módulos</p>
@@ -721,7 +736,7 @@
           </ul>
         </div>
       </section>
-      <section class="area-section" id="video" data-module-section data-area="video" aria-labelledby="video-titulo">
+      <section class="area-section" id="video" data-module-section data-area="video" aria-labelledby="video-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">07 · 6 módulos</p>
@@ -810,7 +825,7 @@
           </ul>
         </div>
       </section>
-      <section class="area-section" id="knowledge" data-module-section data-area="knowledge" aria-labelledby="knowledge-titulo">
+      <section class="area-section" id="knowledge" data-module-section data-area="knowledge" aria-labelledby="knowledge-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">08 · 5 módulos</p>
@@ -886,7 +901,7 @@
           </ul>
         </div>
       </section>
-      <section class="area-section" id="evaluations" data-module-section data-area="evaluations" aria-labelledby="evaluations-titulo">
+      <section class="area-section" id="evaluations" data-module-section data-area="evaluations" aria-labelledby="evaluations-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">09 · 4 módulos</p>
@@ -949,7 +964,7 @@
           </ul>
         </div>
       </section>
-      <section class="area-section" id="tools" data-module-section data-area="tools" aria-labelledby="tools-titulo">
+      <section class="area-section" id="tools" data-module-section data-area="tools" aria-labelledby="tools-titulo" tabindex="-1">
         <div class="container">
           <div class="area-head">
             <p class="eyebrow">10 · 4 módulos</p>
@@ -1014,10 +1029,40 @@
       </section>
 
     <div class="container">
-      <div class="empty-state" data-empty-state hidden>
-        <h2>Nenhum módulo&nbsp;encontrado</h2>
-        <p>Nada no catálogo bate com essa busca e esse filtro. Tente um termo mais curto, o nome do arquivo ou outra área.</p>
-        <button class="btn btn--ghost" type="button" data-clear-search data-clear-filters>Limpar busca e filtros</button>
+      <!-- Paginação dos módulos: nasce oculta e só o JS a revela
+           (sem JS o catálogo inteiro está acima, sem páginas). Os
+           botões são construídos pelo script.js a partir dos
+           resultados filtrados. -->
+      <nav class="pagination" data-pagination aria-label="Paginação dos módulos" hidden>
+        <p class="pagination__status" data-pagination-status role="status" aria-atomic="true"></p>
+        <div class="pagination__controls" data-pagination-controls></div>
+        <label class="pagination__per">
+          <span>Por página</span>
+          <select class="pagination__select" data-per-page>
+            <option value="6">6</option>
+            <option value="12" selected>12</option>
+            <option value="24">24</option>
+            <option value="60">60 (todos)</option>
+          </select>
+        </label>
+      </nav>
+      <div class="empty-state" data-empty-state hidden aria-labelledby="empty-title">
+        <h2 id="empty-title" data-empty-title>Nenhum módulo&nbsp;encontrado</h2>
+        <p data-empty-text>Nada no catálogo bate com essa busca e esse filtro. Tente um termo mais curto, o nome do arquivo ou outra área.</p>
+        <div class="empty-actions">
+          <button class="empty-action" type="button" data-empty-action="all-areas" hidden>Buscar em todas as áreas</button>
+          <button class="empty-action" type="button" data-empty-action="all-scope" hidden>Buscar em tudo</button>
+          <button class="btn btn--ghost" type="button" data-clear-search data-clear-filters>Limpar busca e filtros</button>
+        </div>
+        <p class="empty-suggest-label">Ou tente um termo comum:</p>
+        <div class="empty-suggestions">
+          <button type="button" data-empty-suggest="vídeo">vídeo</button>
+          <button type="button" data-empty-suggest="api">api</button>
+          <button type="button" data-empty-suggest="lgpd">lgpd</button>
+          <button type="button" data-empty-suggest="testes">testes</button>
+          <button type="button" data-empty-suggest="prompt">prompt</button>
+          <button type="button" data-empty-suggest="segurança">segurança</button>
+        </div>
       </div>
       <p class="catalog-note">Não achou o módulo? O mapa completo, com legados e índices, está em <a href="https://github.com/LLGGJ/planta-azul/blob/main/CORE/ROUTER.md" target="_blank" rel="noopener noreferrer" aria-label="Abrir CORE/ROUTER.md no GitHub (abre em nova guia)"><code>CORE/<wbr>ROUTER.md</code></a> — todo arquivo ativo tem rota declarada.</p>
     </div>
@@ -1028,9 +1073,9 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="../" aria-label="Planta Azul — voltar à página inicial">
+        <a class="brand" href="../">
           <span class="brand-mark" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1E40D8"/><rect x="18" y="9" width="28" height="36" fill="#F7F5EF"/><g stroke="#1E40D8" stroke-width="1.4" opacity="0.11"><line x1="18" y1="18" x2="46" y2="18"/><line x1="18" y1="27" x2="46" y2="27"/><line x1="18" y1="36" x2="46" y2="36"/><line x1="27.3" y1="9" x2="27.3" y2="45"/><line x1="36.7" y1="9" x2="36.7" y2="45"/></g><polyline points="23.5,27.5 29.5,33.5 41,18.5" fill="none" stroke="#A9340D" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#F7F5EF" stroke-linecap="square"><line x1="18" y1="52.5" x2="46" y2="52.5" stroke-width="2.2"/><line x1="16.9" y1="53.6" x2="19.1" y2="51.4" stroke-width="2.2"/><line x1="44.9" y1="53.6" x2="47.1" y2="51.4" stroke-width="2.2"/></g></svg></span>
-          <span class="brand-text"><span class="brand-name">Planta <span class="brand-name-azul">Azul</span></span><span class="brand-version">v3.2.0</span></span>
+          <span class="brand-text"><span class="brand-name">Planta <span class="brand-name-azul">Azul</span></span><span class="brand-version">v3.2.0</span><span class="sr-only">— voltar à página inicial</span></span>
         </a>
         <p class="footer-desc">Skill modular para agentes de IA: roteamento por tarefa, menor conjunto de módulos e entrega com&nbsp;evidência.</p>
         <div class="footer-seal"><svg class="seal-verified" width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g transform="rotate(-4 32 32)" fill="none" stroke="#FFB59D"><rect x="7" y="7" width="50" height="50" rx="8" stroke-width="4"/><rect x="13.5" y="13.5" width="37" height="37" rx="5" stroke-width="1.6"/><polyline points="20,33.5 28.5,42 45,22" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><p class="footer-motto">Desenhe na prancheta. Prove na tela.</p></div>

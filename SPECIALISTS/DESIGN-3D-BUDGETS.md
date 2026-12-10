@@ -34,6 +34,10 @@ alinhados aos orçamentos de partida do playbook (celular fraco/médio até
 
 ## Tiers
 
+Nomenclatura equivalente, para não criar dois sistemas: **baixo = Leve,
+médio = Médio, alto = Cinematográfico**. Use um nome só por projeto e
+registre a equivalência na ficha abaixo.
+
 Escolha pelo público e pelo ganho do 3D, não pela ambição visual. Na
 dúvida entre dois tiers, comece pelo menor: subir com medição é fácil,
 cortar cena pronta não é.
@@ -68,6 +72,83 @@ Regras que valem em qualquer tier:
 - Conteúdo, CTA e LCP não esperam a cena: se o 3D atrasa, a página já
   funciona sem ele.
 
+## Ficha de orçamento declarado (preencher antes de produzir)
+
+FPS, polígonos e texturas abaixo são **orçamento declarado do projeto** —
+meta contra a qual se mede —, nunca promessa de desempenho em aparelho
+não medido. Copie e preencha; campo vazio = decisão não tomada:
+
+```text
+Tier: [baixo/leve | médio | alto/cinematográfico]  Público/aparelho mais fraco: [PREENCHER]
+Cena(s) e onde: [PREENCHER]        Ganho do 3D (playbook): [PREENCHER]
+Tetos adotados: triângulos visíveis ___ | draw calls ___ | GLB total ___ MB
+  textura máx. ___² | DPR máx. celular ___ / desktop ___
+FPS alvo declarado: celular ___ (orçamento de frame = 1000/FPS ms) | desktop ___
+  Janela de medição declarada: [ex.: cena interagindo, ___ s, aparelho ___]
+Fallback mobile: [variante/LOD/poster]  Gatilho de degradação: [PREENCHER]
+Desvios pré-aprovados: [nenhum | item, novo teto, justificativa, quem aprovou]
+Evidência: [PREENCHER: aparelho, viewport, ferramenta, data, valores medidos]
+```
+
+Regra: teto alterado depois de medir para "fazer passar" não é desvio, é
+reprovação maquiada. Desvio válido é registrado antes, com justificativa;
+medição acima do teto vigente reprova (ver "Passa/reprova").
+
+### Contas de bolso (aritmética, não medição)
+
+- **Frame:** orçamento por frame = `1000 / FPS alvo` ms — 30 FPS ⇒ ~33,3 ms;
+  60 FPS ⇒ ~16,7 ms para CPU+GPU+composição somados. Declarar sub-orçamentos
+  (ex.: reservar parte para o resto da página) é decisão do projeto,
+  registrada na ficha; não existe repartição universal.
+- **Textura descomprimida (estimativa RGBA8):** `largura × altura × 4 bytes`,
+  + ~1/3 se houver mipmaps. Logo 1024² ≈ 4 MiB (≈5,3 com mipmaps) e
+  2048² ≈ 16 MiB (≈21,3) **por textura**, antes de qualquer formato
+  comprimido de GPU. Formatos comprimidos (ex.: KTX2/Basis) mudam esse
+  número — conferir suporte e medir; não declarar economia sem medição.
+  Some **todas** as texturas residentes (cor, normal, rugosidade…), não só
+  a maior.
+- **Polígonos:** some os triângulos **visíveis por frame** de tudo em tela.
+  Instância repetida conta por instância desenhada; LOD conta pelo nível
+  ativo naquele aparelho. Triângulo fora de frustum/culling só sai da conta
+  se a ferramenta/cena comprovar que não é desenhado.
+
+### Exemplos trabalhados (fictícios; contas reais, valores ilustrativos)
+
+**Baixo — ícone 3D de hero.** Orçamento: ≤100 mil triângulos, ≤50 draw
+calls, GLB ≤2 MB, textura ≤1024², 30 FPS declarados no celular-alvo.
+Asset candidato fictício: 38 mil triângulos, 12 draw calls, 0,9 MB, uma
+textura 1024² (≈4 MiB descomprimida). **Passa no papel** em todos os
+tetos; ainda falta medir FPS/peso no aparelho — papel não é evidência.
+
+**Médio — produto girável.** Orçamento: ≤300 mil triângulos no celular.
+Candidato fictício: produto 210 mil + pedestal 25 mil + cenário 90 mil =
+**325 mil > 300 mil: reprova**, mesmo cada arquivo "parecendo leve".
+Correções em ordem de menor perda visual: simplificar cenário (90→40 mil
+⇒ total 275 mil), fundir materiais para draw calls, ou rebaixar a cena a
+vídeo/poster se nada couber. Subir o teto sem medição não é correção.
+
+**Alto — cena-herói desktop.** Orçamento desktop ≤1 milhão de triângulos,
+≤10 MB, 60 FPS declarados; celular **não** recebe essa cena: recebe
+variante médio (≤300 mil, ≤5 MB, 30 FPS declarados) ou poster. Se a
+variante mobile não existir, o projeto reprova no tier alto — "depois a
+gente otimiza" não conta como fallback.
+
+## Passa/reprova (gate de orçamento)
+
+| Critério | Passa | Reprova |
+|---|---|---|
+| Ficha | Tier, tetos, FPS alvo e aparelho declarados antes da produção | Cena produzida sem ficha, ou teto ajustado após medir |
+| Polígonos/draw calls | Soma visível medida/reportada ≤ teto do tier/variante | Acima do teto, ou número estimado "de olho" |
+| Texturas/peso | Maior textura e GLB total ≤ teto; soma residente registrada | 4096² sem justificativa desktop; GLB acima do teto |
+| FPS | Sustentado ≥ alvo declarado na janela/aparelho da ficha | Abaixo do alvo, oscilação com quedas, ou só emulador/desktop |
+| Mobile | Variante dentro do teto médio/leve ou poster equivalente | Cena alta entregue ao celular como está |
+| Degradação | Escada abaixo testada; CTA/conteúdo intactos em cada degrau | Tela branca, CTA morto ou loop rodando fora de tela |
+| Evidência | Aparelho, viewport, ferramenta e valores registrados | "Leve/fluido" afirmado sem medição |
+
+Um único "reprova" reprova o gate. Saídas legítimas: cortar asset,
+rebaixar tier, trocar 3D por vídeo/imagem, ou desvio pré-registrado com
+medição — nunca apagar a linha da tabela.
+
 ## Fallback obrigatório (mobile, reduced-motion, sem WebGL)
 
 Fallback não é versão pobre: é a mesma mensagem, composição equivalente e
@@ -81,6 +162,25 @@ CTA idêntico, sem o custo do tempo real.
 | Asset falha (404, rede) | Mesmo fallback estático; erro registrado, página utilizável |
 | Rede lenta / economia de dados | Não baixar o GLB pesado automaticamente; poster + opção explícita de carregar o 3D quando fizer sentido |
 | Teclado/leitor de tela | Cena é decorativa ou tem alternativa textual equivalente; nenhuma informação/ação existe só dentro do canvas |
+
+### Escada de degradação mobile (ordem de corte)
+
+Aplique um degrau por vez e remeça contra a ficha; pare no primeiro que
+cumprir o orçamento. O gatilho de cada degrau (medição, capacidade
+detectada ou escolha do usuário) é declarado no projeto — não inventar
+limiar universal de aparelho:
+
+1. Reduzir DPR renderizado (ex.: 2 → 1,5 → 1) — corta pixels sem tocar no asset.
+2. Desligar pós-processamento/sombras caras e reduzir luzes dinâmicas.
+3. Trocar texturas pela variante menor (2048² → 1024² → 512²).
+4. Trocar modelo pelo LOD simplificado / fundir objetos e materiais.
+5. Pausar animação contínua: renderizar só sob interação.
+6. Substituir por vídeo curto ou poster estático equivalente (mesma
+   composição, mesmo CTA) — degrau final, sempre disponível.
+
+Reprova se: a escada só existe no papel (nenhum degrau testado), o degrau
+final perde conteúdo/CTA, ou a página baixa o asset alto **e** o da
+variante mobile (peso dobrado em vez de substituído).
 
 ## Processo
 
@@ -129,7 +229,10 @@ CTA idêntico, sem o custo do tempo real.
 
 ## Critério de pronto
 
-- [ ] Tier e tetos registrados antes da produção da cena.
+- [ ] Ficha de orçamento declarado preenchida (tier baixo/médio/alto,
+  tetos, FPS alvo como meta, aparelho, fallback) antes da produção.
+- [ ] Gate passa/reprova sem nenhum "reprova" aberto, ou saída legítima
+  registrada (corte, rebaixamento, vídeo/imagem, desvio pré-aprovado).
 - [ ] Triângulos, draw calls e peso medidos dentro do teto, ou desvio com
   justificativa e medição anexadas.
 - [ ] FPS sustentado medido no aparelho-alvo (ou impossibilidade

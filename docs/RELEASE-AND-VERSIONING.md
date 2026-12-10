@@ -46,6 +46,7 @@ defeito de release, não detalhe cosmético:
 | `PACKAGE-MANIFEST.json` | Inventário da árvore lançada (arquivos, tamanhos, SHA-256) |
 | `README.md` (badge e textos de versão) | Espelho para quem chega |
 | `CITATION.cff` | Espelho para citação |
+| `docs/PORTABILITY.md` e `docs/adapters/*.md` | Espelhos de portabilidade (número no cabeçalho de cada adaptador) — conferir todos, não só um |
 | `landing-page/llms.txt` e textos de versão em `landing-page/`/`portal/` | Espelhos de apresentação — os mais esquecidos; conferir sempre |
 
 Antes de publicar, buscar o número da versão anterior na árvore ativa

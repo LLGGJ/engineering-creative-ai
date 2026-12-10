@@ -19,6 +19,26 @@ por padrão.
 - Limiar marcado `[PREENCHER: ...]` deve ser definido pelo projeto/cliente antes
   da verificação; sem limiar definido, registre a medição e não declare Passou
   nesse critério.
+- **Sem Passou parcial:** item com subcritérios só passa se todos passarem; se
+  algum falhar, o item é Falhou e os subcritérios reprovados são nomeados. Se
+  algum não foi verificado e nenhum falhou, o item é Pendente.
+- **Evidência válida para terceiro:** identifica o artefato verificado (versão,
+  commit, hash, URL ou data/hora), quem verificou, quando, em que ambiente e
+  como repetir ou onde ver o resultado (comando, caminho, captura, contagem).
+  Evidência que um terceiro não consegue localizar nem repetir não sustenta
+  Passou — o item fica Pendente.
+- **Evidência vence com mudança:** verificação feita antes da última alteração
+  do artefato não vale para a versão final; reverifique o item afetado ou
+  registre por que a alteração não o afeta. Correção de item Falhou exige
+  reteste registrado, não só a correção.
+- **Amostragem declarada:** quando não conferir 100%, registre denominador e
+  amostra (ex.: "12 de 40 páginas: lista…") e o critério de escolha; sem isso,
+  o Passou vale só para o que foi efetivamente conferido e o restante é
+  Pendente. Item cuja regra diz "cada/todos/0 ocorrências" exige cobertura
+  total ou método automático sobre o total, não amostra silenciosa.
+- **Independência declarada:** registre se quem verificou é quem produziu;
+  autoverificação não invalida o item, mas não pode ser apresentada como
+  revisão independente.
 
 ## Qual checklist usar
 
@@ -50,4 +70,17 @@ por padrão.
 Ao fechar um checklist, registre: checklist usado, data, responsável, contagem
 Passou/Falhou/N/A/Pendente, itens bloqueadores em aberto e onde as evidências
 ficaram. Percentual, se reportado, é `Passou / (Passou + Falhou)` — N/A
-justificado fora do denominador, Pendente nunca conta como Passou.
+justificado fora do denominador, Pendente nunca conta como Passou. Se houver
+Pendente, o percentual é parcial e deve ser rotulado como tal, com a contagem
+de Pendentes ao lado; percentual sem as quatro contagens não é evidência.
+
+Modelo de registro por item (copiar para o registro da entrega):
+
+```text
+Item: [nome exato do item]
+Resultado: Passou | Falhou | N/A (justificativa) | Pendente
+Artefato: [versão/commit/hash/URL + data/hora da verificação]
+Verificado por: [nome/papel; é o autor? sim/não]  Ambiente: [onde/com o quê]
+Evidência: [comando+saída resumida | arquivo:linha | captura | contagem n/N]
+Reprova/lacuna: [o que falhou ou falta, ou "nenhum"]
+```

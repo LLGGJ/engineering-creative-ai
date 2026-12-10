@@ -84,7 +84,7 @@ Opcionais:
    - Evidência: resultados medidos com ferramenta e data; verificação não
      feita é `NOT-TESTED`, nunca presumida.
 
-## Deliverables
+## Deliverables (outputs)
 
 - Prompt completo **ou** site implementado, conforme o modo — nunca os dois
   pela metade.
@@ -128,6 +128,29 @@ Opcionais:
   versão anterior pelo mecanismo do hospedeiro/repositório com autorização,
   e registrar o motivo. Banner/política publicados com erro são corrigidos
   com prioridade, pois afetam consentimento já coletado.
+
+## Riscos
+
+| Risco | Como é detectado | Mitigação / escalada |
+|---|---|---|
+| Fato, depoimento, número ou contato inventado | Revisão afirmação a afirmação do passo 7 | Remover ou marcar `[PREENCHER: campo]` + pendência |
+| Modo trocado (código para cliente externo, ou prompt no lugar de site próprio) | Entrega × modo dos inputs | Refazer no modo certo; em dúvida, perguntar antes de produzir |
+| Script opcional disparando antes da escolha no banner | Aba Rede com cache limpo (passo 8) | Corrigir o carregamento; sem teste, `NOT-TESTED` |
+| Conformidade legal (LGPD/ECA Digital) afirmada sem validação jurídica | Texto da entrega e das páginas legais | Recomendar revisão jurídica; não declarar conformidade final |
+| Coleta de dado pessoal novo ou ferramenta/pixel sem responsável definido | Mapeamento do passo 4 | Escalar ao usuário antes de contratar/coletar |
+| Publicação sem autorização específica | Conferência do critério de parada | Entregar sem publicar e pedir autorização daquela ação |
+
+## Evidência de conclusão
+
+- [ ] Entrega no modo combinado (prompt completo **ou** site implementado),
+      nunca os dois pela metade.
+- [ ] Fontes utilizadas e ficha de conteúdo confirmado × `[PREENCHER]`.
+- [ ] `CHECKLISTS/WEBSITE-QUALITY.md` com status em 100% dos itens.
+- [ ] Verificações do passo 8 com ferramenta/data e resultado medido, ou
+      `NOT-TESTED` declarado (no modo prompt, a exigência com método
+      nomeado consta do prompt).
+- [ ] Pendências, limitações e recomendação de revisão jurídica das
+      páginas legais registradas.
 
 ## Statuses
 

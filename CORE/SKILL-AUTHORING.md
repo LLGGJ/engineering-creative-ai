@@ -60,6 +60,56 @@ em tarefa alheia ou silêncio em tarefa própria.
 ## Critério de pronto (checklist verificável)
 ```
 
+## Testar gatilhos antes de publicar
+
+Descrição não se valida relendo; valida-se contra pedidos. Monte um conjunto
+mínimo e registre o resultado esperado de cada um:
+
+- **Positivos:** pedidos reais da especialidade, com as palavras que um
+  usuário usaria (não o vocabulário interno do módulo) → deve disparar.
+- **Negativos:** pedidos vizinhos de outra especialidade com termos em comum
+  → não deve disparar; se disparar, falta gatilho negativo ou sobra termo
+  genérico na descrição.
+- **Limítrofes:** pedido misto (parte dentro, parte fora) → deve disparar e
+  rotear a parte externa para o módulo certo, declarando a fronteira.
+
+Reprova se: algum positivo só dispara com a palavra exata do título; algum
+negativo dispara; ou a descrição promete entrega sem rota correspondente.
+Corrigir é ajustar descrição/rota, não torcer pelo classificador.
+
+## Exemplo trabalhado (ilustrativo)
+
+Fraca: "ajuda com tarefas técnicas e criativas diversas" — dispara em tudo,
+não promete nada conferível. Forte: verbos + objetos da especialidade
+("criar, revisar e publicar X; não usar para Y, preferir a skill de Y") —
+cada promessa aponta para um módulo/rota que existe. O teste acima separa as
+duas em minutos: a fraca reprova nos negativos; a forte só reprova se a rota
+prometida não existir, que é defeito corrigível no pacote.
+
+## Quando dividir um módulo (critério observável)
+
+Divida quando pelo menos um sinal for verdade: (a) duas metades são carregadas
+por sinais de tarefa diferentes e raramente juntas; (b) o índice da pasta
+precisa de duas linhas para descrevê-lo honestamente; (c) uma seção muda por
+motivo que nunca toca o resto. Não divida por tamanho sozinho: módulo grande
+carregado inteiro por um único sinal é mais barato que dois módulos sempre
+carregados juntos com a costura entre eles. O inverso também vale: dois
+arquivos sempre lidos juntos, sem sinal que peça um só, são um módulo com
+fronteira artificial — fundir ou declarar um deles índice/ponteiro.
+
+## Anti-padrões
+
+- **Descrição-marketing:** superlativos sem rota; promessa que nenhum módulo
+  cumpre.
+- **Regra duplicada "para garantir":** duas cópias divergem em silêncio; a
+  segunda vira ponteiro ou link.
+- **Exemplo virando regra:** caso ilustrativo copiado como procedimento
+  obrigatório sem declarar que era exemplo.
+- **Módulo sem falha declarada:** só o caminho feliz; o agente improvisa
+  justamente onde o módulo devia guiar.
+- **Órfão educado:** arquivo bem escrito, sem índice nem rota — ninguém o
+  carrega, ou ele é carregado por acaso fora de contexto.
+
 ## Evolução e depreciação
 
 - Não apague nem renomeie caminhos publicados sem decisão explícita de

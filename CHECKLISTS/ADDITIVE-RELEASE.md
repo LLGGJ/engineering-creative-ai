@@ -13,14 +13,18 @@ release de produto/serviço genérico: [RELEASE.md](RELEASE.md).
     + lista de ausentes (esperado: vazia) e de adicionados.
   - N/A: nunca numa release aditiva; remoção intencional exige decisão registrada
     de quebra de política e sai deste checklist.
-- [ ] Novos caminhos têm nomes estáveis e propósito claro.
-  - Verificar: cada caminho novo segue a convenção da pasta onde entrou e é citado
-    por algum índice/roteador (arquivo novo órfão, sem nenhuma referência = Falhou).
+- [ ] Novos caminhos seguem a convenção da pasta e são referenciados.
+  - Verificar: cada caminho novo segue a convenção de nome da pasta onde entrou
+    (maiúsculas/hífens/extensão dos vizinhos; divergência nomeada e justificada)
+    e é citado por algum índice/roteador que um leitor alcança a partir da raiz
+    (arquivo novo órfão, sem nenhuma referência alcançável = Falhou).
   - Evidência: lista de caminhos novos → onde cada um é referenciado.
   - N/A: release sem caminho novo — evidência é a comparação de caminhos acima.
-- [ ] Arquivos substituídos mantêm histórico/migração quando necessário.
-  - Verificar: arquivo cujo conteúdo foi substituído por outro mantém ponteiro para
-    o sucessor ou nota de migração; nenhum link antigo cai em conteúdo vazio/contraditório.
+- [ ] Arquivos substituídos mantêm ponteiro para o sucessor.
+  - Verificar: arquivo cujo conteúdo foi substituído por outro mantém, no próprio
+    caminho antigo, ponteiro para o sucessor ou nota de migração (o que mudou e
+    para onde foi); nenhum link antigo cai em conteúdo vazio/contraditório —
+    confira abrindo cada caminho substituído, não só o diff.
   - Evidência: lista de substituídos → ponteiro/migração presente em cada um.
   - N/A: nenhum arquivo substituído nesta versão — declare.
 - [ ] `CHANGELOG.md` atualizado.
@@ -30,9 +34,11 @@ release de produto/serviço genérico: [RELEASE.md](RELEASE.md).
   - N/A: nunca em release publicada.
 - [ ] `PACKAGE-MANIFEST.json` regenerado.
   - Verificar: manifesto corresponde à árvore atual — contagem de arquivos e hashes
-    conferem com os arquivos presentes; arquivo alterado com hash antigo = Falhou.
+    conferem com os arquivos presentes; arquivo alterado com hash antigo = Falhou;
+    manifesto regenerado **depois** da última edição de conteúdo (edição posterior
+    à regeneração invalida este item até regenerar de novo).
   - Evidência: comando/método de regeneração + contagem de arquivos do manifesto ×
-    contagem na árvore.
+    contagem na árvore + confirmação de que nada mudou depois da regeneração.
   - N/A: nunca enquanto o manifesto fizer parte do pacote.
 - [ ] ⛔ Testes e validador executados.
   - Verificar: suíte e validador do pacote rodam até o fim sobre a árvore final

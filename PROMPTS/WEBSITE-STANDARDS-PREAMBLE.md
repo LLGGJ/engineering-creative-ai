@@ -78,3 +78,37 @@ resultante deve trazer o relatório do item 7 do bloco.
   limitação/pendência declarada — nunca como cumprido sem teste.
 - Nenhum dado legal inventado e nenhuma declaração de conformidade
   legal.
+
+### Critérios de saída
+
+- **Pronto:** relatório do item 7 do bloco presente, com cada padrão
+  cumprido com evidência ou declarado como limitação/pendência.
+- **Parcial com lacunas:** site entregue com lacunas legais
+  `{{PENDENTE: ...}}` listadas e revisão jurídica recomendada; nunca
+  rotulado como conforme.
+- **Parar e escalar:** dado legal obrigatório ausente que impeça
+  publicar (ex.: controlador não confirmado) ou público com menores
+  sem definição de proteção — escalar antes de publicar, não depois.
+
+## Exemplo preenchido (fictício — não copiar para entrega real)
+
+```text
+Idioma do site: pt-BR (fictício; confirme o real). Público pode
+incluir menores de 18 anos: a confirmar (fictício). Páginas legais
+aplicáveis além de Privacidade e Cookies: Termos de Uso (fictício).
+```
+
+Nota de preenchimento: `{{PAGINAS_LEGAIS_APLICAVEIS}}` vazia = apagar
+o trecho "e, se aplicável, {{PAGINAS_LEGAIS_APLICAVEIS}}," da frase do
+item 2, sem deixar pontuação órfã.
+
+## Anti-padrões
+
+- Colar o preâmbulo duas vezes (ele e a repetição dentro do prompt
+  específico) gerando regras duplicadas que podem divergir.
+- Preencher `{{PUBLICO_INCLUI_MENORES}}` com `não` por padrão sem
+  confirmar com o cliente: o padrão seguro é `a confirmar`.
+- Tratar banner de cookies visual como bloqueio técnico: sem evidência
+  na aba Rede, o padrão não foi cumprido.
+- Declarar "conforme LGPD/WCAG" a partir deste bloco: ele exige
+  verificações e revisão, não confere conformidade.

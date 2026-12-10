@@ -109,7 +109,7 @@ Regras que sustentam o fluxo:
 | `EVALUATIONS/` | Casos de teste, gates e scorecards da própria Skill | Camada 4. Mede a Skill; não é material de tarefa |
 | `TOOLS/` | Catálogo de utilitários e instruções de ferramentas | Apoio às camadas 1–2; ferramenta citada precisa existir ou ser marcada como externa |
 | `REFERENCES/` | `REFERENCE-INDEX.md`: URLs externas governadas | Camada 5. URL nova só entra com finalidade, módulo consumidor e data de verificação |
-| `docs/` | Hub e documentos de governança | Ver [`README.md`](README.md) desta pasta |
+| `docs/` | Hub, governança, instalação e portabilidade (`PORTABILITY.md` + adaptadores finos em `adapters/`, um por cliente, sem regra própria) | Ver [`README.md`](README.md) desta pasta; especificidade de cliente mora aqui e em `INSTALLATION.md`, nunca nos módulos de domínio |
 | `landing-page/` | Landing cinematográfica publicada via GitHub Pages | Camada 6. Mudança aqui não altera comportamento da Skill |
 | `portal/` | Portal visual compacto para execução local | Camada 6, legado mantido por compatibilidade |
 | `scripts/`, `tests/` | Validação do pacote (manifesto, caminhos citados, aditividade) | Camada 4 automatizada. Não executam tarefas de domínio |

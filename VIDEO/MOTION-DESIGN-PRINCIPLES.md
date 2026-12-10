@@ -15,6 +15,16 @@ Use este módulo para decidir **como** o vídeo se move e se lê, independenteme
 - Alterne ritmo: cena densa, respiro, cena densa. Corte no tempo da música ou da fala.
 - Escalonamento (stagger) de 2 a 6 frames entre itens de uma lista dá ordem sem arrastar.
 
+## Motion contínuo, não slideshow
+
+Vídeo curto animado se planeja por cena com três tempos: **entrada** (6–15 frames), **ação contínua** (o que continua se movendo ou mudando de estado enquanto a cena dura) e **saída**. Cena sem ação contínua planejada vira foto segurada — é assim que nasce o slideshow que reprova em `VIDEO/VIDEO-QA.md` §5.1 (cobertura ativa ≥ 75%, trecho parado ≤ 2,0 s fora de hold declarado).
+
+- Ação contínua legítima: sujeito ou câmera com parallax, UI mudando de estado, elemento se desenhando/preenchendo, dado contando, lista avançando com stagger, pessoa falando/gesticulando.
+- Não conta como ação: zoom/pan lento sobre imagem parada, crossfade entre fotos, fundo em gradiente mudando, troca de legenda sozinha. Servem de apoio, nunca de cena inteira.
+- Contínuo não é frenético: um elemento focal em movimento por vez, apoio sutil ao redor; texto assenta e para antes de ser lido, e esse tempo de leitura se declara como hold no storyboard (teto em §5.1 do QA).
+- No storyboard, cada cena registra: entrada, ação contínua, saída, duração e hold intencional (se houver, com motivo). Cena cuja coluna de ação contínua fica vazia se funde com a vizinha, encurta ou ganha ação antes de produzir — não depois do render.
+- Transição não substitui cena: crossfade acima de 0,5 s entre imagens paradas é tempo parado disfarçado.
+
 ## Easing
 - **Entrada:** ease-out (começa rápido, assenta suave).
 - **Saída:** ease-in (acelera ao sair).
@@ -57,6 +67,8 @@ Use este módulo para decidir **como** o vídeo se move e se lê, independenteme
 
 ## Checklist de revisão de movimento
 - [ ] Cada cena tem um foco e uma ideia.
+- [ ] Cada cena tem entrada, ação contínua e saída planejadas; nenhuma cena é só foto com zoom/crossfade (anti-slideshow, `VIDEO/VIDEO-QA.md` §5.1).
+- [ ] Holds de leitura/CTA declarados no storyboard, dentro dos tetos do QA.
 - [ ] O gancho aparece nos primeiros segundos.
 - [ ] Entradas com ease-out, saídas com ease-in, curvas consistentes.
 - [ ] Texto legível no celular e dentro das margens seguras.

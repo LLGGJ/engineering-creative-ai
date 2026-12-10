@@ -119,3 +119,29 @@ Não verificado: <lacunas honestas>
 
 Registro assim transforma "rodei e deu certo" em fato conferível — e deixa
 claro, para quem vier depois, o que **não** foi provado.
+
+## 8. Shell, ambiente e limites de execução
+
+- **Aspas e espaços:** caminho ou termo com espaço vai entre aspas
+  (`"<caminho com espaço>"`); sem aspas, o shell parte o argumento e o
+  comando acerta alvos que ninguém autorizou. Caracteres como `*`, `?` e
+  `$` também são interpretados pelo shell — em busca literal, prefira a
+  opção de texto fixo da ferramenta (ex.: `grep -F "<termo>"`) quando
+  existir nesta versão.
+- **Variável de ambiente não é cofre:** valor exportado aparece para os
+  processos filhos e pode vazar em log de depuração. Segredo continua no
+  cofre/plataforma (§4); variável comum serve para configuração não
+  sensível, e o registro de evidência anota o nome, não o valor sensível.
+- **Tempo e tamanho têm teto:** antes de comando longo ou pesado, defina
+  quanto tempo/tamanho é aceitável e como interromper com segurança.
+  Comando que passa muito do esperado é critério de parada (§6), não
+  paciência infinita — interrompa, preserve a saída parcial como evidência
+  e diagnostique (Receita 8).
+- **Saída gigante também é risco:** busca sem restrição despeja contexto,
+  pode incluir segredo e esconde o erro real. Restrinja pasta/extensão,
+  conte antes de listar (`grep -c`/`wc`) e só amplie se a contagem fizer
+  sentido.
+- **Interromper não desfaz:** parar um comando no meio pode deixar arquivo
+  parcial ou estado intermediário. Depois de interromper, confira o alvo
+  (tamanho, diff, validação de leitura) e restaure o backup se estiver
+  parcial — nunca presuma que "não terminou = não mudou nada".

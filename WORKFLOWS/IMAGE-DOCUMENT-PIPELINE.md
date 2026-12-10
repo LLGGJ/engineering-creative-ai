@@ -67,7 +67,7 @@ Opcionais:
    decisão jurídica/financeira/médica, recomendar conferência humana do
    original antes do uso.
 
-## Deliverables
+## Deliverables (outputs)
 
 - Artefato de saída no formato combinado (texto/arquivo estruturado/imagem
   editada), nomeado de forma que não se confunda com o original.
@@ -105,6 +105,29 @@ Opcionais:
 - Se uma edição já foi entregue/publicada com erro: emitir versão corrigida
   identificada como correção, apontando o que mudou — não substituir em
   silêncio quando alguém já pode ter usado a versão anterior.
+
+## Riscos
+
+| Risco | Como é detectado | Mitigação / escalada |
+|---|---|---|
+| OCR/visão erra ou inventa detalhe | Conferência saída × original do passo 5 | Corrigir; trecho incerto vira `[PREENCHER]` ou confiança baixa declarada |
+| Original alterado ou sobrescrito | Hash/comparação antes e depois (passo 3) | Trabalhar só em cópia; restaurar e registrar o incidente se ocorrer |
+| Dado pessoal/sigiloso vazado na entrega ou a serviço externo | Revisão da saída contra o objetivo (passo 4) | Processar o mínimo, redigir o excedente e escalar antes de envio externo |
+| Documento adulterado tratado como autêntico | Divergência interna ou com a origem declarada | Sinalizar a dúvida; não atestar autenticidade sem validação humana |
+| Extração usada como prova/documento oficial sem conferência | Destino declarado nos inputs | Escalar ao usuário e recomendar conferência humana do original |
+
+## Evidência de conclusão
+
+- [ ] Artefato de saída presente, nomeado sem se confundir com o original,
+      e original confirmado intacto.
+- [ ] Registro de processamento: origem, ferramenta, o que foi feito e o
+      que foi deliberadamente ignorado.
+- [ ] Conferência contra o original registrada (completude e campos
+      críticos 1 a 1), com divergências e resoluções.
+- [ ] Incertezas listadas (`[PREENCHER]`/confiança baixa) e limitações do
+      método declaradas.
+- [ ] Critério de aceitação com status; o não processado declarado, não
+      omitido em silêncio.
 
 ## Statuses
 

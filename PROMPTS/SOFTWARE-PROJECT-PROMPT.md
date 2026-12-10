@@ -49,3 +49,34 @@ operações irreversíveis ou externas fora de {{AUTORIZACAO}}.
 - Mudanças restritas ao objetivo; dados e compatibilidade preservados
   ou quebra declarada e autorizada.
 - Lacunas `{{PENDENTE: ...}}` listadas na entrega.
+
+### Critérios de saída
+
+- **Pronto:** cada critério de aceite demonstrado por teste/evidência;
+  lint/typecheck/build/test executados com resultado real ou ausência
+  declarada; nenhuma quebra de compatibilidade não autorizada.
+- **Parcial com lacunas:** mudança entregue sem alguma verificação
+  (ex.: sem suíte de testes no projeto), com a verificação faltante
+  nomeada — não substituída por "deve funcionar".
+- **Parar e escalar:** mudança exige migração destrutiva, quebra de API
+  ou acesso externo fora de `{{AUTORIZACAO}}`.
+
+## Exemplo preenchido (fictício — não copiar para entrega real)
+
+```text
+Projeto: repositório da API de pedidos (fictício). Objetivo: adicionar
+paginação à listagem de pedidos (fictício). Stack e ambiente: a
+descobrir no repositório (fictício). Critérios de aceite: listagem
+pagina sem duplicar itens (fictício). Autorização: implementar e
+testar; sem publicar (fictício).
+```
+
+## Anti-padrões
+
+- Declarar stack/comandos de memória em vez de inspecionar o
+  repositório: comando inventado que "rodou" é resultado inventado.
+- Critério de aceite não observável ("código mais limpo", "mais
+  rápido" sem medição): reescreva como condição verificável ou marque
+  `{{PENDENTE: criterio_de_aceite}}`.
+- Aproveitar a tarefa para refatorar módulos alheios ao objetivo sem
+  autorização: aumenta risco e invalida a revisão.

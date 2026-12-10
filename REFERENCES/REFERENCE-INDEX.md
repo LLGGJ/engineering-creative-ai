@@ -11,6 +11,22 @@ Toda URL externa que o pacote recomenda vive aqui, com **finalidade**,
 > do assunto, que o conteúdo corresponde à finalidade declarada e
 > registrar a data (AAAA-MM-DD). Não preencha data sem abrir a fonte.
 
+## Seções deste índice
+
+[Web 3D e animação](#web-3d-e-animação) ·
+[Web e acessibilidade](#web-e-acessibilidade) · [Ícones](#ícones) ·
+[Vídeo e motion](#vídeo-e-motion) ·
+[Privacidade, LGPD e menores](#privacidade-lgpd-e-menores) ·
+[Android](#android) ·
+[Engenharia reversa e análise](#engenharia-reversa-e-análise) ·
+[Segurança](#segurança) ·
+[Desenvolvimento e versionamento](#desenvolvimento-e-versionamento) ·
+[Skills, MCP e distribuição](#skills-mcp-e-distribuição) ·
+[Referência estética solicitada](#referência-estética-solicitada)
+
+Seção nova só entra com linha aqui em cima — seção sem apontamento neste
+sumário é órfã de descoberta, mesmo com as linhas governadas.
+
 ## Como usar
 
 - Links são pontos de partida. Consulte a documentação atual, confirme
@@ -54,7 +70,7 @@ Toda URL externa que o pacote recomenda vive aqui, com **finalidade**,
 | Three.js | https://threejs.org/docs/ | Documentação oficial da biblioteca 3D para web | `KNOWLEDGE/WEB-3D-PLAYBOOK.md`, `SPECIALISTS/CINEMATIC-WEB-DESIGN.md` | [PREENCHER: data] |
 | React Three Fiber | https://r3f.docs.pmnd.rs/ | Documentação do renderer React para Three.js | `KNOWLEDGE/WEB-3D-PLAYBOOK.md` | [PREENCHER: data] |
 | GSAP | https://gsap.com/docs/ | Documentação oficial de animação web (scroll, timelines) | `SPECIALISTS/CINEMATIC-WEB-DESIGN.md`, `KNOWLEDGE/WEB-3D-PLAYBOOK.md` | [PREENCHER: data] |
-| Blender Manual | https://docs.blender.org/manual/ | Manual oficial do Blender (modelagem, render, vídeo 3D) | `VIDEO/BLENDER-3D-PRODUCTION.md`, `KNOWLEDGE/WEB-3D-PLAYBOOK.md` | [PREENCHER: data] |
+| Blender Manual | https://docs.blender.org/manual/ | Manual oficial do Blender (modelagem, render, vídeo 3D) — linha única do índice; a seção "Vídeo e motion" aponta para cá em vez de duplicar a URL | `VIDEO/BLENDER-3D-PRODUCTION.md`, `KNOWLEDGE/WEB-3D-PLAYBOOK.md`, `SPECIALISTS/CINEMATIC-WEB-DESIGN.md` | [PREENCHER: data] |
 | glTF | https://www.khronos.org/gltf/ | Especificação oficial do formato de modelo 3D glTF | `KNOWLEDGE/WEB-3D-PLAYBOOK.md` | [PREENCHER: data] |
 
 ## Web e acessibilidade
@@ -90,7 +106,11 @@ precisa ganhar linha aqui na mesma manutenção.
 | Remotion — documentação | https://www.remotion.dev/docs | API atual do Remotion; consultar antes de escrever código, pois a API evolui | `VIDEO/REMOTION-PLAYBOOK.md` | [PREENCHER: data] |
 | Remotion — licença | https://www.remotion.dev/license | Condições de licença para uso comercial; verificar antes de recomendar a empresas | `VIDEO/REMOTION-PLAYBOOK.md` | [PREENCHER: data] |
 | Remotion — skills oficiais | https://github.com/remotion-dev/skills | Skills oficiais do projeto Remotion (pesquisa; a fonte de verdade continua sendo a documentação) | `VIDEO/REMOTION-PLAYBOOK.md`, `CORE/SKILL-MCP-AND-PLUGIN-VETTING.md` | [PREENCHER: data] |
-| Blender Manual | https://docs.blender.org/manual/ | Manual oficial para produção 3D/vídeo no Blender (mesma fonte da seção Web 3D) | `VIDEO/BLENDER-3D-PRODUCTION.md` | [PREENCHER: data] |
+
+Blender para vídeo/3D: ver a linha única "Blender Manual" na seção
+[Web 3D e animação](#web-3d-e-animação) (consumidor
+`VIDEO/BLENDER-3D-PRODUCTION.md` registrado lá) — URL duplicada em duas
+seções divergiria na manutenção.
 
 Pendências desta seção: os módulos `VIDEO/FFMPEG-COOKBOOK.md`,
 `VIDEO/AUDIO-AND-CAPTIONS.md`, `VIDEO/FOOTAGE-EDITING.md`,
@@ -160,7 +180,7 @@ não concede autorização nenhuma.
 | Referência | URL | Finalidade | Módulo consumidor | Verificado em |
 |---|---|---|---|---|
 | Claude Code Skills | https://code.claude.com/docs/en/skills | Documentação oficial de Skills no Claude Code (instalação e formato) | `docs/INSTALLATION.md`, `CORE/SKILL-AUTHORING.md` | [PREENCHER: data] |
-| Agent Skills | https://agentskills.io/ | Especificação aberta do formato Agent Skills | `CORE/SKILL-AUTHORING.md`, `docs/INSTALLATION.md` | [PREENCHER: data] |
+| Agent Skills | https://agentskills.io/ | Especificação aberta do formato Agent Skills | `CORE/SKILL-AUTHORING.md`, `docs/INSTALLATION.md`, `docs/PORTABILITY.md`, `docs/adapters/` | [PREENCHER: data] |
 | Model Context Protocol | https://modelcontextprotocol.io | Especificação e documentação do MCP | `CORE/SKILL-MCP-AND-PLUGIN-VETTING.md`, `CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md` | [PREENCHER: data] |
 | GitHub README | https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes | Documentação oficial sobre README de repositório | `README.md` (manutenção), `CORE/SKILL-AUTHORING.md` | [PREENCHER: data] |
 

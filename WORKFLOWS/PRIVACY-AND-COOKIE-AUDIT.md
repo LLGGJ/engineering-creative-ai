@@ -15,14 +15,18 @@
 > o índice em `README.md` desta pasta.
 
 ## Inputs
-- URL ou repositório do site.
+
+Obrigatórios (sem eles, os achados afetados nascem `PENDENTE`/`[PREENCHER]`
+e a auditoria não conclui sobre eles — nunca presumir):
+
+- URL ou repositório do site acessível.
 - Países/mercados e setor.
 - Nome e dados jurídicos confirmados da organização.
+
+Opcionais (ausência é registrada como pendência, não bloqueia o restante):
+
 - Responsável por privacidade e canal de contato, se existentes.
 - Lista de fornecedores e integrações conhecida.
-
-Sem URL/repositório acessível ou sem dados jurídicos confirmados, os
-respectivos achados nascem `PENDENTE`/`[PREENCHER]` — nunca presumidos.
 
 ## Steps
 1. Mapear páginas, formulários, tags, pixels, embeds e integrações.
@@ -44,7 +48,7 @@ responsável ou ausência de resposta registrada (4), e resultado de cada
 teste de acessibilidade com dispositivo/ferramenta (7). Teste não executado
 é `NOT-TESTED`.
 
-## Deliverables
+## Deliverables (outputs)
 - `DATA-MAPPING.md`
 - `COOKIE-INVENTORY.md`
 - `PRIVACY-POLICY-DRAFT.md`
@@ -82,6 +86,31 @@ teste de acessibilidade com dispositivo/ferramenta (7). Teste não executado
 - Se correções forem aplicadas a partir do relatório (fora deste workflow):
   preservar versão anterior de banner/políticas e registrar a data da troca,
   pois consentimentos coletados sob a versão antiga continuam existindo.
+
+## Riscos
+
+| Risco | Como é detectado | Mitigação / escalada |
+|---|---|---|
+| Script/cookie opcional disparando antes da escolha | Aba Rede + varredura de storage com cache limpo (passos 2 e 8) | Achado crítico; bloquear alegação de conformidade |
+| Inventário copiado da documentação do fornecedor sem conferir no site | Inventário × varredura observada (passo 3) | Registrar só o observado; o resto é `PENDENTE` nomeado |
+| Dado jurídico, base legal ou prazo inventado nos rascunhos | Reler rascunhos contra as marcações do passo 5 | Marcar `PENDENTE`/`[PREENCHER]` |
+| Auditoria tratada como declaração de conformidade | Texto do relatório e das comunicações | Sucesso da auditoria ≠ conformidade; validação jurídica é escalada |
+| Banner inacessível (teclado/leitor de tela/mobile) | Teste registrado do passo 7 | Achado com severidade e correção |
+| Correção publicada sem preservar a versão anterior | Registro de troca de banner/políticas | Preservar a versão antiga e a data (ver Rollback) |
+
+## Evidência de conclusão
+
+- [ ] Deliverables gerados (`DATA-MAPPING.md`, `COOKIE-INVENTORY.md`,
+      rascunhos de políticas/termos quando aplicáveis, `AUDIT-REPORT.md`,
+      `OPEN-QUESTIONS.md`) ou ausência justificada.
+- [ ] Registros antes/depois de cada escolha (passos 2, 8 e 9) e resultado
+      do teste de acessibilidade com dispositivo/ferramenta (passo 7);
+      teste não executado como `NOT-TESTED`.
+- [ ] Cada achado com severidade, evidência, correção e responsável.
+- [ ] Informações marcadas `VERIFICADA`/`DECLARADA PELO CLIENTE`/
+      `HIPÓTESE`/`PENDENTE`, sem invenção jurídica.
+- [ ] Pendências críticas nomeadas e alegação de conformidade bloqueada
+      enquanto existirem ou faltar validação jurídica necessária.
 
 ## Statuses
 - `PASS`: evidência observada e requisito atendido.

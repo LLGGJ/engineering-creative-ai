@@ -112,3 +112,41 @@ restantes.
   o não executado é declarado como não executado.
 - Se uma referência estética foi usada: data de verificação, critérios
   avaliados e o que foi (e não foi) aproveitado constam do relatório.
+
+### Critérios de saída
+
+- **Pronto:** build funcional com instruções, CTA/links/telefone
+  testados, fallback sem WebGL e `prefers-reduced-motion` verificados,
+  lacunas listadas.
+- **Parcial com lacunas:** site entregue sem prova social, preço ou
+  contato não confirmados (seções omitidas ou marcadas
+  `{{PENDENTE: ...}}`), nunca preenchidas com conteúdo inventado.
+- **Parar e escalar:** identidade/contatos/serviços obrigatórios
+  ausentes a ponto de a página afirmar algo não confirmado, ou
+  referência estética não aprovada sendo tratada como requisito.
+
+## Exemplo preenchido (fictício — não copiar para entrega real)
+
+```text
+Empresa: Padaria Horizonte (fictício). Segmento: panificação
+artesanal (fictício). Região atendida: bairro Centro e arredores
+(fictício). Objetivo de conversão: pedidos de orçamento pelo
+formulário (fictício). Serviços confirmados: pães de fermentação
+natural; encomendas para eventos (fictício). Diferenciais
+confirmados: forno próprio no local (fictício). Contatos públicos:
+telefone e endereço da loja (fictício; use os reais confirmados).
+Identidade visual: logo existente em SVG; marrom e creme (fictício).
+Referência estética: nenhuma (fictício).
+```
+
+## Anti-padrões
+
+- Depoimento, número, prêmio ou "clientes atendidos" inventados para
+  preencher a estrutura mínima: seção sem material verdadeiro é
+  omitida, não fabricada.
+- 3D/animação que bloqueia CTA, quebra em mobile ou ignora
+  `prefers-reduced-motion`: efeito não compensa conversão perdida.
+- Copiar layout/textos/ativos da referência estética em vez de usar só
+  o nível de acabamento como inspiração.
+- Lorem ipsum, formulário simulado ou link morto na entrega final
+  apresentados como prontos.

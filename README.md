@@ -172,6 +172,19 @@ Se você já estiver **dentro** da pasta do pacote, volte um nível (`cd ..`) e 
 
 **Trabalhando dentro deste repositório:** agentes que leem `AGENTS.md` na raiz já encontram as regras essenciais ali; aponte-os também para `SKILL.md` e `CORE/ROUTER.md`.
 
+**Outro cliente de IA (portabilidade):** a matriz completa — modo recomendado, o que copiar, como verificar o disparo e limitações honestas por cliente — mora em [`docs/PORTABILITY.md`](docs/PORTABILITY.md). Adaptadores finos (só apontam para `SKILL.md` + `CORE/ROUTER.md`, nenhuma regra mora neles):
+
+| Cliente | Adaptador | Modo padrão |
+| --- | --- | --- |
+| Claude Code | [`docs/adapters/claude-code.md`](docs/adapters/claude-code.md) | Skill nativa, se a versão suportar; senão instruções + anexos |
+| Codex | [`docs/adapters/codex.md`](docs/adapters/codex.md) | Skill nativa, se suportada; senão instruções do projeto + anexos |
+| Gemini | [`docs/adapters/gemini.md`](docs/adapters/gemini.md) | Instruções + anexos |
+| Copilot | [`docs/adapters/copilot.md`](docs/adapters/copilot.md) | Instruções do repositório/projeto + anexos |
+| Cursor | [`docs/adapters/cursor.md`](docs/adapters/cursor.md) | Regra/instrução do projeto + anexos |
+| Só chat | [`docs/adapters/chat-only.md`](docs/adapters/chat-only.md) | Manual, por conversa (colar `SKILL.md` + módulo do tema) |
+
+Diretórios e formatos de importação são do cliente e mudam entre versões: confirme sempre na documentação atual dele antes de copiar — este README e os adaptadores não afirmam caminho fixo de cliente não verificado. Complemento de instalação, atualização, desinstalação e diagnóstico: [`docs/INSTALLATION.md`](docs/INSTALLATION.md); índice de toda a documentação: [`docs/README.md`](docs/README.md).
+
 **Atualizar uma instalação existente:** baixe a versão nova, renomeie a pasta instalada antiga para um nome de backup fora do diretório de skills (ex.: `planta-azul-backup`), copie a nova para o lugar e só apague o backup depois do teste de fumaça abaixo. Não misture arquivos de duas versões na mesma pasta.
 
 > [!NOTE]
@@ -224,6 +237,8 @@ Pedidos realistas, os módulos que o roteamento tende a carregar, a entrega espe
 | 🔎 Pesquisa | "Compara estas três bibliotecas para o meu caso, com fontes" | `SPECIALISTS/RESEARCH.md`, `WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md`, `REFERENCES/REFERENCE-INDEX.md` | Comparação com fontes verificáveis e data da consulta | Sem acesso à web, diz que não verificou em vez de citar de memória |
 | 🔌 Vetting de terceiros | "Instala essa skill/MCP que achei no GitHub" | `CORE/SKILL-MCP-AND-PLUGIN-VETTING.md` | Verificação de origem, licença, permissões e riscos antes de qualquer instalação | Instalação/execução de terceiro só após autorização explícita |
 | ✅ QA/release | "Prepara o checklist de release desta versão" | `SPECIALISTS/QUALITY-ASSURANCE.md`, `CHECKLISTS/RELEASE.md`, `EVALUATIONS/QUALITY-GATES.md` | Gates com critério de aprovação e evidência exigida por item | Item sem evidência fica pendente, não "aprovado" |
+| 🚀 Operação/deploy | "O deploy quebrou em produção; monta o plano de rollback e o que monitorar" | `SPECIALISTS/SOFTWARE-OPERATIONS.md`, `SPECIALISTS/SOFTWARE-DECISIONS.md` | Plano de rollback, observabilidade/SLO e critérios de incidente com evidência | Deploy/rollback real só com autorização e acesso ao ambiente |
+| 🧊 Web 3D com orçamento | "Essa cena 3D está pesada no celular; onde corto sem perder o efeito?" | `SPECIALISTS/DESIGN-3D-BUDGETS.md`, `SPECIALISTS/DESIGN-EXAMPLE-WALKTHROUGH.md`, `KNOWLEDGE/WEB-3D-PLAYBOOK.md` | Tetos numéricos por tier, cortes priorizados e fallback sem WebGL/movimento reduzido | Sem medir no aparelho alvo, número é meta, não resultado |
 
 > [!TIP]
 > Dê o contexto, o ambiente disponível e o resultado esperado. Quanto mais claro o pedido, menos módulos a skill precisa abrir.
@@ -264,24 +279,24 @@ Ponto de entrada: `SKILL.md` (missão, princípios e gatilhos) → `CORE/ROUTER.
 
 | Diretório | Responsabilidade e conteúdo principal |
 | --- | --- |
-| `CORE/` | Operação e roteamento: `ROUTER.md`, `OPERATING-MODEL.md`, `TOKEN-INTELLIGENCE.md` (orçamento de contexto), `TOOL-AND-CONNECTOR-INTELLIGENCE.md` (canônico; `CONNECTOR-INTELLIGENCE.md` é o par legado), `SKILL-MCP-AND-PLUGIN-VETTING.md`, `SKILL-AUTHORING.md`, `PROJECT-MEMORY.md` e `PROJECT-MEMORY-TEMPLATE.md`. |
-| `SPECIALISTS/` | Especialistas por domínio: `SOFTWARE-ENGINEERING.md`, `SOFTWARE-DECISIONS.md` (matrizes de decisão/trade-offs), `ANDROID.md`, `API-INTELLIGENCE.md` (canônico; `API-ENGINEERING.md` é o par legado), `SECURITY-AUDIT.md` (canônico; `SECURITY.md` é resumo legado), `REVERSE-ENGINEERING.md`, `QUALITY-ASSURANCE.md` (canônico; `QUALITY.md` é resumo legado), `RESEARCH.md`, `BUSINESS-INTELLIGENCE.md`, `DOCUMENT-PROCESSING.md`, `AI-IMAGE-ANALYSIS.md`, `CINEMATIC-WEB-DESIGN.md`, `PRIVACY-LGPD-COMPLIANCE.md`, `VIDEO-DIRECTOR.md` (ponteiro para `VIDEO/`). |
-| `KNOWLEDGE/` | Base conceitual: comece por `README.md`; `FUNDAMENTALS.md`, `API-FUNDAMENTALS.md`, `WEB-FUNDAMENTALS.md` e `WEB-3D-PLAYBOOK.md`. Conceito aqui, processo nos especialistas e workflows. |
-| `WORKFLOWS/` | Processos passo a passo: `PRIVACY-AND-COOKIE-AUDIT.md` (o mais detalhado), `WEBSITE-PRODUCTION.md`, `REVERSE-ENGINEERING.md`, `RESEARCH-AND-SOURCE-VERIFICATION.md`, `IMAGE-DOCUMENT-PIPELINE.md`, `QUALITY-VERIFICATION.md`, `AUTONOMOUS-DEVELOPMENT.md`, `SAFE-REPOSITORY-UPDATE.md`; `_TEMPLATE.md` é o modelo para criar workflow novo, não um workflow de tarefa. |
+| `CORE/` | Operação e roteamento: comece por `README.md` (índice); `ROUTER.md`, `OPERATING-MODEL.md`, `TOKEN-INTELLIGENCE.md` (orçamento de contexto), `TOOL-AND-CONNECTOR-INTELLIGENCE.md` (canônico; `CONNECTOR-INTELLIGENCE.md` é o par legado), `SKILL-MCP-AND-PLUGIN-VETTING.md`, `SKILL-AUTHORING.md`, `PROJECT-MEMORY.md` e `PROJECT-MEMORY-TEMPLATE.md`. |
+| `SPECIALISTS/` | Especialistas por domínio: comece por `README.md` (índice); `SOFTWARE-ENGINEERING.md`, `SOFTWARE-DECISIONS.md` (matrizes de decisão/trade-offs), `SOFTWARE-OPERATIONS.md` (CI/CD, deploy/rollback, observabilidade, SLO, incidente), `ANDROID.md`, `API-INTELLIGENCE.md` (canônico; `API-ENGINEERING.md` é o par legado), `SECURITY-AUDIT.md` (canônico; `SECURITY.md` é resumo legado), `REVERSE-ENGINEERING.md`, `QUALITY-ASSURANCE.md` (canônico; `QUALITY.md` é resumo legado), `RESEARCH.md`, `BUSINESS-INTELLIGENCE.md`, `DOCUMENT-PROCESSING.md`, `AI-IMAGE-ANALYSIS.md`, `CINEMATIC-WEB-DESIGN.md`, `DESIGN-3D-BUDGETS.md` (tetos numéricos de cena 3D por tier), `DESIGN-EXAMPLE-WALKTHROUGH.md` (exemplo fictício ponta a ponta), `PRIVACY-LGPD-COMPLIANCE.md`, `VIDEO-DIRECTOR.md` (ponteiro para `VIDEO/`); `_TEMPLATE.md` é o modelo para especialista novo. |
+| `KNOWLEDGE/` | Base conceitual: comece por `README.md`; `FUNDAMENTALS.md`, `API-FUNDAMENTALS.md`, `DATA-FUNDAMENTALS.md`, `SECURITY-BASICS.md`, `ANDROID-FUNDAMENTALS.md`, `WEB-FUNDAMENTALS.md`, `ACCESSIBILITY-AND-UX.md`, `TESTING-AND-DEBUGGING.md`, `RESEARCH-AND-SOURCES.md`, `MEDIA-VIDEO-FUNDAMENTALS.md` e `WEB-3D-PLAYBOOK.md`. Conceito aqui, processo nos especialistas e workflows. |
+| `WORKFLOWS/` | Processos passo a passo: comece por `README.md` (índice); `PRIVACY-AND-COOKIE-AUDIT.md` (o mais detalhado), `WEBSITE-PRODUCTION.md`, `REVERSE-ENGINEERING.md`, `RESEARCH-AND-SOURCE-VERIFICATION.md`, `IMAGE-DOCUMENT-PIPELINE.md`, `QUALITY-VERIFICATION.md`, `AUTONOMOUS-DEVELOPMENT.md`, `SAFE-REPOSITORY-UPDATE.md`; `_TEMPLATE.md` é o modelo para criar workflow novo, não um workflow de tarefa. |
 | `WEB/` | Padrão obrigatório de sites: `WEB-BUILD-STANDARDS.md`, `ICONS-LUCIDE.md`, `README.md` e `LEGAL-COMPLIANCE/` (spec de cookies ANPD, requisitos e implementação de consentimento, exemplo em `COOKIE-CONSENT-EXAMPLE/`, templates de privacidade/cookies/termos, LGPD, ECA Digital e checklists de mapeamento/revisão). |
 | `VIDEO/` | Pipeline audiovisual: comece por `README.md` e `VIDEO-FROM-ZERO.md`; depois `AI-VIDEO-GENERATION.md`, `CODE-ANIMATION.md`, `REMOTION-PLAYBOOK.md`, `MOTION-DESIGN-PRINCIPLES.md`, `BLENDER-3D-PRODUCTION.md`, `FOOTAGE-EDITING.md`, `AUDIO-AND-CAPTIONS.md`, `FFMPEG-COOKBOOK.md`, `PLATFORM-EXPORT-PRESETS.md`, `VIDEO-QA.md`. |
-| `PROMPTS/` | Briefings prontos: `MASTER-ENGINEERING-PROMPT.md`, `SOFTWARE-PROJECT-PROMPT.md`, `REVERSE-ENGINEERING-PROMPT.md`, `CINEMATIC-WEBSITE.md`, `CINEMATIC-WEBSITE-PROMPT.md`, `WEBSITE-STANDARDS-PREAMBLE.md`, `BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md`, `VIDEO-BRIEF-TO-FINAL-PROMPT.md`. |
-| `CHECKLISTS/` | Gates por entrega: `SECURITY.md`, `SOFTWARE-QUALITY.md`, `SOFTWARE-TESTING.md`, `WEBSITE-QUALITY.md`, `VIDEO-PRODUCTION.md`, `AI-AGENT-DELIVERY.md`, `RELEASE.md`, `ADDITIVE-RELEASE.md`, `SKILL-PUBLISHING.md`. |
-| `EVALUATIONS/` | Critérios e casos de avaliação: comece por `README.md`; `QUALITY-GATES.md`, `QUALITY-SCORE.md`, `TEST-CASES.md`, `TEST-PROMPTS.md`, `WEB-STANDARDS-TEST-CASES.md`, `REGRESSION-SUITE.md` e `BASELINE.md` (registro de rodadas — confira nele se já há rodada registrada). Sem runner executável, resultado de avaliação é julgamento registrado com modelo/data, não medição automática. |
+| `PROMPTS/` | Briefings prontos: comece por `README.md` (índice); `MASTER-ENGINEERING-PROMPT.md`, `SOFTWARE-PROJECT-PROMPT.md`, `REVERSE-ENGINEERING-PROMPT.md`, `CINEMATIC-WEBSITE.md` (legado curto), `CINEMATIC-WEBSITE-PROMPT.md` (canônico), `WEBSITE-STANDARDS-PREAMBLE.md`, `BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md`, `VIDEO-BRIEF-TO-FINAL-PROMPT.md`. |
+| `CHECKLISTS/` | Gates por entrega: comece por `README.md` (índice); `SECURITY.md`, `SOFTWARE-QUALITY.md`, `SOFTWARE-TESTING.md`, `WEBSITE-QUALITY.md`, `VIDEO-PRODUCTION.md`, `AI-AGENT-DELIVERY.md`, `RELEASE.md`, `ADDITIVE-RELEASE.md`, `SKILL-PUBLISHING.md`. |
+| `EVALUATIONS/` | Critérios e casos de avaliação: comece por `README.md`; `QUALITY-GATES.md`, `QUALITY-SCORE.md`, `TEST-CASES.md`, `TEST-PROMPTS.md`, `WEB-STANDARDS-TEST-CASES.md`, `ADVERSARIAL-CASES.md`, `REGRESSION-SUITE.md`, `cases.jsonl` (casos estruturados) e `BASELINE.md` (registro de rodadas — confira nele se já há rodada registrada). Sem runner executável, resultado de avaliação é julgamento registrado com modelo/data, não medição automática. |
 | `TOOLS/` | Comece por `README.md` (índice e princípios): `TOOL-CATALOG.md` (qual ferramenta, comando típico, fallback, risco), `AUTOMATION-RECIPES.md` (receitas com verificação e rollback), `AUTOMATION-GUARDRAILS.md` (impacto, dry-run, segredos) e `REPO-SCRIPTS-GUIDE.md` (uso seguro dos scripts deste repo, incl. regeneração do manifesto). O pacote não instala, não autentica e não executa ferramenta alguma por conta própria. |
 | `REFERENCES/` | `REFERENCE-INDEX.md`: fontes externas de consulta. Confira a atualidade na fonte antes de citar. |
-| `docs/` | Manutenção do pacote: `INSTALLATION.md`, `ARCHITECTURE.md`, `ADDITIVE-STRUCTURE-POLICY.md`, `MODULE-MIGRATION-MAP.md`, `RELEASE-AND-VERSIONING.md`, `QUALITY-AND-EVIDENCE.md`, `GITHUB-PAGES-AND-LEGAL-MODULE-ADDENDUM.md`. |
+| `docs/` | Manutenção e portabilidade do pacote: comece por `README.md` (hub — um documento dono por tema); `INSTALLATION.md`, `PORTABILITY.md` (matriz por cliente) e `adapters/` (`claude-code.md`, `codex.md`, `gemini.md`, `copilot.md`, `cursor.md`, `chat-only.md`), `ARCHITECTURE.md`, `ADDITIVE-STRUCTURE-POLICY.md`, `MODULE-MIGRATION-MAP.md`, `RELEASE-AND-VERSIONING.md`, `QUALITY-AND-EVIDENCE.md`, `GITHUB-PAGES-AND-LEGAL-MODULE-ADDENDUM.md`. |
 | `portal/` e `landing-page/` | Páginas visuais do projeto (portal compacto e landing cinematográfica). São vitrine/documentação, não fazem parte do roteamento da skill. |
 | `scripts/` e `tests/` | Validação do pacote: `validate_package.py`, `build_manifest.py`, `check_additive_changes.py` e `tests/test_package.py` (ver Validação local). |
 | `.github/` | Workflows de validação/Pages, templates de issue e assets do README. |
 | `ARCHIVE/` | Cópias preservadas de bases anteriores. Histórico: não usar como fonte primária nem carregar em tarefas. |
 
-Arquivos da raiz: `SKILL.md` (entrada), `AGENTS.md` (regras para agentes neste repo), `README.md` (este arquivo), `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `LICENSE`, `CITATION.cff`, `PACKAGE-MANIFEST.json` e `ADDITIVE-PACKAGE-MANIFEST.json` (inventário com hashes). `PATCH-INSTRUCTIONS.md` e `APPLY-3.1.0-PATCH.py` são histórico superado — não execute o patch (ver Início rápido).
+Arquivos da raiz: `SKILL.md` (entrada), `AGENTS.md` (regras para agentes neste repo), `README.md` (este arquivo), `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `SECURITY.md` (como relatar vulnerabilidade neste pacote — distinto do especialista `SPECIALISTS/SECURITY-AUDIT.md`), `LICENSE`, `CITATION.cff`, `PACKAGE-MANIFEST.json` e `ADDITIVE-PACKAGE-MANIFEST.json` (inventário com hashes). `PATCH-INSTRUCTIONS.md` e `APPLY-3.1.0-PATCH.py` são histórico superado — não execute o patch (ver Início rápido).
 
 ---
 
@@ -348,6 +363,13 @@ Veja `docs/ADDITIVE-STRUCTURE-POLICY.md`, `docs/MODULE-MIGRATION-MAP.md` e `docs
 <summary>🤔 <b>Preciso de algum programa instalado para usar?</b></summary>
 
 Não para ler a skill. Você precisa de um cliente que aceite Skills ou instruções em arquivo (por exemplo, Claude Code ou um projeto com `SKILL.md`). Ferramentas extras, como navegador, Python ou acesso a repositórios, são opcionais e dependem do que o cliente oferece.
+
+</details>
+
+<details>
+<summary>🔌 <b>Funciona em outro cliente além do Claude (Codex, Gemini, Copilot, Cursor, só chat)?</b></summary>
+
+Sim, nos modos que cada cliente suportar: skill nativa quando ele aceita o formato de Skills, senão instruções + módulos anexados, e no pior caso só chat (colar `SKILL.md` + módulo do tema a cada conversa). A matriz por cliente, o que copiar e como verificar o disparo estão em [`docs/PORTABILITY.md`](docs/PORTABILITY.md), com um adaptador fino por cliente em `docs/adapters/`. Diretório e formato de importação são do cliente — confirme na documentação atual dele; compatibilidade não verificada não é prometida.
 
 </details>
 

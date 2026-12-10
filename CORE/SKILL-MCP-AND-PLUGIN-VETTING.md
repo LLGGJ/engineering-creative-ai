@@ -56,6 +56,45 @@ embutida); ferramenta nova ou descrição alterada após a aprovação exige
 revalidação. Específico de **plugin/conector**: confira quais contas e escopos
 OAuth são pedidos e se revogar o acesso é possível sem o fornecedor.
 
+## Evidência aceitável por item bloqueante
+
+`PASS` exige artefato conferível, não impressão. Mínimo por item bloqueante:
+
+| Item | Evidência que sustenta `PASS` | Não sustenta |
+|---|---|---|
+| 1 Origem | URL oficial conferida a partir de fonte independente do link recebido | link vindo só da página/issue que recomenda o candidato |
+| 3 Versão fixada | tag ou SHA registrados no registro da entrega | "instalei a última" |
+| 4 Permissões | lista de escopos/arquivos/rede lida no manifesto ou tela de consentimento | "parece pedir pouco" |
+| 5 Saída de rede | destinos declarados e confrontados com o que o código/config mostra | ausência de menção a rede no README |
+| 6 Segredos | fluxo de credencial descrito e sem pedido de texto aberto | promessa genérica de "seguro" |
+| 7 Conteúdo | descrições/prompts lidos integralmente na versão fixada | leitura só do título/resumo |
+
+Sem esse artefato, o item é `NOT-TESTED` — e bloqueante `NOT-TESTED` torna a
+decisão inconclusiva, não aprovada por omissão.
+
+## Exemplo trabalhado (ilustrativo)
+
+Candidato hipotético: servidor MCP popular, origem oficial conferida
+(`PASS` 1), mas instalação só por `latest` sem tag (`FAIL` 3, bloqueante) e
+destinos de rede não declarados (`NOT-TESTED` 5, bloqueante). Decisão:
+**reprovado/inconclusivo para uso com dado do usuário** — popularidade não
+compensa bloqueante. Caminho de volta observável: fixar uma versão
+identificável, ler as descrições das ferramentas dessa versão e declarar os
+destinos; só então reavaliar. Se o uso for leitura de dado público em
+ambiente isolado, cabe "aprovado com restrições" com a restrição escrita —
+o escopo reduzido é que muda a decisão, não a nota média.
+
+## Anti-padrões
+
+- **Estrela como auditoria:** popularidade mede adoção, não segurança.
+- **Selo sem fonte:** badge copiado sem conferir emissor, data e escopo.
+- **Aprovação herdada:** confiar porque "já usamos antes" após troca de
+  versão, permissão ou descrição.
+- **Instalar para avaliar:** executar o candidato para descobrir se ele é
+  confiável inverte a ordem; leia antes, execute depois da decisão.
+- **Média que compensa bloqueante:** nove `PASS` não anulam um `FAIL`
+  bloqueante.
+
 ## Decisão
 
 - **Aprovado** — nenhum `FAIL` bloqueante, nenhum `NOT-TESTED` em item

@@ -35,6 +35,14 @@ tamanho (MB) ≈ (bitrate de vídeo + bitrate de áudio, em Mbps) × duração (
 exemplo vertical: (10 + 0,16) × 30 ÷ 8 ≈ 38,1 MB
 ```
 
+Tamanho por duração no vertical curto (vídeo + AAC 160 kbps, pela fórmula acima) — feche o teto de MB no brief antes de produzir e meça contra ele em `VIDEO/VIDEO-QA.md` §1.1:
+
+| Duração | A 8 Mbps | A 10 Mbps | A 12 Mbps |
+| --- | --- | --- | --- |
+| 15 s | ≈ 15,3 MB | ≈ 19,1 MB | ≈ 22,8 MB |
+| 30 s | ≈ 30,6 MB | ≈ 38,1 MB | ≈ 45,6 MB |
+| 60 s | ≈ 61,2 MB | ≈ 76,2 MB | ≈ 91,2 MB |
+
 Regras de uso do orçamento:
 
 - **Master sem teto de tamanho** (CRF baixo ou ProRes); teto de bitrate só nas cópias de plataforma.

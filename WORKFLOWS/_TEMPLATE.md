@@ -15,7 +15,9 @@ Regras do template:
   Lacuna vira `[PREENCHER: campo]` e entra em "Pendências" da entrega.
 - Remova esta caixa de comentário e as seções marcadas como opcionais
   quando não se aplicarem — mas declare "Não aplicável" com o motivo em
-  vez de apagar silenciosamente "Rollback" e "Critério de parada".
+  vez de apagar silenciosamente "Inputs", "Deliverables (outputs)",
+  "Critério de parada", "Rollback", "Riscos" e "Evidência de conclusão":
+  todo workflow declara os seis, mesmo que um deles seja não-aplicável.
 -->
 
 > **Quando usar:** [PREENCHER: situação concreta que dispara este workflow]
@@ -43,7 +45,7 @@ Opcionais (melhoram o resultado; ausência é registrada, não bloqueia):
 3. [PREENCHER: verificação independente do que foi produzido — reler, reexecutar, comparar com o input].
    - Evidência: [PREENCHER: resultado da verificação, com data/ambiente quando relevante].
 
-## Deliverables
+## Deliverables (outputs)
 
 - `[PREENCHER: NOME-DO-ARQUIVO.md]` — [PREENCHER: conteúdo mínimo e quem consome].
 - Relatório final contendo: o que foi feito, evidências, o que **não** foi
@@ -75,6 +77,32 @@ Opcionais (melhoram o resultado; ausência é registrada, não bloqueia):
 - Se o workflow for somente leitura/análise: declarar
   "Não aplicável — nenhum artefato de origem é alterado; o único efeito é
   a criação dos deliverables, removíveis sem impacto."
+- Como confirmar que o rollback funcionou: [PREENCHER: verificação do
+  estado restaurado].
+
+## Riscos
+
+| Risco | Como é detectado | Mitigação / escalada |
+|---|---|---|
+| [PREENCHER: risco concreto deste workflow] | [PREENCHER: sinal observável] | [PREENCHER: prevenção, contenção ou a quem escalar] |
+| Fato inventado ou teste presumido | Reler a entrega contra inputs/fontes; critério sem evidência | Marcar `[PREENCHER]`/`NOT-TESTED`; nunca declarar `PASS` sem prova |
+| Ação fora do escopo autorizado | Comparar diff/registro de ações com o escopo dos inputs | Parar, reverter o excedente (Rollback) e escalar |
+
+## Evidência de conclusão
+
+A entrega só está concluída quando todos os itens abaixo existem e são
+conferíveis por outra pessoa:
+
+- [ ] Cada output de "Deliverables (outputs)" presente no local combinado
+      (ou ausência declarada com o motivo).
+- [ ] Status por critério de qualidade, cada `PASS` com evidência
+      nomeável (arquivo, saída de comando, captura ou registro).
+- [ ] O que **não** foi feito/testado listado como `NOT-TESTED`, e
+      pendências `[PREENCHER]` nomeadas — nenhuma lacuna disfarçada.
+- [ ] Critério de parada atingido identificado (sucesso, bloqueio ou
+      escalada) e próximo passo recomendado.
+- [ ] Ponto de retorno/rollback identificado, ou não-aplicável declarado
+      com o motivo.
 
 ## Statuses
 

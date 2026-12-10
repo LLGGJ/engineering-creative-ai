@@ -45,3 +45,20 @@ original e aponta para o canônico; em divergência, vale o canônico.
 - **Template não é destino de escrita:** estado de projeto vai para o
   `PROJECT_STATE.md` do projeto, nunca para dentro de
   `PROJECT-MEMORY-TEMPLATE.md`.
+
+## Conferência de consistência da pasta (ao editar qualquer arquivo daqui)
+
+- [ ] Assunto novo entrou em **um** arquivo; os demais só linkam para ele.
+- [ ] Arquivo novo/renomeado aparece neste índice e, se acionável por tipo de
+      tarefa, em `ROUTER.md` (tabela e Apêndice A) na mesma entrega.
+- [ ] Nenhum par canônico × histórico ficou sem marcação, e nenhum histórico
+      ganhou regra nova (regra nova vai para o canônico).
+- [ ] Links internos citados existem; tamanhos do Apêndice A do roteador
+      foram remedidos se o arquivo mudou de forma relevante.
+- [ ] Exemplo novo está rotulado como ilustrativo e não inventa fato, métrica
+      ou capacidade; critério novo é observável (pode reprovar).
+
+Exemplo de leitura correta (ilustrativo): tarefa de avaliar um MCP de
+terceiros carrega `SKILL-MCP-AND-PLUGIN-VETTING.md` (decisão) e, só se for
+usar a ferramenta, `TOOL-AND-CONNECTOR-INTELLIGENCE.md` (uso) — não a pasta
+inteira, e nunca `CONNECTOR-INTELLIGENCE.md` junto com o canônico dele.

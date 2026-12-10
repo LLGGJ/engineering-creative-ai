@@ -65,3 +65,36 @@ evidência. Fato não confirmado (preço, prazo, promessa) vira lacuna
 - QA executado e relatado com evidência (arquivo gerado, duração,
   resolução); render não concluído é declarado como tal.
 - CTA e fatos exibidos conferem com o brief confirmado.
+
+### Critérios de saída
+
+- **Pronto:** arquivo final na duração/formato pedidos, legendas
+  legíveis, QA com evidência (duração/resolução do arquivo gerado),
+  licenças e lacunas listadas.
+- **Parcial com lacunas:** preview entregue para aprovação, ou final
+  sem algum material cuja licença segue `{{PENDENTE: ...}}` — o
+  material não entra "provisoriamente" na versão final.
+- **Parar e escalar:** custo pago, voz/rosto de terceiro sem
+  consentimento ou fato (preço/prazo/promessa) não confirmado no
+  roteiro: parar antes de produzir/publicar essa parte.
+
+## Exemplo preenchido (fictício — não copiar para entrega real)
+
+```text
+Tema: lançamento de um cardápio novo (fictício). Público: clientes do
+bairro, no Instagram (fictício). Objetivo: pedir pelo link da bio
+(fictício). Duração: 30 segundos (fictício). Formato: 9:16 vertical
+(fictício). Estilo: rápido, cores quentes, narração animada
+(fictício). Materiais: logo em PNG; fotos dos pratos (fictício).
+Restrições: sem custo pago; entrega em 2 dias (fictício).
+```
+
+## Anti-padrões
+
+- Duração sem unidade ou formato sem proporção ("vídeo curto, pra
+  rede social"): impossível julgar a entrega; corrija antes de enviar.
+- Slideshow de imagens estáticas vendido como animação: movimento,
+  transições e ritmo fazem parte do critério, não são enfeite.
+- Preço, prazo ou promessa inventados na narração/texto na tela para
+  "fechar o roteiro": fato ausente é `{{PENDENTE: ...}}`, não copy.
+- Declarar render/QA concluídos sem arquivo e medição que provem.

@@ -81,6 +81,53 @@ Não alegue que salvou, enviou, compilou, testou ou publicou sem retorno
 concreto da ferramenta correspondente. Distinga sempre "verificação
 executada" de "verificação sugerida".
 
+## Perguntar ou assumir (critério observável)
+
+Decida por duas perguntas verificáveis, não por intuição:
+
+|  | Erro barato e reversível | Erro caro ou irreversível |
+|---|---|---|
+| **Interpretações levam ao mesmo entregável** | Execute; nem declare a dúvida | Execute a parte comum; confirme antes do passo irreversível |
+| **Interpretações levam a entregáveis diferentes** | Assuma a mais provável, declare a premissa em uma linha e siga | Pergunte **uma** pergunta que separa as interpretações, com as opções nomeadas |
+
+"Caro" é observável: toca dado de terceiros, dinheiro, publicação, exclusão,
+credencial, prazo legal ou retrabalho maior que o próprio trabalho. Fora
+disso, perguntar por rotina é custo, não cuidado. Autorização também é
+específica: aprovação de um destino/conteúdo não cobre destino/conteúdo novo
+(portão detalhado em `CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md`).
+
+## Critério de aceite bem formado
+
+Critério de aceite utilizável tem três partes: **condição observável +
+evidência que a prova + quem/o que confere**. "Funcionar bem" não é critério;
+"enviar o formulário vazio mostra erro no campo e não cria registro
+(conferido executando o fluxo)" é. Se um critério não pode reprovar, ele não
+protege nada — reescreva ou remova.
+
+## Exemplo trabalhado (ilustrativo)
+
+Pedido: "melhora a página inicial". Interpretações divergentes (visual ×
+texto × performance) e custo de errar baixo (reversível, projeto próprio) →
+não perguntar em abstrato: declarar premissa ("vou tratar como revisão
+visual + clareza, sem mudar conteúdo nem estrutura"), definir aceite
+observável (hierarquia legível no celular, contraste conferido, nenhum link
+quebrado), executar em etapas pequenas, validar renderizando de verdade e
+entregar com o que **não** foi conferido declarado. Se fosse a página
+pública de um cliente, o mesmo pedido mudaria de célula na tabela acima:
+publicação externa torna o erro caro e a confirmação vem antes.
+
+## Anti-padrões
+
+- **Plano como entrega:** listar etapas quando o pedido era o artefato.
+- **Validação por leitura:** reler o próprio texto/código e chamar de teste.
+- **Escopo silencioso:** entregar a mais (refatoração não pedida) ou a menos
+  (pular a parte difícil) sem declarar.
+- **Severidade inflada ou achado sem onde:** corrói o relatório inteiro.
+- **Iteração sem critério de parada:** polir além do aceite definido, ou
+  parar antes dele alegando economia.
+- **Troca de modo oculta:** auditar e já alterar, ou planejar e já executar
+  com custo, sem declarar a troca.
+
 ## Critério de pronto (qualquer entrega)
 
 - [ ] Entregável corresponde ao escopo da etapa 2 (nem a mais, nem a menos).

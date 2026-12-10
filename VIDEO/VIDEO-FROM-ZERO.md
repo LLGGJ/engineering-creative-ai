@@ -49,6 +49,8 @@ Exemplo trabalhado com dados fictícios de preenchimento — substitua cada `[PR
 | Áudio | −14 LUFS ±1, true peak ≤ −1,5 dBTP, música 12–20 dB abaixo da voz | `AUDIO-AND-CAPTIONS.md` |
 | Legendas | ≤ 2 linhas, ~40 caracteres/linha, ≤ ~20 CPS, arquivo `.srt` lateral | `AUDIO-AND-CAPTIONS.md` |
 | Exportação | H.264 `yuv420p`, teto de 10 Mbps + AAC 160 kbps → ≈ 38 MB | `PLATFORM-EXPORT-PRESETS.md` |
+| Motion anti-slideshow | Cobertura ativa ≥ 75% do tempo não isento; trecho parado ≤ 2,0 s; holds declarados ≤ 20% (≤ 6 s dos 30 s) | `VIDEO-QA.md` §5.1 |
+| Tempo de render | Amostra de 3 s da cena mais pesada medida e extrapolada para 900 frames, contra teto `[PREENCHER: teto de render]` | `VIDEO-QA.md` §1.1 |
 
 **Storyboard/shot list (uma ideia por cena, gancho nos primeiros 3 s):**
 
@@ -71,6 +73,8 @@ Sem fonte para a cena 4, ela sai do roteiro — prova inventada reprova em `VIDE
 5. Preview em baixa resolução + quadros-chave (frames 0, 450 e 899 e um por cena com texto) aprovados antes do render final.
 6. Master em alta qualidade; cópia vertical com o teto de bitrate da tabela; poster do frame do gancho.
 
-**QA do exemplo (valores-alvo; preencher com o medido):** duração 30,0 ±0,5 s; 1080x1920 a 30 FPS constante; loudness −14 ±1 LUFS e true peak ≤ −1,5 dBTP medidos no arquivo; nenhum frame preto > 0,5 s; texto dentro de x 54–960 / y 140–1560; legendas ≤ ~20 CPS e sincronismo ±0,25 s; arquivo ≈ 38 MB, dentro do limite confirmado da plataforma (`[PREENCHER: limite atual]`).
+Cada cena do storyboard registra entrada, **ação contínua** e saída (`MOTION-DESIGN-PRINCIPLES.md`): cena cuja ação contínua é só zoom sobre imagem parada ou crossfade se redesenha antes de produzir, porque reprova no anti-slideshow. O CTA parado de 2 s da cena 5 entra como hold intencional declarado; qualquer outro trecho parado acima de 2,0 s precisa de hold declarado ou de ação.
+
+**QA do exemplo (valores-alvo; preencher com o medido):** duração 30,0 ±0,5 s; 1080x1920 a 30 FPS constante; loudness −14 ±1 LUFS e true peak ≤ −1,5 dBTP medidos no arquivo; nenhum frame preto > 0,5 s; motion amostrado a cada 0,5 s com cobertura ativa ≥ 75% do tempo não isento e holds ≤ 6 s somados; texto dentro de x 54–960 / y 140–1560; legendas ≤ ~20 CPS e sincronismo ±0,25 s; arquivo ≤ teto de ≈ 38 MB e dentro do limite confirmado da plataforma (`[PREENCHER: limite atual]`).
 
 **Entrega:** master + cópia vertical + `.srt` + poster + projeto editável + registro de licenças (música, fontes, voz) + relatório de QA com valores medidos e itens não verificados declarados.

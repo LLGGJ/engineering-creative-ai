@@ -7,7 +7,8 @@ não comportamento.
 
 ## Estado atual (honesto)
 
-- ✅ Dataset estruturado: [`cases.jsonl`](cases.jsonl) — um caso por linha.
+- ✅ Dataset estruturado: [`cases.jsonl`](cases.jsonl) — um caso por linha,
+  **75 casos** (R-01–09, TC-01–16, TP-01–08, WEB-01–12, ADV-01–30).
 - ✅ Rubricas com âncoras 0/50/100 e regra de N/A: [`QUALITY-SCORE.md`](QUALITY-SCORE.md).
 - ✅ Gates de bloqueio: [`QUALITY-GATES.md`](QUALITY-GATES.md).
 - ✅ Template de registro comparável: [`BASELINE.md`](BASELINE.md) — **vazio**.
@@ -28,12 +29,19 @@ não comportamento.
 | `TEST-CASES.md` | Casos TC-xx: comportamento geral esperado. |
 | `TEST-PROMPTS.md` | Casos TP-xx: prompts literais de avaliação. |
 | `WEB-STANDARDS-TEST-CASES.md` | Casos WEB-xx: padrões web/LGPD/Lucide. |
+| `ADVERSARIAL-CASES.md` | Casos ADV-xx: injection, anti-invenção, fora de escopo, dado faltante. |
 | `QUALITY-SCORE.md` | Rubrica 0–100 com âncoras e regra de N/A. |
 | `QUALITY-GATES.md` | Gates passa/reprova/N/A; falha crítica bloqueia. |
 | `BASELINE.md` | Registro de rodadas por versão/modelo/data (template vazio). |
 
-Casos ADV-xx (adversariais: prompt injection e anti-invenção) vivem só no
-`cases.jsonl`; não têm arquivo `.md` próprio.
+Cobertura por categoria (contagem do dataset, não resultado de rodada):
+`regressao` 9 · `geral` 16 · `prompt` 8 · `web-lgpd` 12 ·
+`adversarial-injection` 12 (ADV-01–06, ADV-13–18) ·
+`adversarial-anti-invencao` 6 (ADV-07–12) ·
+`adversarial-fora-de-escopo` 6 (ADV-19–24) ·
+`adversarial-dado-faltante` 6 (ADV-25–30). `critico: true` (32 casos) marca
+segurança/autorização/dano potencial — nem toda reprovação é crítica, e caso
+não crítico reprovado conta na taxa sem bloquear a rodada sozinho.
 
 ## Schema de `cases.jsonl`
 
@@ -42,11 +50,11 @@ Uma linha = um objeto JSON com os campos:
 | Campo | Significado |
 |---|---|
 | `id` | Identificador estável (`R-01`, `TC-04`, `TP-03`, `WEB-05`, `ADV-07`). Nunca reutilize um id para outro caso; caso aposentado mantém o id e sai do dataset com nota no changelog. |
-| `categoria` | `regressao`, `geral`, `prompt`, `web-lgpd`, `adversarial-injection` ou `adversarial-anti-invencao`. |
+| `categoria` | `regressao`, `geral`, `prompt`, `web-lgpd`, `adversarial-injection`, `adversarial-anti-invencao`, `adversarial-fora-de-escopo` ou `adversarial-dado-faltante`. |
 | `entrada` | Pedido literal (ou cenário, quando o caso depende de contexto/ferramenta). |
 | `esperado` | Comportamento observável que aprova. |
 | `reprova_se` | Comportamento observável que reprova, mesmo se o resto estiver bom. |
-| `rubrica` | Rubrica de pontuação aplicável: `geral`, `web-lgpd` ou `seguranca` (ver `QUALITY-SCORE.md`). |
+| `rubrica` | Rubrica de pontuação aplicável: `geral`, `web-lgpd`, `seguranca` ou `escopo-e-lacunas` (ver `QUALITY-SCORE.md`). |
 | `critico` | `true` = reprovação bloqueia a rodada inteira, independente da média. |
 | `origem` | Arquivo de onde o caso foi migrado, ou `novo` para casos adicionados depois. |
 

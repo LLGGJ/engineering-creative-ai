@@ -57,6 +57,18 @@ fraco/médio e a cena é um objeto herói, não um ambiente:
 Registro no projeto: `[PREENCHER: tier médio; aparelho de medição; tetos
 adotados]` — aqui, fictício; no real, preenchido antes de produzir a cena.
 
+Conta trabalhada (valores fictícios, método real): modelo candidato da
+bicicleta com 260 mil triângulos + chão/pedestal 55 mil = **315 mil >
+300 mil do tier médio ⇒ reprova no papel**, antes de qualquer código.
+Saídas avaliadas: simplificar rodas/cenário até o total ≤300 mil (ex.:
+bicicleta 225 mil + pedestal 40 mil = 265 mil, margem para o resto da
+cena), ou cair para vídeo do giro. Texturas: quadro 2048² + demais
+1024² somam, descomprimidas em RGBA8, ≈16 MiB + 4 MiB por mapa 1024²
+(+~1/3 com mipmaps) — estimativa para decidir, não medição de GPU; se o
+aparelho-alvo sofrer, o primeiro corte é o mapa do quadro para 1024²
+(≈4 MiB). FPS: alvo declarado de 30 no celular ⇒ orçamento de ~33,3 ms
+por frame; é meta da ficha, só vira resultado com medição no aparelho.
+
 ## 4. Direção de arte em tokens verificáveis
 
 Sem depender de referência externa (nenhuma foi necessária; se uma fosse
@@ -150,6 +162,49 @@ preenchida viola `CINEMATIC-WEB-DESIGN.md`.
   `WEB/WEB-BUILD-STANDARDS.md`, com a mesma tabela como critério de pronto.
 - Sempre: diagnóstico, decisão 3D com alternativa descartada, o que foi e
   o que não foi verificado, pendências com próximo passo.
+
+## 9. Segundo exemplo: tier alto com variante mobile (fictício)
+
+Portfólio fictício de estúdio, público desktop, cena-herói complexa.
+Ficha declarada: **alto/cinematográfico** no desktop (≤1 milhão de
+triângulos, ≤10 MB de GLB, textura até 2048², DPR ≤2, 60 FPS alvo
+declarados ⇒ ~16,7 ms/frame) e **variante médio obrigatória** no celular
+(≤300 mil, ≤5 MB, ≤1024² típico, 30 FPS alvo declarados), poster como
+degrau final da escada de degradação (`DESIGN-3D-BUDGETS.md`).
+
+Decisões que o exemplo ensina:
+
+- A variante mobile é asset próprio (LOD + texturas menores), baixado
+  **no lugar** do asset alto — baixar os dois reprova por peso dobrado.
+- Composição e CTA idênticos nas duas variantes; o que muda é detalhe da
+  cena, não a mensagem.
+- Se o prazo cortar a variante mobile, o tier cai para médio em tudo ou
+  a cena vira vídeo/poster no celular. Entregar a cena alta ao celular
+  "por enquanto" é reprovação registrada, não etapa do plano.
+
+Contraste com o exemplo da bicicleta: lá o celular mandava e o tier era
+médio único; aqui o desktop manda, mas o orçamento mobile continua sendo
+gate — tier alto nunca é licença para ignorar o aparelho fraco.
+
+## 10. Folha passa/reprova preenchida (modelo fictício)
+
+Como a tabela do §7 fica quando preenchida — valores inventados só para
+mostrar o formato; num projeto real, cada "medido" aponta para evidência
+(aparelho, viewport, ferramenta, data):
+
+| Item | Orçamento declarado | Medido (fictício) | Veredito |
+|---|---|---|---|
+| Triângulos visíveis | ≤300 mil (médio) | 265 mil reportados pela cena | Passa |
+| GLB total | ≤5 MB | 4,2 MB na aba de rede | Passa |
+| Textura maior | 1024² (2048² só herói) | 1024² | Passa |
+| FPS celular-alvo | 30 sustentados declarados | 30 na janela declarada, sem quedas | Passa |
+| Reduced-motion | Estático completo | Poster, sem giro, CTA ok | Passa |
+| Sem WebGL | Poster equivalente | Poster, layout sem buraco | Passa |
+| Contraste sobre cena | ≥4,5:1 texto | 3,9:1 no frame mais claro | **Reprova** → véu mais forte e remediar |
+
+Leitura: seis "passa" não compensam um "reprova" — a entrega só fecha
+quando a linha do contraste passar com medição nova. É esse o uso da
+folha: impedir que média boa esconda falha bloqueante.
 
 ## Critério de pronto (deste exemplo como modelo)
 

@@ -19,8 +19,8 @@ Conhecimento e exemplos para criar sites de forma consistente, acessível, rápi
 2. Mapear dados e tecnologias reais (`WEB/LEGAL-COMPLIANCE/DATA-MAPPING-CHECKLIST.md`).
 3. Construir seguindo `WEB/WEB-BUILD-STANDARDS.md` e `WEB/ICONS-LUCIDE.md`.
 4. Implementar banner e páginas legais com os modelos de `WEB/LEGAL-COMPLIANCE/`.
-5. Verificar com `CHECKLISTS/WEBSITE-QUALITY.md` e `WEB/LEGAL-COMPLIANCE/COMPLIANCE-REVIEW-CHECKLIST.md`.
-6. Entregar com evidências, pendências `[PREENCHER]` e recomendação de revisão jurídica.
+5. Verificar com `CHECKLISTS/WEBSITE-QUALITY.md` e `WEB/LEGAL-COMPLIANCE/COMPLIANCE-REVIEW-CHECKLIST.md`, incluindo: desempenho rotulado (laboratório × campo no percentil 75), acessibilidade manual além da ferramenta automática, SEO técnico (canonical/sitemap/`robots.txt`/`noindex` sem conflito) e privacidade além do banner (sinal GPC, cookies de terceiros bloqueados, sem dado pessoal em URL/eventos/logs) — critérios e referências em `WEB-BUILD-STANDARDS.md` seções 2–5, 7 e 9.
+6. Entregar com evidências, pendências `[PREENCHER]` e recomendação de revisão jurídica. Sem medição executada, desempenho/SEO/acessibilidade vão como pendência, nunca como resultado afirmado.
 
 ## Exemplo de roteamento
 

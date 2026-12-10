@@ -227,3 +227,45 @@ cuidado de um comando de publicação manual.
   varredura do manifesto, mas não commite cache.
 - Teste verde prova o que o teste verifica (estrutura/conteúdo esperado),
   não qualidade geral do pacote; combine com `validate_package.py`.
+
+## 7. Ordem segura e diagnóstico por sintoma
+
+Ordem para qualquer entrega que mexa em arquivos do pacote — cada passo só
+começa com o anterior conferido:
+
+```text
+1. Inventário da árvore (sem arquivo local estranho/sensível dentro)
+2. python scripts/validate_package.py          → linha de base (pode falhar
+                                                  por arquivo novo: esperado)
+3. Mudança de conteúdo pronta e revisada
+4. Regenerar manifesto SÓ se arquivos mudaram  → procedimento seguro do §3
+5. python scripts/validate_package.py          → precisa passar (código 0)
+6. python -m unittest discover -s tests -v     → suíte verde
+7. check_additive_changes.py --baseline <...>  → se houver baseline relevante
+8. Revisar diff completo antes de qualquer commit/publicação (Receita 7)
+```
+
+| Sintoma | Causa provável (pelo comportamento documentado) | Ação segura |
+|---|---|---|
+| Validação: "files missing from manifest" | Arquivo novo ou arquivo local ignorado pelo Git (`.env`, `node_modules/`…) presente na árvore | Identifique o arquivo: se é do pacote, siga o §3; se é local/sensível, tire-o da árvore — **não** regenere o manifesto com ele dentro |
+| Validação: hash/tamanho divergente | Arquivo editado depois da última geração do manifesto | Confira o diff do arquivo; se a edição é a pretendida, regenere pelo §3; se não é, restaure o arquivo |
+| Validação: referência quebrada em documento de entrada | Caminho entre crases aponta para arquivo inexistente (renomeado/apagado/erro de digitação) | Corrija a referência ou restaure o arquivo; não apague a citação só para passar |
+| Validação: nome/versão divergentes | `SKILL.md` e manifesto declaram versões diferentes | Decida qual é a versão da entrega e alinhe os dois conscientemente antes de regenerar |
+| Traceback em vez de `ERROR:` | Manifesto ausente ou JSON inválido/ilegível (limite conhecido dos scripts) | Confira existência e sintaxe do JSON em leitura (catálogo §9) e restaure o backup se estiver truncado |
+| `check_additive_changes.py` retorna `2` | Baseline não encontrado (caminho relativo resolve da raiz do repo) | Corrija o caminho do baseline; não trate como "passou" |
+| `check_additive_changes.py` retorna `1` | Caminho do baseline sumiu do manifesto atual (remoção ou renomeação) | Restaure o caminho ou registre a quebra aditiva como decisão explícita — nunca ignore |
+| Manifesto mudou sem você rodar o gerador | Alguém/algum teste **importou** `build_manifest.py` (importar já sobrescreve — §3) | Inspecione o diff; se indevido, restaure o backup e corrija quem importa |
+
+## 8. Checklist copiável de entrega
+
+```text
+[ ] Árvore sem arquivo local/sensível estranho ao pacote
+[ ] validate_package.py: código 0, saída registrada
+[ ] Suíte de testes: verde, saída registrada
+[ ] Manifesto regenerado só se arquivos mudaram, pelo procedimento do §3,
+    com diff inspecionado (file_count e caminhos conferem, nada sensível)
+[ ] Baseline aditivo conferido, quando houver baseline relevante
+[ ] Diff completo revisado; nenhum segredo, cache ou arquivo local no stage
+[ ] Evidência registrada no modelo de AUTOMATION-GUARDRAILS.md §7,
+    incluindo o que NÃO foi verificado
+```

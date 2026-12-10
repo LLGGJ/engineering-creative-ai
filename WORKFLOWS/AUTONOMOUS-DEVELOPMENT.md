@@ -70,7 +70,7 @@ Opcionais:
    publicar: commit/push/deploy/mensagem externa só com autorização
    explícita para aquela ação, naquele destino.
 
-## Deliverables
+## Deliverables (outputs)
 
 - Código alterado no local autorizado (branch/cópia combinada), sem
   publicar por conta própria.
@@ -112,6 +112,27 @@ Opcionais:
 - Se algo já foi publicado com autorização e precisa voltar: usar o
   mecanismo do projeto (revert, redeploy da versão anterior) com nova
   autorização — nunca reescrever histórico compartilhado sem acordo.
+
+## Riscos
+
+| Risco | Como é detectado | Mitigação / escalada |
+|---|---|---|
+| Regressão fora do fluxo alterado | Suíte relevante do passo 5 com falha nova | Corrigir a causa; não entregar com falha nova sem desvio aprovado |
+| Edição sobre alterações pendentes de terceiros | Inspeção do estado no passo 2 | Não descartar nem sobrescrever; escalar a divergência |
+| Segredo/dado pessoal introduzido no diff | Revisão linha a linha do passo 6 | Remover antes de entregar; rotacionar se já exposto fora da máquina |
+| Publicação sem autorização (commit/push/deploy) | Conferência do passo 8 antes de encerrar | Parar no relatório de entrega e pedir autorização para aquela ação |
+| Teste não executado tratado como aprovado | Relatório sem comando/saída para o critério | Marcar `NOT-TESTED` e declarar o motivo |
+
+## Evidência de conclusão
+
+- [ ] Critérios de aceite com status um a um, cada `PASS` com a evidência
+      que o sustenta (teste, saída ou inspeção registrada).
+- [ ] Lista de arquivos alterados conferida contra o escopo autorizado.
+- [ ] Comandos de verificação exatos + resultados; o não testado como
+      `NOT-TESTED`, com motivo.
+- [ ] Ponto de retorno (branch/backup) identificado e modo de uso descrito.
+- [ ] Pendências `[PREENCHER]`, riscos restantes e próximo passo
+      (incluindo publicação aguardando autorização, quando for o caso).
 
 ## Statuses
 

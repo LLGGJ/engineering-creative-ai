@@ -1544,3 +1544,579 @@ html.js .module-grid>.module-card.is-entering{
 @media print{
   .hero-board{display:none}
 }
+
+/* ==========================================================================
+   Paginação dos módulos (2026-12-10): navegação de verdade sobre os
+   resultados filtrados, no vocabulário da prancheta — fichas com
+   número mono, página atual em cobalto sólido com o traço
+   laranja-sinal dos chips, status como anotação de cota. Sem JS o
+   nav nasce hidden e nunca aparece (catálogo inteiro visível).
+   Alvos ≥44px; rótulo Anterior/Próxima some no mobile (aria-label
+   mantém o nome) p/ a fileira caber em 320px sem quebrar.
+   ========================================================================== */
+/* Título do catálogo recebe foco programático na troca de página:
+   sem anel (é destino de leitura, não controle); o próximo Tab
+   mostra o foco na busca. */
+#catalogo-titulo:focus{outline:none}
+.pagination{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:12px 20px;
+  margin-block:8px 40px;padding-top:28px;
+  border-top:1px solid var(--line);
+  animation:empty-in var(--dur-icon) var(--ease);
+}
+.pagination__status{
+  flex:1 1 100%;text-align:center;
+  font-family:var(--font-mono);font-size:12px;line-height:1.5;
+  color:var(--muted);
+}
+.pagination__controls{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:8px;min-width:0;max-width:100%;
+}
+.pagination__btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-width:44px;min-height:44px;padding:0 10px;
+  border-radius:var(--r-sm);
+  background:var(--surface);color:var(--ink-2);
+  border:1.5px solid var(--line-strong);
+  font-family:var(--font-body);font-weight:600;font-size:14px;line-height:1;
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out,
+    border-color var(--dur) ease-out,transform var(--dur) ease-out,
+    box-shadow var(--dur) ease-out;
+}
+.pagination__btn--num{
+  font-family:var(--font-mono);font-size:13px;font-weight:500;
+  padding-inline:6px;
+}
+.pagination__btn svg{width:18px;height:18px;max-width:18px;max-height:18px}
+.pagination__btn--prev{padding-left:6px}
+.pagination__btn--next{padding-right:6px}
+/* Página atual: cobalto sólido + traço signal, como o chip ativo */
+.pagination__btn[aria-current="page"]{
+  position:relative;
+  background:var(--accent);border-color:var(--accent);color:#fff;
+  box-shadow:0 6px 16px -8px rgba(30,64,216,.65);
+}
+.pagination__btn[aria-current="page"]::after{
+  content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2px;
+  border-radius:2px;background:rgba(255,181,157,.9);
+}
+.pagination__btn:disabled{
+  opacity:.42;cursor:not-allowed;box-shadow:none;
+}
+.pagination__ellipsis{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;min-height:44px;
+  font-family:var(--font-mono);font-size:13px;color:var(--muted);
+}
+.pagination__per{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:12px;color:var(--muted);
+}
+.pagination__select{
+  min-height:44px;padding:0 8px;
+  /* 16px: sem zoom automático do iOS ao focar o select */
+  font-family:var(--font-body);font-size:16px;font-weight:600;
+  color:var(--ink);background:var(--surface);
+  border:1.5px solid var(--line-strong);border-radius:var(--r-sm);
+  transition:border-color var(--dur) ease-out,box-shadow var(--dur) ease-out;
+}
+.pagination__select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 5px rgba(30,64,216,.16);
+}
+/* Levantar papel no hover/foco (só ponteiro fino), pressionar no
+   toque — os mesmos gestos dos chips e cards. */
+@media (hover:hover) and (pointer:fine){
+  .pagination__btn:not(:disabled):hover{
+    transform:translateY(-1px);
+    border-color:var(--ink);color:var(--ink);
+    box-shadow:var(--shadow-card);
+  }
+  .pagination__btn[aria-current="page"]:hover{
+    background:var(--accent-deep);border-color:var(--accent-deep);color:#fff;
+  }
+}
+.pagination__btn:not(:disabled):active{transform:scale(.96)}
+.pagination__btn[aria-current="page"]:active{background:var(--accent-deep)}
+/* 320-559px: Anterior/Próxima viram só chevron (44px), status e
+   seletor ganham linha própria centrada. */
+@media (max-width:559px){
+  .pagination__btn-label{display:none}
+  .pagination__btn--prev,.pagination__btn--next{padding-inline:6px}
+  .pagination__per{flex:1 1 100%;justify-content:center}
+  /* Gap menor p/ Anterior+5 números+Próxima caberem numa fileira
+     só em 390px (7×44 + 6×6 = 344 ≤ 350 do container) */
+  .pagination__controls{gap:6px}
+  .pagination__ellipsis{min-width:16px}
+}
+@media (max-width:359px){
+  /* 320px com janela compacta: 5×44 + 2×14 + 6×5 = 278 ≤ 280 */
+  .pagination__controls{gap:5px}
+  .pagination__ellipsis{min-width:14px}
+}
+@media (min-width:1024px){
+  .pagination{justify-content:space-between}
+  .pagination__status{flex:0 1 auto;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  .pagination{animation:none}
+  .pagination__btn,.pagination__select{transition:none}
+  .pagination__btn:not(:disabled):hover,
+  .pagination__btn:not(:disabled):active{transform:none}
+}
+@media (forced-colors:active){
+  .pagination__btn,.pagination__select{border:1px solid ButtonText}
+  .pagination__btn[aria-current="page"]{
+    background:Highlight;color:HighlightText;forced-color-adjust:none;
+  }
+  .pagination__btn[aria-current="page"]::after{display:none}
+}
+@media print{
+  /* Impressão mostra o catálogo inteiro (regra anterior): a
+     navegação de páginas não faz sentido no papel. */
+  .pagination{display:none !important}
+}
+
+/* ==========================================================================
+   UX do portal (2026-12-10, agente 10): escopo de busca dentro da
+   caixa, contagens dinâmicas nos chips, limpar-filtros e aviso na
+   toolbar, estado vazio com saídas, copiar caminho, nota de
+   palavra-chave, colapso por área e toolbar sticky compacta também
+   no desktop. Paginação intocada.
+   ========================================================================== */
+
+/* ---------- Escopo da busca (prefixo da caixa, sem crescer a barra) ----------
+   A lupa sai de cena: o seletor é a affordance. 16px no select =
+   sem zoom automático do iOS. Escopo estreito acende em cobalto. */
+.search-icon{display:none}
+.search-scope{
+  position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:2;
+  width:94px;height:44px;padding:0 4px 0 10px;
+  font-family:var(--font-body);font-size:16px;font-weight:600;color:var(--ink-2);
+  background:transparent;border:0;border-right:1.5px solid var(--line);
+  border-radius:8px 0 0 8px;cursor:pointer;
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out;
+}
+.search-scope:hover{background:var(--surface-2);color:var(--ink)}
+.search-scope:focus-visible{outline:3px solid var(--accent);outline-offset:-1px}
+.search-box.is-scoped .search-scope{
+  color:var(--accent-deep);background:rgba(30,64,216,.1);
+  border-right-color:var(--accent);
+}
+.search-input{padding-left:112px}
+@media (min-width:1024px){
+  .search-scope{left:8px;width:118px;height:44px}
+  .search-input{padding-left:140px}
+}
+
+/* ---------- Meta da toolbar: contagem + limpar filtros ---------- */
+.tools-meta{
+  order:-1;display:flex;align-items:center;gap:8px;
+  width:100%;min-width:0;max-width:100%;
+}
+.tools-meta .results-count{order:0;width:auto;flex:1 1 auto;min-width:0}
+.tools-clear{
+  flex:none;display:inline-flex;align-items:center;min-height:44px;
+  padding:0 10px;border-radius:var(--r-sm);
+  font-family:var(--font-mono);font-size:12px;font-weight:500;
+  color:var(--accent);text-decoration:underline;text-underline-offset:4px;
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out,transform var(--dur) ease-out;
+}
+.tools-clear:hover{color:var(--accent-deep);background:rgba(30,64,216,.08)}
+.tools-clear:active{transform:scale(.96)}
+/* Compacta (rolou fundo): a meta colapsa como a contagem colapsava —
+   max-height/opacity, nunca display:none (o role=status segue vivo). */
+@media (max-width:1023px){
+  /* Com "Limpar filtros" visível a meta ganha os 44px do alvo
+     (cresce uma vez ao começar a filtrar; a âncora de rolagem do
+     JS compensa o deslocamento dos cards). */
+  .tools-meta:has(.tools-clear:not([hidden])){min-height:44px}
+  .tools-meta{
+    max-height:3.7em;overflow:hidden;
+    transition:max-height 240ms var(--ease),opacity 180ms ease-out;
+  }
+  .portal-tools.is-compact .tools-meta{max-height:0;opacity:0}
+  .portal-tools.is-compact .results-count{max-height:none;opacity:1}
+}
+@media (min-width:1024px){
+  .tools-meta{
+    order:0;width:auto;flex:0 0 auto;flex-direction:column;
+    align-items:flex-end;gap:0;
+  }
+  .tools-meta .results-count{flex:none;padding-top:12px}
+  .tools-clear{margin-block:0;padding-inline:6px}
+}
+
+/* Chip sem resultado p/ a busca atual: tracejado e apagado, mas
+   clicável (o estado vazio explica e oferece saída). */
+.filter-chip.is-zero{opacity:.55;border-style:dashed}
+.filter-chip.is-zero[aria-pressed="true"]{opacity:1}
+
+/* ---------- Aviso inline (erro recuperável) ---------- */
+.portal-notice{
+  display:flex;align-items:center;gap:8px;
+  padding:4px 4px 4px 14px;
+  background:#F6E3D8;border:1.5px dashed var(--signal);border-radius:10px;
+  color:var(--ink);font-size:14px;line-height:1.45;
+  animation:empty-in var(--dur-icon) var(--ease);
+}
+.portal-notice p{flex:1 1 auto;min-width:0}
+.portal-notice__close{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:var(--r-sm);color:var(--signal);
+  transition:background-color var(--dur) ease-out,transform var(--dur) ease-out;
+}
+.portal-notice__close svg{width:18px;height:18px;max-width:18px;max-height:18px}
+.portal-notice__close:hover{background:rgba(169,52,13,.1)}
+.portal-notice__close:active{transform:scale(.92)}
+
+/* ---------- Estado vazio com saídas ---------- */
+.empty-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.empty-actions .btn{width:auto;flex:1 1 220px}
+.empty-action{
+  flex:1 1 220px;min-height:52px;padding:0 18px;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--surface);color:var(--accent-deep);
+  border:1.5px solid var(--accent);font-weight:600;font-size:15px;
+  transition:background-color var(--dur) ease-out,transform var(--dur) ease-out;
+}
+.empty-action:hover{background:rgba(30,64,216,.08)}
+.empty-action:active{transform:translateY(1px) scale(.98)}
+.empty-suggest-label{
+  margin-top:22px;margin-bottom:8px;
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);
+}
+.empty-suggestions{display:flex;flex-wrap:wrap;gap:8px}
+.empty-suggestions button{
+  min-height:44px;padding:0 16px;border-radius:var(--r-pill);
+  background:var(--surface);color:var(--ink-2);
+  border:1.5px solid var(--line-strong);font-weight:600;font-size:14px;
+  transition:border-color var(--dur) ease-out,color var(--dur) ease-out,transform var(--dur) ease-out;
+}
+.empty-suggestions button:hover{border-color:var(--ink);color:var(--ink)}
+.empty-suggestions button:active{transform:scale(.96)}
+
+/* ---------- Card: copiar caminho + nota de palavra-chave ---------- */
+.module-card__copy{
+  position:relative;z-index:3;flex:none;
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:44px;padding:0 12px;border-radius:var(--r-sm);
+  background:var(--surface);color:var(--ink-2);
+  border:1.5px solid var(--line);
+  font-family:var(--font-body);font-weight:600;font-size:14px;
+  transition:border-color var(--dur) ease-out,color var(--dur) ease-out,
+    background-color var(--dur) ease-out,transform var(--dur) ease-out;
+}
+.module-card__copy svg{width:18px;height:18px;max-width:18px;max-height:18px}
+.module-card__copy:hover{border-color:var(--ink);color:var(--ink)}
+.module-card__copy:active{transform:scale(.96)}
+.module-card__copy.is-copied{
+  color:var(--accent-deep);border-color:var(--accent);
+  background:rgba(30,64,216,.08);
+}
+.module-card__match{
+  align-self:flex-start;
+  font-family:var(--font-mono);font-size:12px;font-weight:500;
+  letter-spacing:.04em;color:var(--signal);
+  border-left:3px solid var(--signal);padding-left:8px;line-height:1.4;
+}
+
+/* ---------- Colapso por área (visual, página atual) ---------- */
+.area-collapse{
+  justify-self:start;display:inline-flex;align-items:center;gap:6px;
+  min-height:44px;padding:0 12px;margin-left:-12px;border-radius:var(--r-sm);
+  color:var(--accent);font-weight:600;font-size:14px;
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out,transform var(--dur) ease-out;
+}
+.area-collapse svg{
+  width:18px;height:18px;max-width:18px;max-height:18px;
+  transition:transform var(--dur-icon) var(--ease);
+}
+.area-collapse:hover{background:rgba(30,64,216,.08);color:var(--accent-deep)}
+.area-collapse:active{transform:scale(.96)}
+.area-collapse[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.area-collapsed-note{
+  font-family:var(--font-mono);font-size:13px;line-height:1.5;color:var(--muted);
+  border:1.5px dashed var(--line-strong);border-radius:var(--r-md);
+  background:var(--surface);padding:18px 20px;
+}
+
+/* ---------- Toolbar sticky no desktop (compacta ao rolar) ----------
+   Antes era estática porque cheia passaria de 220px grudada. Agora
+   gruda sob o header e, ao rolar fundo (.is-compact do JS), perde
+   rótulo e meta e os chips viram fileira rolável: ~112px. */
+@media (min-width:1024px){
+  html{scroll-padding-top:calc(var(--header-h,64px) + var(--tools-h,112px) + 12px)}
+  .portal-tools{
+    position:sticky;top:var(--header-h,64px);z-index:90;
+    transition:padding-block 240ms var(--ease),opacity 200ms ease-out,
+      transform 240ms var(--ease),visibility 0s;
+  }
+  .portal-tools.is-parked{
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(-12px);
+    transition:padding-block 240ms var(--ease),opacity 200ms ease-out,
+      transform 240ms var(--ease),visibility 0s linear 200ms;
+  }
+  .portal-tools>.container{transition:gap 240ms var(--ease)}
+  .search-label{transition:opacity 180ms ease-out}
+  .portal-tools.is-compact{padding-block:8px}
+  .portal-tools.is-compact>.container{gap:8px}
+  .portal-tools.is-compact .search-label{display:none}
+  .portal-tools.is-compact .search-input{height:44px}
+  .portal-tools.is-compact .tools-meta{
+    max-height:0;opacity:0;overflow:hidden;
+    transition:max-height 240ms var(--ease),opacity 180ms ease-out;
+  }
+  .portal-tools.is-compact .filter-chips{
+    flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);
+  }
+  .portal-tools.is-compact .filter-chip:last-child{margin-right:36px}
+  .portal-tools.is-compact .filter-chips::-webkit-scrollbar{display:none}
+  .area-sticky{top:calc(var(--header-h,64px) + var(--tools-h,112px))}
+}
+
+/* ---------- Movimento reduzido / cores forçadas / impressão ---------- */
+@media (prefers-reduced-motion:reduce){
+  .portal-notice{animation:none}
+  .search-scope,.tools-clear,.portal-notice__close,.empty-action,
+  .empty-suggestions button,.module-card__copy,.area-collapse,
+  .area-collapse svg,.tools-meta{transition:none}
+  .tools-clear:active,.empty-action:active,
+  .empty-suggestions button:active,.module-card__copy:active,
+  .area-collapse:active,.portal-notice__close:active{transform:none}
+  .portal-tools,.portal-tools.is-parked{transition:none}
+}
+@media (forced-colors:active){
+  .search-scope,.portal-notice,.empty-action,.empty-suggestions button,
+  .module-card__copy,.area-collapsed-note{border:1px solid ButtonText}
+  .module-card__match{border-left-color:Highlight;color:CanvasText}
+  .filter-chip.is-zero{opacity:1}
+}
+@media print{
+  .search-scope,.tools-meta,.portal-notice,.module-card__copy,
+  .module-card__match,.area-collapse,.area-collapsed-note,
+  .empty-suggest-label,.empty-suggestions{display:none !important}
+  .module-grid[hidden]{display:grid !important}
+}
+
+/* ==========================================================================
+   Mobile fino 320/390 (2026-12-10, agente 11) — camada final.
+   Medido em Chromium 320/390: sem overflow horizontal; sobraram
+   (a) paginação de 226px a 320 (controles quebrando 5+2 centrados),
+   (b) pilha sticky header+toolbar+área de ~196px cobrindo o destino
+   da âncora (scroll-padding não somava a barra de área), (c) placeholder
+   da busca cortado ("Nome ou arqui") pelo seletor de escopo largo,
+   (d) to-top com safe-area em max() em vez de somar o inset.
+   Alvos seguem ≥44px; desktop ≥1024px intocado.
+   ========================================================================== */
+@media (max-width:1023px){
+  /* Âncora/foco param abaixo da pilha sticky inteira (header +
+     ferramentas + barra de área quando ela existe), não sob ela. */
+  html{
+    scroll-padding-top:calc(var(--header-h,64px) + var(--tools-h,126px)
+      + var(--area-h,0px) + 12px + env(safe-area-inset-top,0px));
+  }
+  .to-top{
+    right:max(16px,env(safe-area-inset-right,0px));
+    bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  }
+}
+@media (max-width:639px){
+  /* Barra de área é eco visual (não tocável): 38px devolvem tela e
+     --area-h alimenta o scroll-padding acima. */
+  :root{--area-h:38px}
+  .area-sticky{height:38px;margin-bottom:-38px}
+  /* Escopo mais estreito devolve largura ao placeholder/termo; o
+     select segue 16px (sem zoom iOS) e 44px de altura. */
+  .search-scope{width:88px;padding-left:8px}
+  .search-input{padding-left:104px;padding-right:16px}
+  /* Respiro do botão limpar só quando ele existe: sem ele o
+     placeholder ganha a largura e aparece inteiro a 320px. */
+  .search-box:has(.search-clear:not([hidden])) .search-input{padding-right:52px}
+  /* Meta da toolbar: contagem equilibra, limpar nunca quebra. */
+  .tools-meta .results-count{min-width:0;text-wrap:balance}
+  .tools-clear{flex:none;white-space:nowrap}
+  /* Paginação: controles numa fileira só rolável (7×44px não cabem
+     em 280px sem encolher alvo), snap por botão, respiro p/ o foco
+     não ser cortado pela rolagem. Status equilibra em ≤2 linhas. */
+  .pagination{gap:10px;padding-top:20px}
+  .pagination__status{text-wrap:balance}
+  .pagination__controls{
+    flex:1 1 100%;flex-wrap:nowrap;justify-content:safe center;
+    overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x proximity;scrollbar-width:none;
+    padding:4px;margin:-4px 0;scroll-padding-inline:4px;
+  }
+  .pagination__controls::-webkit-scrollbar{display:none}
+  .pagination__btn,.pagination__ellipsis{flex:none;scroll-snap-align:start}
+  h1,h2,h3{text-wrap:balance}
+  p,li{text-wrap:pretty}
+  p code,li code{overflow-wrap:anywhere}
+}
+@media (max-width:359px){
+  /* Fade só onde há rolagem de verdade (320px): avisa que a fileira
+     continua sem apagar botão quando tudo já cabe (390px). */
+  .pagination__controls{
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .pagination__controls,.filter-chips{scroll-behavior:auto}
+}
+
+/* ==========================================================================
+   Desktop 1280/1440 + correções de acessibilidade (2026-12-10,
+   agente 12) — camada final, só acréscimo. Largura máxima segue
+   1200px (a 1280 o container mede 1184px com margens de 48px;
+   a 1440, 1200px com margens de 120px). Nenhuma cor nova: AA
+   fica como auditado nas camadas anteriores.
+   ========================================================================== */
+
+/* --- Foco programático sem anel (correção a11y) ---
+   section/li/h2 com tabindex="-1" são destino de leitura
+   (skip-link p/ o catálogo, troca de página, âncora de área),
+   não controle: o outline global desenhava uma caixa enorme
+   em volta da seção inteira. O próximo Tab continua mostrando
+   foco de verdade no primeiro interativo. Toda largura. */
+section[tabindex="-1"]:focus,section[tabindex="-1"]:focus-visible,
+li[tabindex="-1"]:focus,li[tabindex="-1"]:focus-visible,
+h2[tabindex="-1"]:focus,h2[tabindex="-1"]:focus-visible{
+  outline:none;box-shadow:none;
+}
+
+/* --- Estado ativo sem depender de cor (correção a11y) ---
+   Chip pressionado e página atual ganham forma além do fundo
+   cobalto: peso 700, sublinhado de 2px e anel interno
+   (box-shadow inset, sem deslocar layout). */
+[aria-pressed="true"]{font-weight:700}
+.filter-chip[aria-pressed="true"]{
+  text-decoration:underline;text-decoration-thickness:2px;
+  text-underline-offset:4px;
+  box-shadow:inset 0 0 0 2px #fff;
+}
+.filter-chips.has-chip-indicator .filter-chip[aria-pressed="true"]{
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.85);
+}
+.pagination__btn[aria-current="page"]{
+  font-weight:700;
+  text-decoration:underline;text-decoration-thickness:2px;
+  text-underline-offset:4px;
+  box-shadow:inset 0 0 0 2px #fff,0 6px 16px -8px rgba(30,64,216,.65);
+}
+.site-nav a[aria-current]:not([aria-current="false"]){font-weight:700}
+.site-nav a[aria-current]:not([aria-current="false"])::after{
+  transform:scaleX(1);
+}
+
+/* --- Grid e respiro desktop --- */
+@media (min-width:1280px){
+  /* Teto explícito do container, mesmo se o gutter mudar */
+  .container{width:min(1200px,100% - 96px)}
+  .portal-hero{padding-top:88px;padding-bottom:56px}
+  .hero-grid{gap:72px}
+  .area-section{padding-block:80px}
+  /* Cabeçalho de área em grade: eyebrow atravessa, título à
+     esquerda e descrição à direita alinhada pela base — sem
+     metade vazia ao lado do título curto. */
+  .area-head{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    column-gap:64px;margin-bottom:44px;
+  }
+  .area-head .eyebrow{grid-column:1 / -1}
+  .area-title{grid-column:1;min-width:0}
+  .area-desc{grid-column:2;grid-row:2;align-self:end;margin-top:0;min-width:0}
+  .area-collapse{grid-column:1;justify-self:start}
+  .module-grid{gap:24px}
+  .module-card{padding:24px}
+  .pagination{margin-block:16px 48px}
+  .site-footer{padding-top:64px}
+}
+@media (min-width:1440px){
+  .portal-hero{padding-top:96px;padding-bottom:64px}
+  .hero-grid{gap:80px}
+  .area-section{padding-block:88px}
+  .area-head{column-gap:80px}
+  .module-grid{gap:28px}
+  .module-card{padding:26px}
+  .footer-grid{gap:64px}
+}
+
+/* --- Toolbar desktop: busca alta, chips com respiro ---
+   A toolbar sticky compacta (camada do agente 10) continua
+   mandando ao rolar; aqui só o estado cheio ganha altura e
+   respiro proporcionais à largura. Chip segue com 44px p/ o
+   indicador deslizante (height:44px) continuar casando. */
+@media (min-width:1280px){
+  .portal-tools{padding-block:20px}
+  .portal-tools>.container{gap:16px}
+  .portal-tools.is-compact{padding-block:8px}
+  .portal-tools.is-compact>.container{gap:8px}
+  .search-label{margin-bottom:10px}
+  .search-input{height:56px}
+  .portal-tools.is-compact .search-input{height:44px}
+  .search-scope{left:8px;width:132px}
+  .search-input{padding-left:156px}
+  .tools-row{gap:16px}
+  .filter-chips{gap:10px}
+  .filter-chip{padding-inline:18px}
+  .results-count{padding-top:14px}
+  .tools-meta .results-count{padding-top:14px}
+}
+
+/* --- Hover fino (só ponteiro que paira, ≥1280px) ---
+   Realce contido nos controles que ainda não tinham gesto
+   próprio; card/chip/paginação já levantam nas camadas
+   anteriores. Nada de conteúdo só-no-hover. */
+@media (min-width:1280px) and (hover:hover) and (pointer:fine){
+  .area-collapse:hover{
+    text-decoration:underline;text-decoration-thickness:2px;
+    text-underline-offset:4px;
+  }
+  .module-card__copy:hover{transform:translateY(-1px)}
+  .module-card__copy:active{transform:scale(.96)}
+  .search-scope:hover{text-decoration:underline;text-underline-offset:4px}
+  .tools-clear:hover{text-decoration-thickness:2px}
+  .hero-board{transition:transform var(--dur-icon) var(--ease),
+    box-shadow var(--dur-icon) var(--ease)}
+  .hero-board:hover{
+    transform:rotate(0deg) translateY(-3px);
+    box-shadow:0 18px 36px -14px rgba(23,32,43,.3);
+  }
+}
+
+/* --- Movimento reduzido / cores forçadas / impressão --- */
+@media (prefers-reduced-motion:reduce){
+  .hero-board{transition:none}
+  .hero-board:hover,.module-card__copy:hover{transform:none}
+}
+@media (forced-colors:active){
+  /* Ativo em cores forçadas: além do Highlight, sublinhado +
+     contorno interno do sistema — forma, não só cor. */
+  [aria-pressed="true"],
+  [aria-current]:not([aria-current="false"]){
+    text-decoration:underline;text-decoration-thickness:2px;
+    text-underline-offset:4px;
+  }
+  .filter-chip[aria-pressed="true"],
+  .filter-chips.has-chip-indicator .filter-chip[aria-pressed="true"],
+  .pagination__btn[aria-current="page"]{
+    outline:2px solid Highlight;outline-offset:-5px;
+    box-shadow:none;
+  }
+  .pagination__btn[aria-current="page"]::after{display:none}
+  /* Foco de teclado continua vencendo o contorno de estado */
+  :focus-visible{outline:3px solid Highlight;outline-offset:3px}
+  section[tabindex="-1"]:focus,li[tabindex="-1"]:focus,
+  h2[tabindex="-1"]:focus{outline:none}
+}
+@media print{
+  .area-head{display:block}
+  .area-desc{margin-top:4px}
+}

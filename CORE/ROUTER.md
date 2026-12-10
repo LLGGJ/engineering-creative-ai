@@ -218,6 +218,56 @@ inteiro por padrão): `KNOWLEDGE/FUNDAMENTALS.md`,
    lacunas e próximos passos; não declarar conclusão com critério crítico
    falho. Em tarefa G/XL, declarar módulos carregados e custo estimado.
 
+## "Sob demanda" só com sub-sinal observável
+
+Coluna "Sob demanda" não é lista de leitura recomendada: cada item entra
+somente se o sub-sinal dele estiver presente no pedido ou surgir durante a
+execução, e o orçamento do porte comportar. Teste rápido antes de carregar:
+consigo apontar a frase do pedido (ou o fato descoberto) que pede este
+módulo? Se a resposta for "pode ser útil", não carregue — registre como
+candidato e carregue se o sinal aparecer. O inverso também reprova: sinal
+presente e módulo obrigatório não carregado, com a lacuna descoberta só na
+entrega.
+
+Sinais concorrentes (pedido toca duas linhas): carregue os obrigatórios das
+duas apenas se as duas frentes serão executadas nesta tarefa; frente apenas
+mencionada ("depois a gente vê o vídeo") não carrega módulo agora — fica como
+próximo passo declarado. Em conflito de orçamento entre frentes, a frente do
+entregável principal vence e a outra é fatiada, não espremida.
+
+## Exemplos trabalhados de roteamento (ilustrativos)
+
+- **"Corrige esse erro de digitação no README"** → XS. Nenhum módulo além
+  deste roteador/`SKILL.md`; carregar especialista aqui é orçamento queimado.
+- **"Cria um site para minha loja"** → linha de site: obrigatórios
+  `WEB/WEB-BUILD-STANDARDS.md` + `WEB/ICONS-LUCIDE.md`; workflow e checklist
+  entram por fase (produção, depois entrega), não todos no início. Porte e
+  teto conforme a tabela de tetos; exemplo de soma em
+  `CORE/TOKEN-INTELLIGENCE.md`.
+- **"Esse MCP de terceiros é confiável? Se for, usa ele para ler o repo"** →
+  duas frentes em sequência: primeiro
+  `CORE/SKILL-MCP-AND-PLUGIN-VETTING.md` (decisão passa/reprova); só com
+  decisão aprovada entra `CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md` (uso).
+  Carregar os dois antes da decisão pressupõe o resultado da avaliação.
+- **Pedido sem linha correspondente** → fallback já definido acima: índice da
+  pasta provável, depois `CORE/OPERATING-MODEL.md` para decidir
+  executar/perguntar. Declarar a ausência de rota é resultado válido;
+  inventar rota para módulo que não cobre o assunto, não.
+
+## Anti-padrões de roteamento
+
+- **Tudo que parece relevante:** soma sem teto, contexto cheio de fundo e
+  pouco espaço para o trabalho.
+- **Legado + canônico juntos:** duas regras do mesmo assunto competindo; só o
+  canônico entra.
+- **Checklist na largada:** verificação ocupando contexto durante a execução
+  e sendo esquecida na entrega — checklist é de fase final.
+- **Rota por palavra solta:** termo incidental no pedido ("vídeo" citado de
+  passagem) disparando a linha inteira do domínio.
+- **Corte do obrigatório para caber fundo:** inverter a prioridade de corte;
+  quem sai primeiro é exemplo/conhecimento, nunca segurança/legal/padrão do
+  domínio.
+
 ## Proibições do roteamento
 
 - Não carregar legado, zona proibida ou "tudo que parece relevante" sem teto.
@@ -244,14 +294,14 @@ não preencher no lugar.
   `ROADMAP.md` (0,9≈0,2k) · `PATCH-INSTRUCTIONS.md` (0,9≈0,2k) ·
   `.github/ISSUE_TEMPLATE/bug_report.md` (0,2≈0,1k) [modelo] ·
   `.github/ISSUE_TEMPLATE/module_request.md` (0,3≈0,1k) [modelo]
-- **CORE/:** `CORE/README.md` (3,3≈0,8k) [índice] · `CORE/ROUTER.md`
-  (24,9≈6,2k; ler por seção, não inteiro) ·
-  `CORE/OPERATING-MODEL.md` (5,5≈1,4k) ·
-  `CORE/TOKEN-INTELLIGENCE.md` (5,4≈1,3k) ·
-  `CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md` (7,0≈1,7k) ·
-  `CORE/SKILL-AUTHORING.md` (4,3≈1,1k) ·
-  `CORE/SKILL-MCP-AND-PLUGIN-VETTING.md` (8,9≈2,2k) ·
-  `CORE/PROJECT-MEMORY-TEMPLATE.md` (4,0≈1,0k) [modelo] ·
+- **CORE/:** `CORE/README.md` (4,3≈1,1k) [índice] · `CORE/ROUTER.md`
+  (27,7≈6,9k; ler por seção, não inteiro) ·
+  `CORE/OPERATING-MODEL.md` (8,1≈2,0k) ·
+  `CORE/TOKEN-INTELLIGENCE.md` (7,2≈1,8k) ·
+  `CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md` (9,1≈2,3k) ·
+  `CORE/SKILL-AUTHORING.md` (7,0≈1,7k) ·
+  `CORE/SKILL-MCP-AND-PLUGIN-VETTING.md` (11,1≈2,8k) ·
+  `CORE/PROJECT-MEMORY-TEMPLATE.md` (6,0≈1,5k) [modelo] ·
   `CORE/CONNECTOR-INTELLIGENCE.md` (2,5≈0,6k) [legado] ·
   `CORE/PROJECT-MEMORY.md` (1,6≈0,4k) [legado]
 - **SPECIALISTS/:** `SPECIALISTS/README.md` (3,2≈0,8k) [índice] ·

@@ -69,7 +69,7 @@ Opcionais:
    `FAIL`/`NOT-TESTED`).
    - Evidência: relatório final (ver Deliverables) com status por critério.
 
-## Deliverables
+## Deliverables (outputs)
 
 - `VERIFICATION-REPORT.md` (ou equivalente no formato combinado) contendo:
   item e versão verificados, critérios numerados com status e evidência,
@@ -108,6 +108,29 @@ Opcionais:
 - Se o escopo autorizou correções: cada correção segue o rollback do
   workflow de produção correspondente (branch/backup/cópia) e só é mantida
   após reverificação do critério afetado.
+
+## Riscos
+
+| Risco | Como é detectado | Mitigação / escalada |
+|---|---|---|
+| Aprovar pela alegação de quem produziu, sem abrir o item | Ausência do registro de abertura/execução do passo 2 | Verificar de forma independente ou declarar a limitação |
+| `PASS` por impressão, sem método executável | Critério sem prova nomeável no relatório | Rebaixar para `NEEDS-REVIEW`/`NOT-TESTED` |
+| Correção aplicada sem reverificação | Critério corrigido sem nova evidência | Manter `FAIL`/`NOT-TESTED` até reverificar |
+| Conclusão além do escopo verificado | Conclusão × escopo dos inputs | Restringir a conclusão ao que foi verificado |
+| Efeito colateral da própria verificação no item | Comparação antes/depois do passo 6 | Listar o que foi criado/alterado e desfazer o não autorizado |
+
+## Evidência de conclusão
+
+- [ ] `VERIFICATION-REPORT.md` (ou equivalente combinado) com item e
+      versão verificados.
+- [ ] 100% dos critérios numerados com status e evidência; 0 `PASS` sem
+      prova nomeável.
+- [ ] Falhas por severidade, o que não foi verificado e por quê, e
+      pendências `[PREENCHER]`.
+- [ ] Recomendação explícita (aprovar / aprovar com ressalvas / reprovar)
+      e próximos passos — reprovar com evidência também conclui.
+- [ ] Preservação confirmada: originais intactos ou correções autorizadas
+      listadas com reverificação.
 
 ## Statuses
 

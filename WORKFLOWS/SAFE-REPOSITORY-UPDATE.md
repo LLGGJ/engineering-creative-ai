@@ -68,7 +68,7 @@ Opcionais:
    (commit, push, tag, release, ZIP): mostrar antes o resumo do que vai
    sair (arquivos, versão, changelog).
 
-## Deliverables
+## Deliverables (outputs)
 
 - Árvore atualizada na branch/cópia combinada, com changelog e manifesto
   coerentes com ela.
@@ -108,6 +108,29 @@ Opcionais:
   conteúdo, publicar correção em nova versão) — nunca reescrever histórico
   ou substituir artefato já distribuído em silêncio; quem baixou a versão
   anterior precisa conseguir saber que ela mudou.
+
+## Riscos
+
+| Risco | Como é detectado | Mitigação / escalada |
+|---|---|---|
+| Caminho publicado apagado/renomeado quebra quem já usa | Lista do manifesto anterior × árvore nova (passo 4) | Restaurar o caminho; quebra só como decisão explícita de versão maior |
+| Manifesto/changelog defasados em relação à árvore | Contagem/hashes × árvore real (passo 5) | Regenerar pelo método documentado e reconferir antes de concluir |
+| Alterações pendentes de terceiros descartadas | Estado da árvore registrado no passo 1 | Trabalhar em branch/cópia; nunca descartar o que não é seu |
+| Validação alegada sem execução | Relatório sem comando/saída do passo 6 | Declarar `NOT-TESTED` com o motivo |
+| Publicação (commit/push/tag/release) sem autorização separada | Conferência do passo 8 | Mostrar o resumo do que vai sair e aguardar autorização daquela ação |
+| Segredo/dado pessoal ou link interno quebrado no diff | Revisão do passo 7 | Remover/corrigir; rotacionar segredo já exposto |
+
+## Evidência de conclusão
+
+- [ ] Árvore atualizada na branch/cópia combinada, com lista de arquivos
+      tocados e motivo de cada um.
+- [ ] Prova de aditividade: 0 caminhos do manifesto anterior ausentes na
+      árvore nova, por comparação de listas.
+- [ ] `CHANGELOG.md` e `PACKAGE-MANIFEST.json` coerentes com a árvore
+      (contagem confere).
+- [ ] Validações/testes com comando exato e resultado, ou `NOT-TESTED`
+      com motivo; pendências `[PREENCHER]` listadas.
+- [ ] O que falta para publicar nomeado, sem publicação por conta própria.
 
 ## Statuses
 

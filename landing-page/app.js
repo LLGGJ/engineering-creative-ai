@@ -3,11 +3,16 @@
    arquivo a página continua legível e navegável (nav vira lista,
    código selecionável, conteúdo visível, FAQ nativo, painéis de
    instalação Unix/Windows ambos visíveis).
-   Hooks: .menu-toggle/#site-nav (+ scrollspy aria-current),
+   Hooks: .menu-toggle/#site-nav (+ scrollspy aria-current/.is-active),
    .copy-btn (data-copy ou texto do <code>), [data-reveal] sob html.js-reveal,
    .site-header.is-scrolled, --header-h medido,
    [data-os-toggle]/[data-os-panel] (defensivo: sem a marcação,
-   nada acontece). */
+   nada acontece).
+   Movimento avançado (contrato completo no bloco
+   "scroll/reveal avançado" abaixo): títulos .split-ready com
+   .word/.line + --i, .is-inview em seções/itens, --draw 0..1 no
+   workflow, contadores .is-counting/.is-counted e sublinhado
+   .is-drawn. Sem JS/IO ou com reduced-motion: estado final. */
 (function () {
   'use strict';
 
@@ -41,6 +46,117 @@
 
   function qsa(selector, scope) {
     return Array.prototype.slice.call((scope || doc).querySelectorAll(selector));
+  }
+
+  /* Posição de layout no documento (ignora transform de reveal,
+     ao contrário de getBoundingClientRect): é o que o scrollspy
+     e o workflow cacheiam p/ não ler layout durante o scroll. */
+  function layoutTop(el) {
+    var top = 0;
+    var node = el;
+    while (node) {
+      top += node.offsetTop || 0;
+      node = node.offsetParent;
+    }
+    return top;
+  }
+
+  /* ------------------------------------------------ frame compartilhado
+     Um único listener de scroll/resize (passivo) e um único rAF
+     p/ header, scrollspy e workflow — antes eram 3 de cada por
+     frame de scroll. Fases: layout (reler caches, só quando o
+     conteúdo muda de altura: ResizeObserver no body, <details>,
+     load/fontes), resize (remedir) e scroll (só escrita guardada
+     a partir dos caches, zero leitura de layout). Tarefa sai do
+     registro quando não é mais necessária (workflow longe). */
+  var frameTasks = [];
+  var frameRaf = 0;
+  var pendingScroll = false;
+  var pendingResize = false;
+  var pendingLayout = false;
+  var frameHooksReady = false;
+  var lastBodyHeight = -1;
+
+  function runFrameTasks() {
+    frameRaf = 0;
+    var doScroll = pendingScroll;
+    var doResize = pendingResize;
+    var doLayout = pendingLayout;
+    pendingScroll = pendingResize = pendingLayout = false;
+    var tasks = frameTasks.slice();
+    if (doLayout) {
+      tasks.forEach(function (task) { if (task.layout) task.layout(); });
+    }
+    if (doResize) {
+      tasks.forEach(function (task) { if (task.resize) task.resize(); });
+    }
+    if (doScroll) {
+      tasks.forEach(function (task) { if (task.scroll) task.scroll(); });
+    }
+  }
+
+  function scheduleFrame() {
+    if (frameRaf) return;
+    if (!window.requestAnimationFrame) { runFrameTasks(); return; }
+    frameRaf = window.requestAnimationFrame(runFrameTasks);
+  }
+
+  function scheduleLayoutFrame() {
+    pendingLayout = true;
+    pendingScroll = true; /* caches novos pedem um update */
+    scheduleFrame();
+  }
+
+  function onWindowScroll() {
+    pendingScroll = true;
+    scheduleFrame();
+  }
+
+  function onWindowResize() {
+    pendingResize = true;
+    pendingScroll = true;
+    scheduleFrame();
+  }
+
+  function setupFrameHooks() {
+    if (frameHooksReady) return;
+    frameHooksReady = true;
+    if ('ResizeObserver' in window && doc.body) {
+      new ResizeObserver(function (entries) {
+        var height = entries[0] && entries[0].contentRect
+          ? entries[0].contentRect.height : 0;
+        /* Só altura nova invalida os caches; sem mudança, nada
+           de reler layout (e sem risco de loop do observer). */
+        if (Math.abs(height - lastBodyHeight) < 0.5) return;
+        lastBodyHeight = height;
+        scheduleLayoutFrame();
+      }).observe(doc.body);
+    }
+    /* FAQ <details> abrindo/fechando desloca as seções abaixo. */
+    doc.addEventListener('toggle', scheduleLayoutFrame, true);
+    if (doc.readyState !== 'complete') {
+      window.addEventListener('load', scheduleLayoutFrame, { once: true });
+    }
+    if (doc.fonts && doc.fonts.ready && doc.fonts.ready.then) {
+      doc.fonts.ready.then(scheduleLayoutFrame);
+    }
+  }
+
+  function addFrameTask(task) {
+    frameTasks.push(task);
+    if (frameTasks.length === 1) {
+      window.addEventListener('scroll', onWindowScroll, { passive: true });
+      window.addEventListener('resize', onWindowResize, { passive: true });
+    }
+    setupFrameHooks();
+    return function removeFrameTask() {
+      var index = frameTasks.indexOf(task);
+      if (index !== -1) frameTasks.splice(index, 1);
+      if (!frameTasks.length) {
+        window.removeEventListener('scroll', onWindowScroll);
+        window.removeEventListener('resize', onWindowResize);
+      }
+    };
   }
 
   /* Foco programático sem pular a página: quem decide o scroll
@@ -206,49 +322,83 @@
     var panel = doc.getElementById('site-nav');
     if (!panel) return;
 
+    /* Agrupa por seção: se dois links apontam p/ a mesma âncora,
+       os dois acendem juntos (antes só o último do lote). */
     var entries = [];
     qsa('a[href^="#"]', panel).forEach(function (link) {
       if (link.getAttribute('aria-current') === 'page') return;
       var section = targetFromHash(link.getAttribute('href'));
-      if (section) entries.push({ link: link, section: section });
+      if (!section) return;
+      var entry = null;
+      entries.forEach(function (e) {
+        if (e.section === section) entry = e;
+      });
+      if (!entry) {
+        entry = { links: [], section: section, top: 0 };
+        entries.push(entry);
+      }
+      entry.links.push(link);
     });
     if (!entries.length) return;
 
     var current = null;
-    var ticking = false;
+    /* Caches de layout: relidos só em resize/mudança de altura
+       do conteúdo (frame compartilhado), nunca no scroll —
+       antes eram um getBoundingClientRect por seção + o
+       scrollHeight a cada frame de rolagem. */
+    var docHeight = 0;
+    var viewportH = 0;
+
+    function refreshOffsets() {
+      entries.forEach(function (e) { e.top = layoutTop(e.section); });
+      docHeight = doc.documentElement.scrollHeight;
+      viewportH = window.innerHeight || 0;
+    }
+
+    /* Além do aria-current, espelha em classes p/ o CSS desenhar
+       o sublinhado do link (.is-active) e realçar a seção
+       (.is-current) sem depender de seletor de atributo. Só a
+       entrada que sai e a que entra são tocadas. */
+    function applyCurrent(entry, active) {
+      if (!entry) return;
+      entry.section.classList.toggle('is-current', active);
+      entry.links.forEach(function (link) {
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
 
     function setCurrent(entry) {
       if (current === entry) return;
-      entries.forEach(function (e) {
-        if (e !== entry) e.link.removeAttribute('aria-current');
-      });
-      if (entry) entry.link.setAttribute('aria-current', 'location');
+      applyCurrent(current, false);
+      applyCurrent(entry, true);
       current = entry;
     }
 
     function update() {
-      ticking = false;
-      var line = headerH + 24;
+      var scrollY = window.scrollY || 0;
+      var line = scrollY + headerH + 24;
       var found = null;
       entries.forEach(function (e) {
-        if (e.section.getBoundingClientRect().top <= line) found = e;
+        if (e.top <= line) found = e;
       });
-      if (window.innerHeight + window.scrollY >=
-          doc.documentElement.scrollHeight - 2) {
+      if (viewportH + scrollY >= docHeight - 2) {
         found = entries[entries.length - 1];
       }
       setCurrent(found);
     }
 
-    function request() {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    }
-
-    window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', request, { passive: true });
-    window.addEventListener('hashchange', request);
+    refreshOffsets();
+    addFrameTask({
+      scroll: update,
+      resize: refreshOffsets,
+      layout: refreshOffsets
+    });
+    window.addEventListener('hashchange', function () {
+      pendingScroll = true;
+      scheduleFrame();
+    });
     update();
   }
 
@@ -534,14 +684,705 @@
     });
   }
 
+  /* ================= scroll/reveal avançado =================
+     Identidade "prancheta de engenharia": título sobe palavra a
+     palavra com desfoque, a linha tracejada do workflow se
+     desenha no scroll, números contam uma vez e o sublinhado
+     SVG é traçado. Só transform/opacity (filter:blur apenas nas
+     palavras do título), IntersectionObserver, sem scroll-jacking.
+
+     CONTRATO P/ O CSS (agente de CSS consome daqui):
+     - Gate único: html.js-reveal só existe com JS + IO +
+       movimento permitido. Fora dele (sem JS, sem IO,
+       prefers-reduced-motion) TUDO já está no estado final:
+       palavras visíveis, --draw valendo 1, sublinhado traçado,
+       contador com o número real do HTML. O CSS deve esconder
+       SÓ sob html.js-reveal e usar var(--draw, 1) como padrão.
+     - Título: .hero-title/.section-title/.cta-title/
+       [data-split-title] ganham .split-ready (+ data-split=
+       "words"|"lines") e .is-inview uma vez. Unidades .word
+       (criadas aqui se não existirem; .word/.line prontas no
+       HTML são respeitadas) carregam --i sequencial (0,1,2…).
+       CSS: html.js-reveal .split-ready:not(.is-inview) .word
+       {transform:translateY(.55em);filter:blur(6px)} — conteúdo
+       nasce visível, só transform/blur animam: opacity:0
+       esperando scroll quebra quando a rolagem (ex.: smooth
+       programático) nunca visita o item (medido: 6037/11809px).
+       e .split-ready.is-inview .word no estado final, com
+       transition-delay:calc(min(var(--i,0),10)*45ms).
+       .word precisa display:inline-block p/ transformar; NÃO
+       usar overflow:hidden (corta acento/cedilha). Sem
+       will-change em massa (celular fraco).
+     - Seções (main section/.section/.hero/.facts/.cta-section/
+       [data-section]) e itens [data-reveal] ganham .is-inview
+       uma vez; item também ganha .is-visible (compat). No item,
+       --i é o índice do LOTE que entrou junto (teto 4), não a
+       posição na lista: CSS usa
+       transition-delay:calc(min(var(--i,0),4)*55ms) e o JS não
+       põe mais transitionDelay inline. [data-stagger] > * vira
+       [data-reveal] automaticamente.
+     - Workflow: --draw (número 0..1, 3 casas) é publicado em
+       #como-funciona .steps (ou [data-draw-progress]) E na
+       seção ancestral. CSS desenha a tracejada consumindo
+       var(--draw,1) (ex.: máscara/escala/clip do ::before).
+       Classes: .is-drawing (0<draw<1), .is-draw-complete
+       (draw=1) no trilho; cada .step ganha .is-passed quando a
+       linha passa do meio dele e --step-i ordinal (0..n-1).
+       Reversível ao rolar p/ cima; reduced-motion/sem IO: 1.
+     - Contador: .fact-number anima só os fatos da lista
+       (129/129, 12, 60, 0, com sufixo opcional tipo
+       "60 arquivos"/"0 órfãos"); [data-count]/[data-counter]
+       é o opt-in p/ qualquer outro número real do texto.
+       Conta uma vez até o valor EXATO já escrito no HTML —
+       a fonte da verdade é o texto, não o atributo. Versão
+       tipo 3.2.0 (3 números) nunca anima. Classes
+       .is-counting/.is-counted e --count-progress 0..1 p/ o
+       CSS (ex.: sublinhado cobalto em scaleX). Recomenda-se
+       font-variant-numeric:tabular-nums p/ não tremer largura.
+     - Sublinhado: [data-underline]/.underline-draw/
+       .draw-underline/.title-accent svg ganham .is-drawn (no
+       elemento e no <svg> interno) quando o título/seção entra;
+       paths ganham pathLength="1" se não tiverem. CSS:
+       stroke-dasharray:1; stroke-dashoffset:1 sob js-reveal e
+       0 em .is-drawn, com transition-delay:
+       var(--underline-delay,0ms) (publicado no título conforme
+       o nº de palavras). Sem js-reveal: dashoffset 0.
+     - Uma vez revelado, NUNCA esconde de novo: nenhum caminho
+       remove .is-inview/.is-visible/.is-drawn ao sair da tela.
+       Salto rápido de scroll (IO só amostra posições) não pula
+       conteúdo: varredura por posição cacheada revela também o
+       que já passou da viewport, em títulos/seções/itens.
+     - Scrollspy: link a.is-active + seção .is-current.
+     - .is-instant (foco caiu dentro): CSS deve zerar
+       transition/animation dele e dos descendentes. */
+
+  function markInview(el) {
+    if (el) el.classList.add('is-inview');
+  }
+
+  function markVisible(el) {
+    if (!el) return;
+    el.classList.add('is-visible');
+    el.classList.add('is-inview');
+  }
+
+  function canAnimateMotion() {
+    return !reducedMotion && ('IntersectionObserver' in window);
+  }
+
+  function dedupeEls(list) {
+    return list.filter(function (el, i) {
+      return el && list.indexOf(el) === i;
+    });
+  }
+
+  /* --- título: quebra em .word preservando <em> e afins.
+     Acessibilidade: o título ganha aria-label com o texto
+     original e os filhos de topo viram aria-hidden, então o
+     leitor de tela ouve a frase inteira, não palavra solta.
+     Título com link/botão/focável ou SVG com texto: não quebra
+     (cai no reveal comum, sem quebrar nada). */
+  function splitTitleWords(title) {
+    var existing = qsa('.word, .line', title);
+    if (existing.length) {
+      existing.forEach(function (unit, i) {
+        if (!unit.style.getPropertyValue('--i')) {
+          unit.style.setProperty('--i', String(i));
+        }
+      });
+      title.classList.add('split-ready');
+      title.setAttribute('data-split',
+        title.querySelector('.line') ? 'lines' : 'words');
+      return existing.length;
+    }
+    if (title.querySelector(
+          'a, button, input, select, textarea, [tabindex]')) return 0;
+    var label = title.textContent.replace(/\s+/g, ' ').trim();
+    if (!label) return 0;
+
+    var index = 0;
+    function walk(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+        if (child.nodeType === 3) {
+          if (!/\S/.test(child.nodeValue)) return;
+          var frag = doc.createDocumentFragment();
+          child.nodeValue.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(doc.createTextNode(part));
+              return;
+            }
+            var span = doc.createElement('span');
+            span.className = 'word';
+            span.style.setProperty('--i', String(index));
+            index += 1;
+            span.textContent = part;
+            frag.appendChild(span);
+          });
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === 1 &&
+                   !/^(svg|script|style)$/i.test(child.tagName)) {
+          walk(child);
+        }
+      });
+    }
+    walk(title);
+    if (!index) return 0;
+
+    if (!title.getAttribute('aria-label')) {
+      title.setAttribute('aria-label', label);
+    }
+    Array.prototype.slice.call(title.children).forEach(function (child) {
+      if (!child.hasAttribute('aria-hidden')) {
+        child.setAttribute('aria-hidden', 'true');
+      }
+    });
+    title.classList.add('split-ready');
+    title.setAttribute('data-split', 'words');
+    return index;
+  }
+
+  /* --- sublinhado desenhado (.is-drawn) */
+  var UNDERLINE_SELECTOR =
+    '[data-underline], .underline-draw, .draw-underline, ' +
+    '.title-accent svg, svg[data-draw]';
+
+  function drawUnderline(el) {
+    if (!el) return;
+    var svgs = /^svg$/i.test(el.tagName) ? [el] : qsa('svg', el);
+    svgs.forEach(function (svg) {
+      qsa('path, line, polyline', svg).forEach(function (shape) {
+        if (!shape.hasAttribute('pathLength')) {
+          shape.setAttribute('pathLength', '1');
+        }
+      });
+      svg.classList.add('is-drawn');
+    });
+    el.classList.add('is-drawn');
+  }
+
+  function drawUnderlinesIn(scope) {
+    if (!scope || !scope.querySelectorAll) return;
+    qsa(UNDERLINE_SELECTOR, scope).forEach(drawUnderline);
+  }
+
+  /* --- contadores: só o número que já está no HTML */
+  function parseCounter(el) {
+    if (el.querySelector('a, button, input, select, textarea')) return null;
+    var text = el.textContent.replace(/\s+/g, ' ').trim();
+    if (!text || text.length > 40) return null;
+    /* Sem opt-in explícito, só os fatos combinados animam —
+       "57 casos" e afins ficam parados como estão. */
+    var explicit = el.hasAttribute('data-count') ||
+      el.hasAttribute('data-counter');
+    if (!explicit &&
+        !/^(129\/129|12(\s+módulos)?|60(\s+arquivos)?|0(\s+órfãos)?)$/i
+          .test(text)) {
+      return null;
+    }
+    var tokens = [];
+    var re = /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
+    var match;
+    while ((match = re.exec(text)) !== null) {
+      var raw = match[0];
+      var decimals = raw.indexOf(',') === -1
+        ? 0 : raw.split(',')[1].length;
+      tokens.push({
+        raw: raw,
+        index: match.index,
+        value: parseFloat(raw.replace(/\./g, '').replace(',', '.')),
+        decimals: decimals,
+        grouped: raw.indexOf('.') !== -1
+      });
+      /* 3+ números = versão/data (3.2.0), não contador. */
+      if (tokens.length > 2) return null;
+    }
+    if (!tokens.length) return null;
+    return {
+      el: el, original: text, tokens: tokens,
+      started: false, done: false,
+      duration: 0, elapsed: 0, lastText: null
+    };
+  }
+
+  function formatCounterToken(token, value) {
+    var fixed = value.toFixed(token.decimals);
+    var parts = fixed.split('.');
+    var intPart = parts[0];
+    if (token.grouped) {
+      intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+    return token.decimals ? intPart + ',' + parts[1] : intPart;
+  }
+
+  function renderCounter(state, progress) {
+    var out = '';
+    var last = 0;
+    state.tokens.forEach(function (token) {
+      out += state.original.slice(last, token.index) +
+        formatCounterToken(token, token.value * progress);
+      last = token.index + token.raw.length;
+    });
+    out += state.original.slice(last);
+    /* Valor pequeno repete o mesmo inteiro por vários frames:
+       não reescreve o texto (só --count-progress avança). */
+    if (out !== state.lastText) {
+      state.lastText = out;
+      state.el.textContent = out;
+    }
+    state.el.style.setProperty('--count-progress',
+      progress.toFixed(3));
+  }
+
+  /* Um único rAF p/ todos os contadores (antes: um por número).
+     O tempo avança por delta de frame com teto de 100ms: aba
+     oculta pausa o rAF e, na volta, a contagem continua de onde
+     parou em vez de saltar p/ o fim. */
+  var counterQueue = [];
+  var counterRaf = 0;
+  var counterLast = 0;
+
+  function removeCounter(state) {
+    var index = counterQueue.indexOf(state);
+    if (index !== -1) counterQueue.splice(index, 1);
+    if (!counterQueue.length && counterRaf) {
+      window.cancelAnimationFrame(counterRaf);
+      counterRaf = 0;
+      counterLast = 0;
+    }
+  }
+
+  function counterFrame(now) {
+    counterRaf = 0;
+    var dt = counterLast ? Math.min(now - counterLast, 100) : 0;
+    counterLast = now;
+    counterQueue.slice().forEach(function (state) {
+      if (state.done) return;
+      state.elapsed += dt;
+      var p = Math.min(state.elapsed / state.duration, 1);
+      renderCounter(state, 1 - Math.pow(1 - p, 3));
+      if (p >= 1) finalizeCounter(state);
+    });
+    if (counterQueue.length) {
+      counterRaf = window.requestAnimationFrame(counterFrame);
+    } else {
+      counterLast = 0;
+    }
+  }
+
+  function finalizeCounter(state) {
+    if (state.done) return;
+    state.done = true;
+    removeCounter(state);
+    state.lastText = state.original;
+    state.el.textContent = state.original;
+    state.el.style.setProperty('--count-progress', '1');
+    state.el.classList.remove('is-counting');
+    state.el.classList.add('is-counted');
+  }
+
+  function startCounter(state) {
+    if (state.started || state.done) return;
+    state.started = true;
+    var maxValue = 0;
+    state.tokens.forEach(function (token) {
+      if (token.value > maxValue) maxValue = token.value;
+    });
+    /* 0 órfãos: já está no destino, nada a contar. */
+    if (maxValue <= 0) { finalizeCounter(state); return; }
+    state.duration = maxValue >= 100 ? 1050 :
+      maxValue >= 20 ? 850 : 650;
+    state.elapsed = 0;
+    state.el.classList.add('is-counting');
+    renderCounter(state, 0);
+    counterQueue.push(state);
+    if (!counterRaf) {
+      counterLast = 0;
+      counterRaf = window.requestAnimationFrame(counterFrame);
+    }
+  }
+
+  /* --- workflow: --draw conforme o scroll (sem sequestrar) */
+  function initWorkflowDraw(canAnimate) {
+    var track = doc.querySelector('[data-draw-progress]') ||
+      doc.querySelector('#como-funciona .steps') ||
+      doc.querySelector('.steps') ||
+      doc.getElementById('como-funciona');
+    if (!track) return function () {};
+    var section = track.closest ? track.closest('section') : null;
+    var targets = dedupeEls([track, section]);
+    var steps = qsa('.step', section || track);
+    steps.forEach(function (step, i) {
+      step.style.setProperty('--step-i', String(i));
+    });
+
+    var current = -1;
+    var drawPhase = '';
+    var passedCount = -1;
+    function setDraw(value, force) {
+      value = Math.max(0, Math.min(1, value));
+      if (!force && Math.abs(value - current) < 0.001) return;
+      current = value;
+      var text = value.toFixed(3);
+      targets.forEach(function (el) {
+        el.style.setProperty('--draw', text);
+      });
+      /* Classes só na troca de fase/contagem, não por frame. */
+      var phase = value >= 1 ? 'complete' : value > 0 ? 'drawing' : '';
+      if (phase !== drawPhase) {
+        drawPhase = phase;
+        track.classList.toggle('is-drawing', phase === 'drawing');
+        track.classList.toggle('is-draw-complete', phase === 'complete');
+      }
+      var passed = steps.length
+        ? Math.min(steps.length, Math.floor(value * steps.length + 0.5))
+        : 0;
+      if (passed !== passedCount) {
+        passedCount = passed;
+        steps.forEach(function (step, i) {
+          step.classList.toggle('is-passed', i < passed);
+        });
+      }
+    }
+
+    if (!canAnimate) {
+      setDraw(1, true);
+      return function () {};
+    }
+
+    /* Geometria cacheada (topo/altura de layout + viewport):
+       o scroll só faz aritmética com scrollY, sem
+       getBoundingClientRect por frame. Cache relido em
+       resize/mudança de altura e ao cruzar o gate abaixo. */
+    var trackTop = 0;
+    var trackHeight = 0;
+    var viewportH = 1;
+    function refreshCache() {
+      trackTop = layoutTop(track);
+      trackHeight = track.offsetHeight || 0;
+      viewportH = window.innerHeight || 1;
+    }
+
+    function compute() {
+      var rectTop = trackTop - (window.scrollY || 0);
+      /* Começa com o topo do trilho a 90% da viewport e fecha
+         com a base a 55%: no desktop a tracejada horizontal se
+         desenha da esquerda p/ direita; no celular, acompanha
+         a descida pelos passos. */
+      var span = trackHeight + viewportH * 0.35;
+      setDraw(span > 0 ? (viewportH * 0.9 - rectTop) / span : 1);
+    }
+
+    var listening = false;
+    var removeTask = null;
+    var frameTask = {
+      scroll: compute,
+      resize: refreshCache,
+      layout: refreshCache
+    };
+    function setListening(next) {
+      if (listening === next) return;
+      listening = next;
+      if (next) {
+        removeTask = addFrameTask(frameTask);
+      } else if (removeTask) {
+        removeTask();
+        removeTask = null;
+      }
+    }
+
+    /* Só participa do frame de scroll perto do workflow
+       (margem generosa p/ já estar desenhando ao entrar);
+       longe, um cálculo final crava 0 ou 1 e a tarefa sai. */
+    var gate = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        setListening(entry.isIntersecting);
+        refreshCache();
+        compute();
+      });
+    }, { rootMargin: '70% 0px 70% 0px', threshold: 0 });
+    refreshCache();
+    gate.observe(track);
+    compute();
+
+    return function finalizeWorkflow() {
+      gate.disconnect();
+      setListening(false);
+      setDraw(1, true);
+    };
+  }
+
+  /* --- orquestra títulos, seções, sublinhados e contadores */
+  function initAdvancedMotion() {
+    var canAnimate = canAnimateMotion();
+    if (canAnimate) root.classList.add('js-reveal');
+
+    qsa('[data-stagger]').forEach(function (group) {
+      Array.prototype.slice.call(group.children).forEach(function (child) {
+        if (!child.hasAttribute('data-reveal')) {
+          child.setAttribute('data-reveal', '');
+        }
+      });
+    });
+
+    var titles = dedupeEls(qsa(
+      '.hero-title, .section-title, .cta-title, [data-split-title]'));
+    var sections = dedupeEls(qsa(
+      'main section, .section, .hero, .facts, .cta-section, ' +
+      '[data-section]'));
+    var underlines = dedupeEls(qsa(UNDERLINE_SELECTOR)).filter(
+      function (el) {
+        /* Dentro de título: desenha junto com ele. */
+        return !titles.some(function (title) {
+          return title.contains(el);
+        });
+      });
+    var counters = dedupeEls(qsa(
+      '.fact-number, [data-count], [data-counter], ' +
+      '.counter-number, .stat-number'))
+      .map(parseCounter)
+      .filter(function (state) { return !!state; });
+
+    var observers = [];
+    var finalized = false;
+    var removeSweepTask = null;
+    function stopSweep() {
+      if (removeSweepTask) { removeSweepTask(); removeSweepTask = null; }
+    }
+    var finalizeWorkflow = function () {};
+
+    function markTitle(title) {
+      markVisible(title);
+      drawUnderlinesIn(title);
+    }
+
+    function finalizeAll() {
+      if (finalized) return;
+      finalized = true;
+      stopSweep();
+      observers.forEach(function (observer) { observer.disconnect(); });
+      sections.forEach(markInview);
+      titles.forEach(markTitle);
+      underlines.forEach(drawUnderline);
+      counters.forEach(finalizeCounter);
+      finalizeWorkflow();
+    }
+
+    if (!canAnimate) {
+      /* Reduced-motion/sem IO: não quebra título, não zera
+         contador — só crava as classes do estado final. */
+      finalizeWorkflow = initWorkflowDraw(false);
+      finalizeAll();
+      return;
+    }
+
+    titles.forEach(function (title) {
+      var units = splitTitleWords(title);
+      if (units) {
+        /* Título quebrado não usa mais o reveal de bloco:
+           quem anima é a palavra, via .is-inview do título. */
+        title.removeAttribute('data-reveal');
+        title.style.setProperty('--underline-delay',
+          String(Math.min(units, 10) * 45 + 180) + 'ms');
+      }
+    });
+
+    var sectionObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        sectionObserver.unobserve(entry.target);
+        markInview(entry.target);
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+
+    var titleObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        titleObserver.unobserve(entry.target);
+        if (entry.target._motionKind === 'underline') {
+          drawUnderline(entry.target);
+        } else {
+          markTitle(entry.target);
+        }
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
+
+    var counterObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        counterObserver.unobserve(entry.target);
+        if (entry.target._counterState) {
+          startCounter(entry.target._counterState);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
+
+    observers = [sectionObserver, titleObserver, counterObserver];
+    sections.forEach(function (section) {
+      sectionObserver.observe(section);
+    });
+    titles.forEach(function (title) {
+      title._motionKind = 'title';
+      titleObserver.observe(title);
+    });
+    underlines.forEach(function (el) {
+      el._motionKind = 'underline';
+      titleObserver.observe(el);
+    });
+
+    /* Leituras todas antes das escritas: intercalar rect com
+       classe/texto forçaria um reflow por contador. */
+    var counterRects = counters.map(function (state) {
+      return state.el.getBoundingClientRect();
+    });
+    counters.forEach(function (state, index) {
+      var rect = counterRects[index];
+      state.el._counterState = state;
+      if (!state.el.getAttribute('aria-label')) {
+        state.el.setAttribute('aria-label', state.original);
+      }
+      state.el.style.setProperty('--count-progress', '0');
+      if (rect.bottom < 0) {
+        /* Já passou (scroll restaurado/âncora): valor final,
+           sem replay. */
+        finalizeCounter(state);
+      } else if (rect.top < window.innerHeight) {
+        startCounter(state);
+      } else {
+        /* Abaixo da dobra: pré-arma em 0 p/ não piscar o valor
+           final antes de contar. */
+        renderCounter(state, 0);
+        counterObserver.observe(state.el);
+      }
+    });
+
+    finalizeWorkflow = initWorkflowDraw(true);
+
+    /* Varredura do que já passou: o IO só enxerga o elemento
+       nas posições amostradas — salto direto ao fim (ou rolagem
+       rápida) pulava seções/títulos/sublinhados/contadores, que
+       ficavam escondidos ao voltar ao topo. Posições de layout
+       cacheadas (relidas só em resize/mudança de altura); no
+       scroll, só aritmética: topo acima da linha de 94% da
+       viewport = entrou ou já passou = estado final, uma vez,
+       sem nunca remover a classe depois. A tarefa sai do frame
+       quando não resta pendente. */
+    var sweepCache = [];
+    function refreshSweepCache() {
+      sweepCache = [];
+      sections.forEach(function (el) {
+        if (!el.classList.contains('is-inview')) {
+          sweepCache.push({ el: el, kind: 'section', top: layoutTop(el) });
+        }
+      });
+      titles.forEach(function (el) {
+        if (!el.classList.contains('is-inview')) {
+          sweepCache.push({ el: el, kind: 'title', top: layoutTop(el) });
+        }
+      });
+      underlines.forEach(function (el) {
+        if (!el.classList.contains('is-drawn')) {
+          sweepCache.push({ el: el, kind: 'underline', top: layoutTop(el) });
+        }
+      });
+      counters.forEach(function (state) {
+        if (!state.started && !state.done) {
+          sweepCache.push({
+            el: state.el, kind: 'counter', state: state,
+            top: layoutTop(state.el), height: state.el.offsetHeight || 0
+          });
+        }
+      });
+    }
+    function sweepPassed() {
+      if (finalized) return;
+      var scrollY = window.scrollY || 0;
+      var line = scrollY + (window.innerHeight || 0) * 0.94;
+      var due = sweepCache.filter(function (entry) {
+        return entry.top < line;
+      });
+      due.forEach(function (entry) {
+        if (entry.kind === 'section') {
+          sectionObserver.unobserve(entry.el);
+          markInview(entry.el);
+        } else if (entry.kind === 'title') {
+          titleObserver.unobserve(entry.el);
+          markTitle(entry.el);
+        } else if (entry.kind === 'underline') {
+          titleObserver.unobserve(entry.el);
+          drawUnderline(entry.el);
+        } else {
+          counterObserver.unobserve(entry.el);
+          /* Já passou inteiro: valor final, sem replay da contagem */
+          if (entry.top + entry.height <= scrollY) {
+            finalizeCounter(entry.state);
+          } else {
+            startCounter(entry.state);
+          }
+        }
+      });
+      if (due.length) refreshSweepCache();
+      if (!sweepCache.length) stopSweep();
+    }
+    removeSweepTask = addFrameTask({
+      scroll: sweepPassed,
+      resize: refreshSweepCache,
+      layout: refreshSweepCache
+    });
+    refreshSweepCache();
+    sweepPassed();
+
+    /* Foco dentro de título/seção ainda ocultos: estado final
+       imediato, Tab nunca cai em conteúdo invisível. */
+    doc.addEventListener('focusin', function (event) {
+      var target = event.target;
+      if (!target.closest) return;
+      var section = target.closest('section');
+      if (section) markInview(section);
+      var title = target.closest('.split-ready');
+      if (title && !title.classList.contains('is-inview')) {
+        title.classList.add('is-instant');
+        markTitle(title);
+        window.clearTimeout(title._instantTimer);
+        title._instantTimer = window.setTimeout(function () {
+          title._instantTimer = null;
+          title.classList.remove('is-instant');
+        }, 80);
+      }
+      var underline = target.closest(
+        '[data-underline], .underline-draw, .draw-underline');
+      if (underline) drawUnderline(underline);
+    });
+
+    /* Rede de segurança se algum IO não disparar: a varredura
+       cobre em vista E já passado (sem exigir bottom > 0). */
+    window.setTimeout(function () {
+      if (finalized) return;
+      refreshSweepCache();
+      sweepPassed();
+    }, 1600);
+
+    /* Reduziu o movimento no meio da sessão: crava tudo no
+       estado final (o initReveal também revela os itens). */
+    if (motionQuery && motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', function () {
+        if (motionQuery.matches) {
+          reducedMotion = true;
+          finalizeAll();
+        }
+      });
+    }
+  }
+
   /* ------------------------------------------------- reveal on scroll
      Só esconde (via html.js-reveal no CSS) se houver
      IntersectionObserver E movimento permitido. Sem JS, sem IO ou
      com prefers-reduced-motion: tudo visível desde o início.
      Uma vez só por elemento. Linhas de módulo entram no mesmo
      reveal (passos e princípios já vêm com data-reveal no HTML);
-     o stagger é por lote que entra junto — 60ms entre vizinhos,
-     teto de 180ms — então rolar devagar não atrasa item nenhum.
+     o stagger vai em --i (índice do lote que entra junto, teto
+     4) p/ o CSS aplicar o atraso — rolar devagar não atrasa
+     item nenhum. Item ganha .is-visible + .is-inview juntos.
      Foco dentro de um item ainda oculto revela na hora, sem
      transição: Tab nunca cai em conteúdo invisível. */
   function initReveal() {
@@ -556,7 +1397,8 @@
     function showAll() {
       items.forEach(function (el) {
         el.style.transitionDelay = '';
-        el.classList.add('is-visible');
+        el.style.setProperty('--i', '0');
+        markVisible(el);
       });
     }
 
@@ -575,18 +1417,60 @@
         var el = entry.target;
         observer.unobserve(el);
         if (el.classList.contains('is-visible')) return;
-        var delay = Math.min(index, 3) * 60;
-        if (delay > 0) {
-          el.style.transitionDelay = String(delay) + 'ms';
-          window.setTimeout(function () {
-            el.style.transitionDelay = '';
-          }, 900);
-        }
-        el.classList.add('is-visible');
+        /* --i antes da classe: o CSS lê o atraso já no
+           primeiro frame da transição. */
+        el.style.setProperty('--i', String(Math.min(index, 4)));
+        markVisible(el);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
 
     items.forEach(function (el) { observer.observe(el); });
+
+    /* Varredura do que já passou (mesmo motivo do bloco
+       avançado): salto ao fim não pode deixar item deslocado
+       ao voltar (visível ele já nasce; ver CSS seção 20). Topo cacheado acima da linha de
+       92% da viewport revela uma vez e nunca mais esconde —
+       nenhum caminho remove .is-visible/.is-inview. Item que
+       já passou inteiro entra sem atraso de stagger. */
+    var revealCache = [];
+    var removeRevealSweep = null;
+    function stopRevealSweep() {
+      if (removeRevealSweep) {
+        removeRevealSweep();
+        removeRevealSweep = null;
+      }
+    }
+    function refreshRevealCache() {
+      revealCache = items.filter(function (el) {
+        return !el.classList.contains('is-visible');
+      }).map(function (el) {
+        return { el: el, top: layoutTop(el), height: el.offsetHeight || 0 };
+      });
+    }
+    function sweepReveal() {
+      var scrollY = window.scrollY || 0;
+      var line = scrollY + (window.innerHeight || 0) * 0.92;
+      var due = revealCache.filter(function (entry) {
+        return entry.top < line;
+      });
+      due.forEach(function (entry, index) {
+        observer.unobserve(entry.el);
+        if (entry.el.classList.contains('is-visible')) return;
+        entry.el.style.setProperty('--i', String(
+          entry.top + entry.height <= scrollY
+            ? 0 : Math.min(index, 4)));
+        markVisible(entry.el);
+      });
+      if (due.length) refreshRevealCache();
+      if (!revealCache.length) stopRevealSweep();
+    }
+    removeRevealSweep = addFrameTask({
+      scroll: sweepReveal,
+      resize: refreshRevealCache,
+      layout: refreshRevealCache
+    });
+    refreshRevealCache();
+    sweepReveal();
 
     doc.addEventListener('focusin', function (event) {
       var node = event.target;
@@ -595,8 +1479,9 @@
             !node.classList.contains('is-visible')) {
           observer.unobserve(node);
           node.style.transitionDelay = '';
+          node.style.setProperty('--i', '0');
           node.style.transition = 'none';
-          node.classList.add('is-visible');
+          markVisible(node);
           (function (el) {
             window.requestAnimationFrame(function () {
               el.style.transition = '';
@@ -607,18 +1492,11 @@
       }
     });
 
-    /* Rede de segurança: o que já está na viewport aparece
-       mesmo se o IO não disparar. */
+    /* Rede de segurança: em vista ou já passado aparece mesmo
+       se o IO não disparar. */
     window.setTimeout(function () {
-      items.forEach(function (el) {
-        if (el.classList.contains('is-visible')) return;
-        var rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-          observer.unobserve(el);
-          el.style.transitionDelay = '';
-          el.classList.add('is-visible');
-        }
-      });
+      refreshRevealCache();
+      sweepReveal();
     }, 1200);
 
     /* Reduziu o movimento no meio da sessão: revela tudo e
@@ -627,6 +1505,7 @@
       motionQuery.addEventListener('change', function () {
         if (!motionQuery.matches) return;
         reducedMotion = true;
+        stopRevealSweep();
         observer.disconnect();
         root.classList.remove('js-reveal');
         showAll();
@@ -643,7 +1522,7 @@
     var header = doc.querySelector('.site-header');
     if (!header) return;
     var inner = header.querySelector('.header-inner') || header;
-    var ticking = false;
+    var scrolled = null;
 
     function measure() {
       /* Remove antes de medir: .header-inner tem
@@ -659,25 +1538,15 @@
     }
 
     function update() {
-      ticking = false;
-      header.classList.toggle('is-scrolled', window.scrollY > 8);
+      var next = (window.scrollY || 0) > 8;
+      if (next === scrolled) return;
+      scrolled = next;
+      header.classList.toggle('is-scrolled', next);
     }
 
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    }, { passive: true });
-
-    var resizeTicking = false;
-    window.addEventListener('resize', function () {
-      if (resizeTicking) return;
-      resizeTicking = true;
-      window.requestAnimationFrame(function () {
-        resizeTicking = false;
-        measure();
-      });
-    }, { passive: true });
+    /* Scroll/resize pelo frame compartilhado (um rAF p/ tudo);
+       measure só no resize, nunca no scroll. */
+    addFrameTask({ scroll: update, resize: measure });
 
     /* Fontes tardias podem quebrar a linha do header depois
        do primeiro paint: remede quando assentarem. */
@@ -698,6 +1567,9 @@
     initScrollspy();
     initCopy();
     initOsToggle();
+    /* Avançado antes do reveal: quebra os títulos (tirando o
+       data-reveal deles) e pré-arma os contadores. */
+    initAdvancedMotion();
     initReveal();
   });
 })();

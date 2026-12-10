@@ -34,10 +34,21 @@
   --shadow-card:0 1px 2px rgba(23,32,43,.06);
   --shadow-hover:0 12px 28px -12px rgba(23,32,43,.22);
   --shadow-panel:8px 8px 0 var(--surface-2),0 24px 48px -24px rgba(23,32,43,.28);
+  /* Profundidade de papel: offset sólido (folha sobre folha),
+     escala fechada 2/4/6/8 — painel usa o 8, fichas o 4→6 ao
+     levantar, chips/badges o 2. Nunca blur novo fora do hover. */
+  --offset-sm:2px 2px 0 var(--surface-2);
+  --offset-md:4px 4px 0 var(--surface-2);
+  --offset-lg:6px 6px 0 var(--surface-2);
   --ease:cubic-bezier(.22,1,.36,1); --header-h:64px;
   /* Sistema fechado de durações: 160 estado (hover/cor/botão),
-     200 ícone/abertura curta (menu, FAQ), 480 reveal. Nada fora. */
+     200 ícone/abertura curta (menu, FAQ), 480 reveal. Exceções
+     contratuais: cena do hero 300 (scene.js: 240–360) e traço do
+     sublinhado 700 (index.html); marquee é loop de 55s. */
   --dur:160ms; --dur-icon:200ms; --dur-reveal:480ms;
+  --dur-scene:300ms; --dur-draw:700ms;
+  /* Fita adesiva laranja-sinal translúcida (hover das fichas) */
+  --tape:rgba(169,52,13,.20); --tape-edge:rgba(169,52,13,.45);
 
   /* Pauta do papel: .045 na página, mais presente (.09) no hero —
      linha a 1,19:1 do papel; texto muted sobre a linha segue AA */
@@ -74,8 +85,14 @@ body{
 }
 p{text-wrap:pretty} /* evita órfã de 1 palavra na última linha */
 @media (max-width:480px){
-  /* 320px: hifeniza (lang=pt-BR) em vez de buracos/estouro */
-  p,li{hyphens:auto}
+  /* Sem hifenização automática no mobile: quebrava "Codex" e
+     "Engineering" no meio (Co-dex, Enginee-ring). Texto à
+     esquerda (nunca justificado) e palavra longa quebra só
+     em emergência, sem hífen inventado. */
+  p,li,h1,h2,h3,.lead,.step-text,.example-quote{
+    hyphens:none;text-align:left;
+  }
+  p,li{overflow-wrap:break-word}
 }
 img,svg,video,canvas{max-width:100%;height:auto;display:block}
 svg{flex:none}
@@ -86,7 +103,10 @@ a:visited{color:var(--accent-deep)}
 a:hover{color:var(--accent-deep)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 ul,ol{padding:0;list-style:none}
-::selection{background:var(--accent);color:#fff}
+/* Seleção na identidade: cobalto claro + tinta (9,99:1) — lê
+   igual sobre papel, banda e painéis ink, sem o azul chapado */
+::selection{background:var(--on-ink-blue);color:var(--ink)}
+::-moz-selection{background:var(--on-ink-blue);color:var(--ink)}
 main[tabindex="-1"]:focus{outline:none} /* alvo do skip-link, não interativo */
 
 /* Foco visível global — inegociável (DESIGN.md §6) */
@@ -435,7 +455,7 @@ code{font-family:var(--font-mono);font-size:max(12px,.92em)} /* piso de 12px */
 }
 .router-figure{margin:0;position:relative;z-index:1}
 .diagram-caption{
-  margin-top:var(--s4);margin-right:-32px; /* 16px do painel, alinhada à grade */
+  margin-top:var(--s6);margin-right:-32px; /* respiro p/ o carimbo na borda do painel */
   font-size:15px;line-height:1.55;color:var(--ink-2);max-width:52ch;
 }
 @media (min-width:480px){.hero-canvas{inset-bottom:48px}}
@@ -471,6 +491,14 @@ code{font-family:var(--font-mono);font-size:max(12px,.92em)} /* piso de 12px */
   overflow-wrap:break-word; /* quebra só no <wbr> após a barra, não no meio da palavra */
 }
 .router-box--router{border:1.5px solid var(--ink);background:var(--band)}
+/* Só os paths dos módulos: fonte menor + tracking fechado faz
+   "SOFTWARE-ENGINEERING.md" caber inteiro na linha (mobile) ou
+   quebrar no hífen/<wbr> (3 colunas) — nunca órfão de 1 letra
+   ("…ENGINEERING.m / d") via overflow-wrap:break-word. */
+.router-modules .router-box-meta{
+  font-size:11px;letter-spacing:-.04em;
+  overflow-wrap:normal;word-break:normal;hyphens:none;
+}
 .router-box--result{border-color:var(--success)}
 .router-arrow{
   width:20px;height:32px;justify-self:center;color:var(--ink-2);
@@ -635,7 +663,23 @@ code{font-family:var(--font-mono);font-size:max(12px,.92em)} /* piso de 12px */
   font-family:var(--font-mono);font-size:12px;line-height:1.5;color:var(--code-blue);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
 }
-.code-body{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.code-body{
+  overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;
+  scrollbar-width:thin;
+  /* Indicação de corte: brilho na borda p/ onde ainda há código
+     (ex.: git clone no mobile). Capas "local" escondem o brilho
+     no lado já alcançado; sem transbordo, nenhum dos dois
+     aparece — fade nunca apaga texto que já cabe. */
+  background-image:
+    linear-gradient(90deg,var(--code-bg) 30%,rgba(20,32,46,0)),
+    linear-gradient(270deg,var(--code-bg) 30%,rgba(20,32,46,0)),
+    linear-gradient(90deg,rgba(242,245,247,.30),rgba(242,245,247,0)),
+    linear-gradient(270deg,rgba(255,196,107,.45),rgba(255,196,107,0));
+  background-position:left center,right center,left center,right center;
+  background-size:36px 100%,36px 100%,20px 100%,20px 100%;
+  background-repeat:no-repeat;
+  background-attachment:local,local,scroll,scroll;
+}
 .code-body code{font:inherit;color:inherit;white-space:pre}
 .tok-prompt{color:var(--code-green)}
 .tok-cmd{color:var(--code-amber)}
@@ -677,7 +721,9 @@ code{font-family:var(--font-mono);font-size:max(12px,.92em)} /* piso de 12px */
 html:not(.js) .copy-btn{display:none} /* sem JS, código segue legível */
 /* Bloco de prosa (pedido de teste/primeiro pedido): quebra de linha,
    sem rolagem horizontal no celular; texto corrido, não comando. */
-.code-block--prose .code-body{overflow-x:visible;padding-bottom:0}
+.code-block--prose .code-body{
+  overflow-x:visible;padding-bottom:0;background-image:none;
+}
 .code-block--prose .code-title{white-space:normal;overflow:visible;text-overflow:clip}
 .code-block--prose .code-body code{
   font-family:var(--font-body);font-size:15px;line-height:1.65;
@@ -1030,15 +1076,24 @@ html:not(.js) .os-toggle{display:none}
 }
 
 /* ---------- 20. Reveal ----------
-   Esconde SÓ sob html.js-reveal (app.js adiciona apenas com
-   IntersectionObserver + movimento permitido). Sem JS, sem IO ou
-   reduced-motion: nada fica escondido. Stagger máx. 4 (JS). */
-html.js-reveal [data-reveal]{
-  opacity:0;transform:translateY(16px);
-  transition:opacity var(--dur-reveal) var(--ease),
-    transform var(--dur-reveal) var(--ease);
+   Conteúdo NASCE VISÍVEL; só transform anima (sob html.js-reveal,
+   que app.js adiciona apenas com IntersectionObserver + movimento
+   permitido). Nunca opacity:0 aguardando scroll: a amostragem de
+   scroll não garante visita — medido em Chromium headless,
+   scroll-behavior:smooth faz scrollTo programático atrasar
+   (máx. real 6037 de 11809px rolando 500px/150ms), então IO e
+   varredura nunca disparam p/ a metade não visitada e ela ficava
+   invisível ao voltar. Deslocado 16px, o item sobe ao entrar
+   (stagger --i = lote, teto 4); se nada disparar, continua
+   legível. Sem JS/IO ou reduced-motion: estado final direto.
+   Transição só no estado final; hover (fundo/sombra) sem atraso. */
+html.js-reveal [data-reveal]{transform:translateY(16px)}
+html.js-reveal [data-reveal].is-visible{
+  transform:none;
+  transition:transform var(--dur-reveal) var(--ease),
+    background-color var(--dur) ease-out,box-shadow var(--dur) ease-out;
+  transition-delay:calc(min(var(--i,0),4)*55ms),0ms,0ms;
 }
-html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
 
 /* ---------- 21. Breakpoints (640 / 768 / 1024 / 1280) ---------- */
 @media (min-width:640px){
@@ -1207,7 +1262,865 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
   .faq-answer{max-width:none}
 }
 
-/* ---------- 22. Movimento reduzido ---------- */
+/* ============================================================
+   22. Contratos de movimento + hover tátil (prancheta)
+   Consome os contratos de app.js (scroll/reveal avançado),
+   scene.js (hero vivo) e index.html (marquee/guias/acordeão).
+   Regras da camada:
+   - Esconder SÓ sob html.js-reveal; fora dele, estado final.
+   - Um gesto por tela: cena no hero, contadores+marquee nos
+     fatos, traço+acordeão no workflow, linha nos módulos,
+     tabela no roteador, copiar na instalação, régua marginal
+     em exemplos/princípios, ícone no FAQ. Nada anima à toa.
+   - Hover é realce, nunca portão: nenhum conteúdo aparece ou
+     some no hover; mobile (sem hover) já nasce completo.
+   - Foco visível espelha o hover; :active é a pressão do dedo.
+   - Sem cursor customizado.
+   ============================================================ */
+
+/* --- 22.1 Título palavra a palavra (.split-ready/.word/--i) ---
+   Subida + blur com stagger. O comentário antigo do index.html
+   pedia overflow:hidden/translateY(110%); vale o contrato do
+   app.js (sem overflow: cortaria acento/cedilha). Transição só
+   no estado final, p/ armar o gate não apagar o título. */
+.split{display:block}
+.line{display:block}
+.word{display:inline-block}
+/* Palavra também nasce visível (ver seção 20): sobe e desfoca
+   o blur ao entrar, nunca opacity:0 esperando scroll. */
+html.js-reveal .split-ready:not(.is-inview) .word{
+  transform:translateY(.55em);filter:blur(6px);
+}
+html.js-reveal .split-ready.is-inview .word{
+  transform:none;filter:blur(0);
+  transition:transform var(--dur-reveal) var(--ease),
+    filter var(--dur-reveal) var(--ease);
+  transition-delay:calc(min(var(--i,0),10)*45ms);
+}
+/* Foco caiu dentro: estado final imediato, sem transição */
+.is-instant,.is-instant *{
+  transition:none!important;animation:none!important;
+}
+
+/* --- 22.2 Sublinhado desenhado (.draw-underline/.is-drawn) --- */
+.title-accent--drawn{position:relative;display:inline-block}
+.draw-underline{
+  position:absolute;left:0;bottom:-.08em;width:100%;height:.16em;
+  overflow:visible;color:var(--signal);pointer-events:none;
+}
+/* Sem gate: traçado (dashoffset 0). Sob gate: espera o .is-drawn,
+   com o atraso que o JS publica em --underline-delay no título. */
+html.js-reveal :is(.draw-underline,.underline-draw,[data-underline])
+  :is(path,line,polyline){
+  stroke-dasharray:1;stroke-dashoffset:1;
+}
+html.js-reveal :is(.draw-underline,.underline-draw,[data-underline]).is-drawn
+  :is(path,line,polyline),
+html.js-reveal svg.is-drawn :is(path,line,polyline){
+  stroke-dashoffset:0;
+  transition:stroke-dashoffset var(--dur-draw) var(--ease)
+    var(--underline-delay,0ms);
+}
+
+/* --- 22.3 Marquee decorativa (55s, pausa hover/foco) --- */
+.marquee{
+  overflow:hidden;border-bottom:1px solid var(--line);
+  background:var(--band);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+}
+.marquee-track{
+  display:flex;width:max-content;
+  animation:marquee 55s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.marquee-group{
+  display:flex;align-items:center;flex:none;padding-block:14px;
+  font-family:var(--font-mono);font-size:12px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);
+  white-space:nowrap;
+}
+.marquee-item{padding-inline:20px}
+.marquee-sep{color:var(--signal);font-weight:700}
+
+/* --- 22.4 Guias de construção (.has-guides/.guides) ---
+   Marcas de registro em L + guias tracejadas atrás do conteúdo
+   (z-index 0; filhos sobem p/ 1): enquadra a prancha sem
+   passar por cima de texto nem capturar clique. */
+.has-guides{position:relative}
+.has-guides>*:not(.guides):not(.hero-stamp){position:relative;z-index:1}
+.guides{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  color:rgba(23,32,43,.30);
+}
+.code-block .guides,.cta-panel .guides{color:rgba(247,245,239,.38)}
+.guide-mark{position:absolute;width:14px;height:14px;border:0 solid currentColor}
+.guide-mark--tl{top:8px;left:8px;border-top-width:1.5px;border-left-width:1.5px}
+.guide-mark--tr{top:8px;right:8px;border-top-width:1.5px;border-right-width:1.5px}
+.guide-mark--bl{bottom:8px;left:8px;border-bottom-width:1.5px;border-left-width:1.5px}
+.guide-mark--br{bottom:8px;right:8px;border-bottom-width:1.5px;border-right-width:1.5px}
+/* Quality não tem padding: marcas fora do texto, na margem */
+.quality-block .guide-mark--tl{top:-10px;left:-10px}
+.quality-block .guide-mark--tr{top:-10px;right:-10px}
+.quality-block .guide-mark--bl{bottom:-10px;left:-10px}
+.quality-block .guide-mark--br{bottom:-10px;right:-10px}
+.guide-line{position:absolute;opacity:.45}
+.guide-line--h{left:14px;right:14px;top:50%;border-top:1px dashed currentColor}
+.guide-line--v{top:14px;bottom:14px;left:50%;border-left:1px dashed currentColor}
+
+/* --- 22.5 Contadores (tabular + régua cobalto de progresso) --- */
+.fact-number,[data-count],[data-counter],
+.table .num,.module-number,.install-number{
+  font-variant-numeric:tabular-nums;
+}
+.fact-number{transition:color var(--dur) ease-out}
+.fact-number::after{
+  content:"";display:block;width:44px;height:2px;margin-top:10px;
+  background:var(--accent);transform-origin:left;
+  /* --count-progress 0..1 do JS; sem JS vale 1 (régua cheia) */
+  transform:scaleX(var(--count-progress,1));
+}
+.fact-number.is-counting{color:var(--accent-deep)}
+.fact-number.is-counted{color:var(--ink)}
+
+/* --- 22.6 Workflow: acordeão 01–05 + tracejada var(--draw) ---
+   details nasce [open] nos 5 (sem JS, tudo visível). Número em
+   círculo de ficha; a tracejada grafite é o trilho e a cobalto
+   por cima consome --draw (padrão 1). .is-passed preenche o
+   círculo — quem ainda não passou mantém contraste total. */
+.steps{position:relative}
+.steps::before,.steps::after{
+  content:"";position:absolute;z-index:0;pointer-events:none;
+  left:29px;top:29px;bottom:29px;
+}
+.steps::before{border-left:1px dashed var(--line-strong)}
+.steps::after{
+  border-left:2px dashed var(--accent);transform-origin:top;
+  transform:scaleY(var(--draw,1));
+}
+.step{z-index:1}
+.accordion{height:100%}
+.accordion-summary{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 32px;
+  align-items:center;column-gap:var(--s3);
+  min-height:56px;padding:8px;border-radius:var(--r-md);
+  cursor:pointer;list-style:none;
+  transition:background-color var(--dur) ease-out,
+    box-shadow var(--dur) ease-out;
+}
+.accordion-summary::-webkit-details-marker{display:none}
+.accordion-summary::marker{content:""}
+.accordion-summary .step-number{
+  width:44px;height:44px;margin:0;padding:0;
+  display:grid;place-items:center;
+  font-size:17px;color:var(--signal);
+  background:var(--surface);border:1.5px solid var(--line-strong);
+  border-radius:50%;
+  transition:background-color var(--dur-scene) ease-out,
+    border-color var(--dur-scene) ease-out,color var(--dur-scene) ease-out,
+    transform var(--dur-icon) ease-out;
+}
+.steps.is-drawing::after{filter:drop-shadow(0 0 3px rgba(30,64,216,.35))}
+.steps.is-draw-complete::after{filter:none}
+.step.is-passed .step-number{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+.accordion-summary .step-title{margin:0;min-width:0}
+.accordion-icon{
+  width:32px;height:32px;padding:7px;justify-self:end;
+  border:1px solid var(--line-strong);border-radius:50%;
+  background:var(--surface);color:var(--ink-2);
+  transition:transform var(--dur-icon) ease-out,
+    background-color var(--dur) ease-out,color var(--dur) ease-out,
+    border-color var(--dur) ease-out;
+}
+.accordion[open] .accordion-icon{
+  transform:rotate(45deg);
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+/* Um estado claro por vez: FECHADO = transparente, título em
+   tinta-2, "+" em chip vazado. ABERTO = folha surface com
+   régua cobalto à esquerda, título em tinta cheia e "×"
+   cobalto sólido — nunca cinza, que lia como desabilitado.
+   O número preenchido é outro canal (passo já passado no
+   trilho), não o estado aberto/fechado. */
+.accordion:not([open]) .accordion-summary{background:transparent}
+.accordion:not([open]) .step-title{color:var(--ink-2)}
+.accordion[open] .accordion-summary{
+  background:var(--surface);
+  border-radius:var(--r-md) var(--r-md) 0 0;
+  box-shadow:inset 3px 0 0 var(--accent);
+}
+.accordion[open] .step-title{color:var(--ink)}
+.accordion[open] .accordion-panel{
+  background:var(--surface);
+  border-radius:0 0 var(--r-md) var(--r-md);
+  box-shadow:inset 3px 0 0 var(--accent);
+  padding-bottom:var(--s3);
+}
+.accordion-panel{
+  padding:var(--s2) 8px 0 calc(44px + var(--s3) + 8px);
+  min-height:0;overflow:hidden;
+}
+@supports selector(::details-content){
+  .accordion::details-content{
+    display:grid;grid-template-rows:0fr;opacity:0;
+    transition:grid-template-rows var(--dur-icon) var(--ease),
+      opacity var(--dur-icon) var(--ease),
+      content-visibility var(--dur-icon) allow-discrete;
+  }
+  .accordion[open]::details-content{grid-template-rows:1fr;opacity:1}
+}
+@supports not selector(::details-content){
+  .accordion[open] .accordion-panel{animation:faq-in var(--dur-icon) var(--ease)}
+}
+.accordion-summary:focus-visible{
+  background:var(--surface);box-shadow:var(--shadow-card);
+  outline-offset:-3px;
+}
+.accordion-summary:focus-visible .step-number{
+  border-color:var(--accent);transform:rotate(-4deg);
+}
+.accordion-summary:focus-visible .accordion-icon{
+  border-color:var(--accent);color:var(--accent);
+  background:rgba(30,64,216,.08);
+}
+.accordion[open] .accordion-summary:focus-visible .accordion-icon{
+  background:var(--accent-deep);color:#fff;
+}
+.accordion-summary:active{background:var(--surface-2)}
+.accordion-summary:active .accordion-icon{transform:scale(.92)}
+.accordion[open] .accordion-summary:active .accordion-icon{
+  transform:rotate(45deg) scale(.92);
+}
+@media (min-width:768px){
+  /* Trilho vira horizontal, de centro a centro dos números */
+  .steps::before,.steps::after{
+    left:29px;right:calc(33.333% - 38px);top:29px;bottom:auto;
+  }
+  .steps::before{border-left:0;border-top:1px dashed var(--line-strong)}
+  .steps::after{
+    border-left:0;border-top:2px dashed var(--accent);
+    transform-origin:left;transform:scaleX(var(--draw,1));
+  }
+}
+@media (min-width:1024px){
+  .steps::before,.steps::after{left:29px;right:calc(20% - 41px);top:29px}
+  .accordion-summary{
+    grid-template-columns:minmax(0,1fr) 32px;
+    grid-template-areas:"num icone" "titulo titulo";
+    row-gap:var(--s3);align-items:start;
+  }
+  .accordion-summary .step-number{grid-area:num}
+  .accordion-summary .step-title{grid-area:titulo}
+  .accordion-icon{grid-area:icone}
+  .accordion-panel{padding-left:8px}
+}
+
+/* --- 22.7 Hero vivo (scene.js): nós, carimbo, ponteiro ---
+   Só realce: nenhum estado esconde, desloca ou baixa contraste. */
+.router-panel{transition:box-shadow var(--dur-scene) ease-out}
+.router-panel::before{
+  /* Brilho tênue que segue o ponteiro (--scene-px/py, 0–1) */
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  border-radius:inherit;opacity:0;
+  background:radial-gradient(240px circle at
+    calc(var(--scene-px,.5)*100%) calc(var(--scene-py,.5)*100%),
+    rgba(30,64,216,.07),transparent 65%);
+  transition:opacity var(--dur-scene) ease-out;
+}
+.router-panel.is-pointer::before{opacity:1}
+/* Fases da montagem: só a sombra-offset muda de tinta */
+.router-panel.is-assembling{
+  box-shadow:8px 8px 0 rgba(30,64,216,.18),
+    0 24px 48px -24px rgba(23,32,43,.28);
+}
+.router-panel.is-stamped{
+  box-shadow:8px 8px 0 rgba(169,52,13,.20),
+    0 24px 48px -24px rgba(23,32,43,.28);
+}
+.router-panel.is-resetting .router-box,
+.router-panel.is-resetting .router-arrow{
+  transition-duration:var(--dur-scene);
+}
+.router-panel .router-box{
+  position:relative;padding-right:32px; /* respiro p/ o check */
+  transition:border-color var(--dur-scene) ease-out,
+    background-color var(--dur-scene) ease-out,
+    box-shadow var(--dur-scene) ease-out;
+}
+.router-box::after{
+  /* Check cobalto desenhado com bordas (sem glifo) */
+  content:"";position:absolute;top:11px;right:14px;
+  width:7px;height:12px;pointer-events:none;
+  border-right:2.5px solid var(--accent);
+  border-bottom:2.5px solid var(--accent);
+  opacity:0;transform:rotate(45deg) scale(.6);
+  transition:opacity var(--dur-scene) ease-out,
+    transform var(--dur-scene) ease-out;
+}
+.router-box.node-hover{
+  border-color:var(--accent);background:rgba(30,64,216,.04);
+  box-shadow:0 0 0 3px rgba(30,64,216,.08);
+}
+.router-box.node-done{
+  border-color:var(--accent);background:rgba(30,64,216,.05);
+}
+.router-box.node-done::after{opacity:1;transform:rotate(45deg) scale(1)}
+.router-box.node-active{
+  border-color:var(--accent);background:rgba(30,64,216,.09);
+  box-shadow:0 0 0 3px rgba(30,64,216,.16);
+}
+.router-box.node-active .router-box-title{color:var(--accent-deep)}
+.router-box.node-active::after{opacity:0} /* ativo ainda sem check */
+.router-arrow{transition:color var(--dur-scene) ease-out,
+  transform var(--dur-scene) ease-out}
+.router-arrow.node-done{color:var(--accent)}
+.router-arrow.node-active{color:var(--accent);transform:translateY(2px)}
+.hero-stamp{
+  position:absolute;right:18px;bottom:-14px;z-index:5;
+  pointer-events:none;
+  padding:6px 12px;border:2px solid var(--signal);border-radius:4px;
+  background:rgba(247,245,239,.92);color:var(--signal);
+  font-family:var(--font-mono);font-size:13px;font-weight:700;
+  letter-spacing:.18em;line-height:1.2;white-space:nowrap;
+  opacity:0;transform:scale(1.5) rotate(-8deg);
+  transition:opacity var(--dur-scene) ease-out,
+    transform var(--dur-scene) ease-out;
+}
+.hero-stamp.stamp-in{opacity:1;transform:scale(1) rotate(-8deg)}
+
+/* --- 22.8 Scrollspy (a.is-active + seção .is-current) --- */
+.section{transition:border-top-color var(--dur) ease-out}
+.section.is-current,.cta-section.is-current{border-top-color:var(--accent)}
+.nav-link.is-active{color:var(--accent-deep)}
+.nav-link.is-active::after{
+  transform:scaleX(1);background:var(--signal);
+}
+.nav-link:focus-visible{color:var(--ink)}
+.nav-link:focus-visible::after{transform:scaleX(1)}
+@media (max-width:1023px){
+  .js .nav-link.is-active{
+    background:var(--surface-2);color:var(--accent-deep);
+    box-shadow:inset 3px 0 0 var(--signal);
+  }
+}
+
+/* --- 22.9 Links: sublinhado cobalto que cresce ---
+   Em repouso já há sublinhado tênue (link nunca é só cor);
+   hover/foco fazem a linha cobalto crescer por cima. */
+.section p a,.faq-answer a,.privacy-block a,.note-small a,
+.mono-line a,.back-link{
+  text-decoration-color:rgba(30,64,216,.40);
+  background-image:linear-gradient(var(--accent),var(--accent));
+  background-repeat:no-repeat;background-position:0 100%;
+  background-size:0% 2px;
+  transition:color var(--dur) ease-out,background-size var(--dur-icon) ease-out;
+}
+.section p a:focus-visible,.faq-answer a:focus-visible,
+.privacy-block a:focus-visible,.note-small a:focus-visible,
+.mono-line a:focus-visible,.back-link:focus-visible{
+  background-size:100% 2px;
+}
+.back-link,.back-link:hover{text-decoration:none}
+.back-link svg{transition:transform var(--dur-icon) ease-out}
+.back-link:focus-visible svg{transform:translateX(-3px)}
+.footer-links a{position:relative}
+.footer-links a::after{
+  content:"";position:absolute;left:0;bottom:8px;height:2px;width:100%;
+  background:var(--on-ink-blue);transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur-icon) ease-out;
+}
+.footer-links a:hover,.footer-links a:focus-visible{
+  color:var(--on-ink-blue);text-decoration:none;
+}
+.footer-links a:focus-visible::after{transform:scaleX(1)}
+.brand-mark{transition:background-color var(--dur) ease-out,
+  transform var(--dur-icon) ease-out}
+.brand:focus-visible .brand-mark{
+  background:var(--accent);transform:rotate(-4deg);
+}
+
+/* --- 22.10 Botões: seta desliza, pressão no :active --- */
+.btn svg{transition:transform var(--dur-icon) ease-out}
+.btn:focus-visible svg{transform:translateX(3px)}
+.btn--primary:focus-visible,.btn--secondary:focus-visible,
+.btn--inverted:focus-visible{
+  transform:translateY(-1px);box-shadow:var(--shadow-hover);
+}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn--primary:active{box-shadow:0 1px 0 var(--accent-deep)}
+.btn:disabled:active,.btn[aria-disabled="true"]:active{
+  transform:none;box-shadow:none;
+}
+
+/* --- 22.11 Fichas: levantam e giram como papel, fita no canto ---
+   A fita já está lá (tênue) sem hover — no mobile a ficha nasce
+   "presa" na prancheta; hover/foco só levantam o papel. */
+.info-block,.smoke-card{
+  position:relative;
+  transition:transform var(--dur-icon) ease-out,
+    box-shadow var(--dur-icon) ease-out,
+    border-color var(--dur-icon) ease-out;
+}
+.info-block::after,.smoke-card::after{
+  content:"";position:absolute;top:-9px;right:24px;z-index:1;
+  width:56px;height:16px;pointer-events:none;
+  background:var(--tape);
+  border-inline:1px dashed var(--tape-edge);
+  clip-path:polygon(2% 12%,98% 0,100% 88%,0 100%);
+  opacity:.55;transform:rotate(3deg);
+  transition:opacity var(--dur-icon) ease-out,
+    transform var(--dur-icon) ease-out;
+}
+.info-block:focus-within,.smoke-card:focus-within{
+  transform:translateY(-4px) rotate(-.5deg);
+  box-shadow:var(--shadow-hover);border-color:var(--line-strong);
+}
+.info-block:focus-within::after,.smoke-card:focus-within::after{
+  opacity:1;transform:rotate(-2deg) translateY(-1px);
+}
+
+/* --- 22.12 Linhas pautadas: régua cobalto na margem ---
+   Exemplos/princípios não levantam (são pauta, não ficha):
+   a régua marginal cresce e o fundo vira folha. */
+.example-card,.principle-card{position:relative;
+  transition:background-color var(--dur) ease-out}
+.example-card::after,.principle-card::after{
+  content:"";position:absolute;left:0;top:28px;bottom:28px;width:3px;
+  background:var(--accent);transform:scaleY(0);transform-origin:top;
+  transition:transform var(--dur-icon) ease-out;pointer-events:none;
+}
+.example-card:focus-within,.principle-card:focus-within{background:var(--surface)}
+.example-card:focus-within::after,
+.principle-card:focus-within::after{transform:scaleY(1)}
+
+/* --- 22.13 Foco espelha hover nos demais interativos --- */
+.module-row:focus-visible{
+  background:var(--surface);position:relative;z-index:1;
+  box-shadow:inset 3px 0 0 var(--accent),var(--shadow-hover);
+}
+.module-row:focus-visible .module-title{color:var(--accent)}
+.module-row:focus-visible .module-arrow{
+  transform:translateX(4px);color:var(--accent);
+}
+.install-index a:focus-visible{
+  border-color:var(--ink);background:var(--surface-2);
+  color:var(--accent-deep);
+}
+.install-index a:focus-visible span{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+.install-index a:active{transform:translateY(1px)}
+.os-toggle-btn:focus-visible{border-color:var(--ink);background:var(--surface-2)}
+.os-toggle-btn[aria-pressed="true"]:focus-visible{background:var(--ink)}
+.os-toggle-btn.is-active{
+  background:var(--ink);border-color:var(--ink);color:var(--on-ink);
+}
+.os-toggle-btn:active{transform:translateY(1px)}
+.menu-toggle:focus-visible{background:var(--surface-2)}
+.menu-toggle:active{transform:scale(.94)}
+.faq-summary:focus-visible{background:rgba(30,64,216,.06);color:var(--accent-deep)}
+.faq-summary:focus-visible .faq-icon{
+  border-color:var(--accent);color:var(--accent);
+  background:rgba(30,64,216,.08);
+}
+.faq-item[open] .faq-summary:focus-visible .faq-icon{
+  background:var(--ink);color:var(--on-ink);
+}
+.faq-summary:active .faq-icon{transform:translateY(-50%) scale(.92)}
+.faq-item[open] .faq-summary:active .faq-icon{
+  transform:translateY(-50%) rotate(45deg) scale(.92);
+}
+.table tbody tr{transition:background-color var(--dur) ease-out}
+.table tbody tr:focus-within{background:rgba(30,64,216,.06)}
+
+/* --- 22.14 Copiar: pressão + confirmação tátil --- */
+.copy-btn{
+  transition:background-color var(--dur) ease-out,
+    border-color var(--dur) ease-out,color var(--dur) ease-out,
+    transform var(--dur) ease-out,box-shadow var(--dur) ease-out;
+}
+.copy-btn:focus-visible{
+  background:rgba(242,245,247,.12);
+  border-color:rgba(242,245,247,.75);transform:translateY(-1px);
+}
+.copy-btn:active{
+  background:rgba(242,245,247,.22);transform:translateY(1px) scale(.98);
+}
+.copy-btn.is-copied{box-shadow:inset 0 0 0 1px var(--code-green)}
+.copy-btn.is-copied:active{transform:translateY(1px) scale(.98)}
+
+/* --- 22.15 Hover tátil (só ponteiro fino que paira) --- */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover svg{transform:translateX(3px)}
+  .btn--primary:hover,.btn--secondary:hover,.btn--inverted:hover{
+    transform:translateY(-2px);
+  }
+  .btn:active{transform:translateY(1px)}
+  .brand:hover .brand-mark{background:var(--accent);transform:rotate(-4deg)}
+  .section p a:hover,.faq-answer a:hover,.privacy-block a:hover,
+  .note-small a:hover,.mono-line a:hover,.back-link:hover{
+    background-size:100% 2px;
+  }
+  .back-link:hover svg{transform:translateX(-3px)}
+  .footer-links a:hover::after{transform:scaleX(1)}
+  .info-block:hover,.smoke-card:hover{
+    transform:translateY(-4px) rotate(-.5deg);
+    box-shadow:var(--shadow-hover);border-color:var(--line-strong);
+  }
+  .info-block:hover::after,.smoke-card:hover::after{
+    opacity:1;transform:rotate(-2deg) translateY(-1px);
+  }
+  .example-card:hover,.principle-card:hover{background:var(--surface)}
+  .example-card:hover::after,.principle-card:hover::after{transform:scaleY(1)}
+  .module-row:hover{box-shadow:inset 3px 0 0 var(--accent),var(--shadow-hover)}
+  .accordion-summary:hover{background:var(--surface);box-shadow:var(--shadow-card)}
+  .accordion-summary:hover .step-number{
+    border-color:var(--accent);transform:rotate(-4deg);
+  }
+  .step.is-passed .accordion-summary:hover .step-number{border-color:var(--accent)}
+  .accordion-summary:hover .accordion-icon{
+    border-color:var(--accent);color:var(--accent);
+    background:rgba(30,64,216,.08);
+  }
+  .accordion[open] .accordion-summary:hover .accordion-icon{
+    background:var(--accent-deep);color:#fff;
+  }
+  .install-index a:hover span{
+    background:var(--accent);border-color:var(--accent);color:#fff;
+  }
+  .table tbody tr:hover{background:rgba(30,64,216,.05)}
+  .copy-btn:hover{transform:translateY(-1px)}
+  .copy-btn:active{transform:translateY(1px) scale(.98)}
+}
+
+/* --- 22.16 Costura entre seções: tracejada que se desenha ---
+   A divisória estática (border-top) continua lá sem JS; por
+   cima dela, a tracejada cobalto se estende da esquerda p/ a
+   direita quando a seção ganha .is-inview (uma vez, app.js) e
+   o losango de registro pousa na ponta ao fim do traço. É o
+   gesto da troca de prancha — título e eyebrow (22.17) entram
+   na mesma respiração, não é um segundo gesto. Só transform/
+   opacity, sem will-change: leve no celular. */
+.section,.cta-section,.facts{position:relative}
+.section::before,.cta-section::before,.facts::before{
+  content:"";position:absolute;top:-1px;left:0;right:0;z-index:1;
+  border-top:2px dashed var(--accent);
+  transform-origin:left;pointer-events:none;
+}
+.section::after,.cta-section::after{
+  /* Losango de registro na margem direita do container */
+  content:"";position:absolute;top:-4px;right:20px;z-index:1;
+  width:7px;height:7px;background:var(--accent);
+  transform:rotate(45deg);pointer-events:none;
+}
+@media (min-width:768px){.section::after,.cta-section::after{right:32px}}
+@media (min-width:1200px){.section::after,.cta-section::after{right:48px}}
+/* Esconde só sob o gate; transição só no estado final, p/ armar
+   o js-reveal não fazer a linha recolher animada */
+html.js-reveal :is(.section,.cta-section,.facts):not(.is-inview)::before{
+  transform:scaleX(0);
+}
+html.js-reveal :is(.section,.cta-section,.facts).is-inview::before{
+  transform:scaleX(1);
+  transition:transform var(--dur-draw) var(--ease);
+}
+html.js-reveal :is(.section,.cta-section):not(.is-inview)::after{
+  opacity:0;transform:rotate(45deg) scale(.4);
+}
+html.js-reveal :is(.section,.cta-section).is-inview::after{
+  opacity:1;transform:rotate(45deg) scale(1);
+  transition:opacity var(--dur-icon) ease-out 560ms,
+    transform var(--dur-icon) var(--ease) 560ms;
+}
+
+/* --- 22.17 Número da prancha: deslize curto da margem ---
+   "PRANCHA 0N — …" entra da esquerda (12px) junto do reveal do
+   cabeçalho, um respiro depois da costura começar a desenhar.
+   O título já sobe palavra a palavra (22.1); aqui é só a
+   anotação marginal chegando ao lugar dela. */
+html.js-reveal .section-head:not(.is-visible) .eyebrow,
+html.js-reveal .cta-panel:not(.is-visible) .eyebrow{
+  transform:translateX(-12px);
+}
+html.js-reveal .section-head.is-visible .eyebrow,
+html.js-reveal .cta-panel.is-visible .eyebrow{
+  transform:none;
+  transition:transform var(--dur-reveal) var(--ease) 90ms;
+}
+
+/* --- 22.18 Pauta da banda desloca no scroll (só desktop) ---
+   background-position animado repinta a banda inteira a cada
+   frame — no celular custa caro e o ganho é quase invisível,
+   então lá a pauta fica estática (none, de propósito). No
+   desktop a pauta vira camada própria (::before do container,
+   sangrando p/ as bordas) e quem move é transform, dirigido
+   pela timeline de scroll view(): ±14px ao longo da travessia
+   da seção, sem JS e sem repaint. overflow:clip (não hidden)
+   não cria scrollport, então o trilho sticky da instalação/
+   FAQ continua grudando. Sem suporte a view(): pauta estática
+   original, nada some. */
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .section--band{background-image:none;overflow:clip}
+    .section--band>.container{position:relative;z-index:0}
+    .section--band>.container::before{
+      content:"";position:absolute;z-index:-1;pointer-events:none;
+      /* Sangra 126px além do container: cobre o padding da
+         seção (≤112px) mesmo nos extremos do deslocamento */
+      left:50%;top:-126px;width:100vw;height:calc(100% + 252px);
+      background-image:var(--pauta);background-size:28px 28px;
+      animation:pauta-drift linear both;
+      animation-timeline:view();
+      animation-range:cover 0% cover 100%;
+    }
+    @keyframes pauta-drift{
+      from{transform:translate(-50%,-14px)}
+      to{transform:translate(-50%,14px)}
+    }
+  }
+}
+
+/* --- 22.19 Fecho: carimbo do CTA + footer entrando ---
+   O painel final assina a prancha: linha de fecho tracejada
+   se estende na base e o carimbo (retângulo signal girado,
+   linhas de tinta sem texto inventado) bate na ponta dela,
+   depois das palavras do título. Sem gate, os dois já estão
+   no lugar. O footer nasce visível (ver fim da seção). */
+.cta-panel::before{
+  /* Linha de fecho/assinatura na base do painel */
+  content:"";position:absolute;left:24px;right:24px;bottom:24px;z-index:1;
+  border-top:1.5px dashed rgba(185,200,255,.55);
+  transform-origin:left;pointer-events:none;
+}
+.cta-panel::after{
+  /* Carimbo: moldura signal + linhas de tinta, pousado na linha */
+  content:"";position:absolute;right:28px;bottom:5px;z-index:2;
+  width:64px;height:38px;pointer-events:none;
+  border:2px solid var(--on-ink-signal);border-radius:4px;
+  background:
+    linear-gradient(rgba(255,181,157,.85),rgba(255,181,157,.85))
+      center 9px / 38px 3px no-repeat,
+    linear-gradient(rgba(255,181,157,.55),rgba(255,181,157,.55))
+      center 18px / 26px 3px no-repeat,
+    linear-gradient(rgba(255,181,157,.35),rgba(255,181,157,.35))
+      center 27px / 32px 3px no-repeat,
+    rgba(23,32,43,.88);
+  opacity:.92;transform:rotate(-8deg);
+}
+@media (min-width:1024px){
+  .cta-panel::before{left:64px;right:64px}
+  .cta-panel::after{right:68px}
+}
+html.js-reveal .cta-panel:not(.is-visible)::before{transform:scaleX(0)}
+html.js-reveal .cta-panel.is-visible::before{
+  transform:scaleX(1);
+  transition:transform var(--dur-draw) var(--ease) 620ms;
+}
+html.js-reveal .cta-panel:not(.is-visible)::after{
+  opacity:0;transform:rotate(-14deg) scale(1.55);
+}
+html.js-reveal .cta-panel.is-visible::after{
+  opacity:.92;transform:rotate(-8deg) scale(1);
+  transition:opacity var(--dur-scene) ease-out 560ms,
+    transform var(--dur-scene) var(--ease) 560ms;
+}
+/* Footer nasce visível e fica visível: a antiga entrada por
+   timeline view() era reversível — rolar de volta ao topo
+   devolvia opacity 0 aos blocos do rodapé. Sem animação de
+   entrada aqui; conteúdo revelado nunca re-esconde. */
+.footer-brand,.footer-col,.footer-base{opacity:1;transform:none}
+
+/* --- 22.20 Header ao rolar: régua cobalto + tinta mais fechada ---
+   is-scrolled já trazia borda forte e sombra (§6); aqui a
+   prancheta ganha a linha de registro sob o header, o fundo
+   fecha (menos papel vazando) e a marca acende em cobalto —
+   sem mudar altura nem largura, zero deslocamento de layout. */
+.site-header{
+  transition:box-shadow var(--dur) var(--ease),
+    border-bottom-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+.site-header::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:var(--accent);pointer-events:none;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur-icon) var(--ease);
+}
+.site-header.is-scrolled{
+  background:rgba(247,245,239,.97);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.site-header.is-scrolled::after{transform:scaleX(1)}
+.site-header.is-scrolled .brand-mark{background:var(--accent-deep)}
+.site-header.is-scrolled .brand-version{color:var(--ink-2)}
+.brand-version{transition:color var(--dur) ease-out}
+
+/* --- 22.21 Régua marginal da prancheta (só desktop largo) ---
+   Tiques a cada 28px (a pauta) e tique longo a cada 140px nas
+   duas margens, fora do container (≥1280px sobram ≥48px).
+   Decorativa: não captura clique, some no print/forced-colors
+   (§24/§25) e sobre o ink do rodapé simplesmente não aparece. */
+@media (min-width:1280px){
+  body{position:relative}
+  body::before,body::after{
+    content:"";position:absolute;top:0;bottom:0;z-index:1;
+    width:16px;pointer-events:none;
+    background-image:
+      repeating-linear-gradient(to bottom,
+        rgba(23,32,43,.32) 0 1px,transparent 1px 140px),
+      repeating-linear-gradient(to bottom,
+        rgba(23,32,43,.18) 0 1px,transparent 1px 28px),
+      linear-gradient(90deg,transparent 15px,rgba(23,32,43,.22) 15px);
+    background-size:16px 100%,8px 100%,16px 100%;
+    background-position:0 0,100% 0,0 0;
+    background-repeat:no-repeat;
+  }
+  body::before{left:12px}
+  body::after{right:12px;transform:scaleX(-1)} /* espelha a régua */
+}
+
+/* --- 22.22 Scrollbar discreta (desktop, ponteiro fino) ---
+   Trilho na cor do papel e polegar grafite-claro que escurece
+   no hover e vira cobalto ao arrastar. Mobile mantém a nativa
+   (overlay do sistema); áreas internas seguem a mesma tinta. */
+@media (min-width:1024px) and (pointer:fine){
+  html{scrollbar-width:thin;scrollbar-color:var(--line-strong) var(--paper)}
+  html::-webkit-scrollbar{width:10px}
+  html::-webkit-scrollbar-track{background:var(--paper)}
+  html::-webkit-scrollbar-thumb{
+    background:var(--line-strong);border-radius:var(--r-pill);
+    border:3px solid var(--paper);
+  }
+  html::-webkit-scrollbar-thumb:hover{background:var(--ink-2)}
+  html::-webkit-scrollbar-thumb:active{background:var(--accent-deep)}
+  .table-wrap,.code-body{scrollbar-width:thin}
+  .table-wrap{scrollbar-color:var(--line-strong) transparent}
+  .code-body{scrollbar-color:rgba(242,245,247,.35) transparent}
+  .table-wrap::-webkit-scrollbar,.code-body::-webkit-scrollbar{height:8px}
+  .table-wrap::-webkit-scrollbar-thumb{
+    background:var(--line-strong);border-radius:var(--r-pill);
+  }
+  .code-body::-webkit-scrollbar-thumb{
+    background:rgba(242,245,247,.35);border-radius:var(--r-pill);
+  }
+  .table-wrap::-webkit-scrollbar-track,
+  .code-body::-webkit-scrollbar-track{background:transparent}
+}
+
+/* --- 22.23 Profundidade de papel: offset consistente ---
+   Folha sobre folha na escala dos tokens (2/4/6, painel 8):
+   ficha em repouso 4, levantada 6 (o offset cresce com a
+   altura, como sombra de papel de verdade); botão primário
+   carimba 3 em cobalto fundo e achata p/ 1 ao pressionar. */
+.info-block,.smoke-card,.prereq-block,.table-wrap{
+  box-shadow:var(--offset-md),var(--shadow-card);
+}
+.code-block{box-shadow:5px 5px 0 rgba(23,32,43,.16)}
+.badge{box-shadow:var(--offset-sm),var(--shadow-card)}
+.btn--primary{box-shadow:3px 3px 0 var(--accent-deep)}
+.btn--secondary{box-shadow:3px 3px 0 var(--line-strong)}
+.btn--inverted{box-shadow:3px 3px 0 rgba(247,245,239,.35)}
+.btn--primary:active{box-shadow:1px 1px 0 var(--accent-deep)}
+.btn--secondary:active{box-shadow:1px 1px 0 var(--line-strong)}
+.btn--inverted:active{box-shadow:1px 1px 0 rgba(247,245,239,.35)}
+.btn--ghost:active,.btn--ghost-light:active{box-shadow:none}
+.btn--primary:focus-visible{box-shadow:var(--offset-lg),var(--shadow-hover)}
+.btn--secondary:focus-visible,.btn--inverted:focus-visible{
+  box-shadow:var(--offset-lg),var(--shadow-hover);
+}
+.info-block:focus-within,.smoke-card:focus-within{
+  box-shadow:var(--offset-lg),var(--shadow-hover);
+}
+.accordion-summary:hover,.accordion-summary:focus-visible{
+  box-shadow:var(--offset-sm),var(--shadow-card);
+}
+.accordion[open] .accordion-summary:hover,
+.accordion[open] .accordion-summary:focus-visible{
+  box-shadow:inset 3px 0 0 var(--accent),var(--offset-sm),var(--shadow-card);
+}
+/* Chips de instalação (forma pill <1024px) e toggle de SO */
+.os-toggle-btn{box-shadow:var(--offset-sm)}
+.os-toggle-btn:active{box-shadow:1px 1px 0 var(--surface-2)}
+@media (max-width:1023px){
+  .install-index a{box-shadow:var(--offset-sm)}
+  .install-index a:active{box-shadow:1px 1px 0 var(--surface-2)}
+}
+@media (min-width:1024px){
+  /* No trilho desktop o índice é linha de pauta, não ficha */
+  .install-index a,.install-index a:active{box-shadow:none}
+}
+@media (hover:hover) and (pointer:fine){
+  .btn--primary:hover,.btn--secondary:hover,.btn--inverted:hover{
+    box-shadow:var(--offset-lg),var(--shadow-hover);
+  }
+  .btn--primary:active{box-shadow:1px 1px 0 var(--accent-deep)}
+  .btn--secondary:active{box-shadow:1px 1px 0 var(--line-strong)}
+  .btn--inverted:active{box-shadow:1px 1px 0 rgba(247,245,239,.35)}
+  .info-block:hover,.smoke-card:hover{
+    box-shadow:var(--offset-lg),var(--shadow-hover);
+  }
+  .os-toggle-btn:hover{box-shadow:var(--offset-md),var(--shadow-hover)}
+  .os-toggle-btn:active{box-shadow:1px 1px 0 var(--surface-2)}
+}
+@media (hover:hover) and (pointer:fine) and (max-width:1023px){
+  .install-index a:hover{box-shadow:var(--offset-md),var(--shadow-hover)}
+  .install-index a:active{box-shadow:1px 1px 0 var(--surface-2)}
+}
+
+/* --- 22.24 Tema da banda: transição + seção atual aprofunda ---
+   A troca papel↔banda já é o gesto da costura (22.16); aqui o
+   fundo ganha transição na duração do reveal e a banda da
+   seção atual (scrollspy) aprofunda um tom — muted/signal
+   seguem AA sobre o tom novo (5,1:1 e 5,4:1). */
+.section,.facts,.marquee{
+  transition:background-color var(--dur-reveal) ease,
+    border-top-color var(--dur) ease-out,
+    border-bottom-color var(--dur) ease-out;
+}
+.section--band.is-current{background-color:#EDE9DA}
+
+/* --- 22.25 Lacunas de foco/hover/pressed ---
+   Só o que 22.9–22.15 não cobria: marca, links de prosa e de
+   rodapé ao pressionar, foco com fundo no nav, região rolável
+   do código, toggle pressionado no hover e o flash azul de
+   toque do Android (o :active próprio é o feedback). */
+a,summary{-webkit-tap-highlight-color:transparent}
+.brand:active .brand-mark{transform:scale(.94)}
+.nav-link:focus-visible{background:rgba(30,64,216,.06)}
+@media (max-width:1023px){
+  .js .nav-link:focus-visible{background:var(--surface-2)}
+}
+.section p a:active,.faq-answer a:active,.privacy-block a:active,
+.note-small a:active,.mono-line a:active{
+  color:var(--accent-deep);background-size:100% 2px;
+}
+.back-link{
+  transition:color var(--dur) ease-out,
+    background-color var(--dur) ease-out,
+    background-size var(--dur-icon) ease-out,
+    transform var(--dur) ease-out;
+}
+.back-link:active{transform:translateX(-1px)}
+.footer-links a{
+  transition:color var(--dur) ease-out,transform var(--dur) ease-out;
+}
+.footer-links a:active{transform:translateX(2px)}
+.code-body:focus-visible{outline-offset:-3px;border-radius:var(--r-sm)}
+.menu-toggle{
+  transition:background-color var(--dur) ease-out,
+    transform var(--dur) ease-out;
+}
+.copy-btn.is-copied:hover{border-color:var(--code-green)}
+@media (hover:hover) and (pointer:fine){
+  .os-toggle-btn[aria-pressed="true"]:hover,
+  .os-toggle-btn.is-active:hover{background:var(--ink-2)}
+}
+
+/* ---------- 23. Movimento reduzido ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{
@@ -1216,6 +2129,28 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
   }
   html.js-reveal [data-reveal]{opacity:1;transform:none}
   .btn:hover,.module-row:hover .module-arrow{transform:none}
+  /* Contratos em estado final, sem depender do encurtamento
+     global: palavra legível, traço feito, marquee parada
+     (animation:none — encurtar jogaria a faixa p/ -50%),
+     carimbo já batido, hover sem levantar/girar papel. */
+  html.js-reveal .split-ready .word{
+    opacity:1;transform:none;filter:none;
+  }
+  html.js-reveal :is(.draw-underline,.underline-draw,[data-underline])
+    :is(path,line,polyline){stroke-dashoffset:0}
+  .marquee-track{animation:none;transform:none}
+  .hero-stamp{transition:none}
+  .hero-stamp.stamp-in{transform:rotate(-8deg)}
+  .info-block:hover,.smoke-card:hover,
+  .info-block:focus-within,.smoke-card:focus-within,
+  .btn:hover svg,.btn:focus-visible svg,
+  .back-link:hover svg,.back-link:focus-visible svg,
+  .brand:hover .brand-mark,.brand:focus-visible .brand-mark,
+  .accordion-summary:hover .step-number,
+  .accordion-summary:focus-visible .step-number,
+  .copy-btn:hover,.copy-btn:focus-visible{transform:none}
+  .accordion::details-content{transition:none}
+  .accordion[open] .accordion-panel{animation:none}
   /* FAQ abre/fecha seco e menu sem deslize, sem depender só do
      encurtamento global de durações acima */
   .faq-item::details-content{transition:none}
@@ -1223,9 +2158,36 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
   .js .site-nav{transform:none}
   .menu-toggle .icon-close,
   .menu-toggle[aria-expanded="true"] .icon-menu{transform:none}
+  /* Costura/fecho em estado final; pauta e footer sem timeline
+     (já nascem parados pelo no-preference de 22.18/22.19, aqui
+     é a garantia explícita) */
+  html.js-reveal :is(.section,.cta-section,.facts)::before{
+    transform:scaleX(1);transition:none;
+  }
+  html.js-reveal :is(.section,.cta-section)::after{
+    opacity:1;transform:rotate(45deg);transition:none;
+  }
+  html.js-reveal .section-head .eyebrow,
+  html.js-reveal .cta-panel .eyebrow{
+    opacity:1;transform:none;transition:none;
+  }
+  html.js-reveal .cta-panel::before{transform:scaleX(1);transition:none}
+  html.js-reveal .cta-panel::after{
+    opacity:.92;transform:rotate(-8deg);transition:none;
+  }
+  .section--band>.container::before{animation:none}
+  .footer-brand,.footer-col,.footer-base{
+    animation:none;opacity:1;transform:none;
+  }
+  /* Acabamento (22.20–22.25): régua do header e tema da banda
+     trocam seco; pressed sem deslocar (cor/sombra seguem) */
+  .site-header::after{transition:none}
+  .section,.facts,.marquee{transition:none}
+  .brand:active .brand-mark,.footer-links a:active,
+  .back-link:active{transform:none}
 }
 
-/* ---------- 23. Cores forçadas ---------- */
+/* ---------- 24. Cores forçadas ---------- */
 @media (forced-colors:active){
   .brand-mark{border:1px solid ButtonText}
   .hero-canvas{display:none}
@@ -1242,14 +2204,68 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
   .os-toggle-btn[aria-pressed="true"]{
     background:Highlight;color:HighlightText;forced-color-adjust:none;
   }
+  /* Decorativo some; estado vira contorno Highlight */
+  .guides,.info-block::after,.smoke-card::after{display:none}
+  .hero-stamp{border-color:Highlight;color:Highlight;background:Canvas}
+  .router-box.node-active,.router-box.node-done{
+    outline:2px solid Highlight;outline-offset:-2px;
+  }
+  .router-box::after{border-color:Highlight}
+  .steps::after{border-color:Highlight}
+  .step.is-passed .step-number{
+    background:Highlight;color:HighlightText;forced-color-adjust:none;
+  }
+  .fact-number::after{background:Highlight;forced-color-adjust:none}
+  .accordion-icon,.accordion-summary .step-number{
+    border:1px solid ButtonText;
+  }
+  .nav-link.is-active{color:Highlight}
+  /* Costura e fecho viram Highlight; pauta decorativa some */
+  .section::before,.cta-section::before,.facts::before{
+    border-top-color:Highlight;
+  }
+  .section::after,.cta-section::after{
+    background:Highlight;forced-color-adjust:none;
+  }
+  .section--band>.container::before{display:none}
+  .cta-panel::before{border-top-color:Highlight}
+  .cta-panel::after{
+    border-color:Highlight;background:Canvas;opacity:1;
+  }
+  /* Acabamento: régua marginal some, régua do header e seleção
+     viram Highlight, scrollbar volta ao sistema */
+  body::before,body::after{display:none}
+  .site-header::after{background:Highlight;forced-color-adjust:none}
+  ::selection{background:Highlight;color:HighlightText}
+  html,.table-wrap,.code-body{scrollbar-color:auto}
   :focus-visible{outline:3px solid Highlight}
 }
 
-/* ---------- 24. Impressão ---------- */
+/* ---------- 25. Impressão ---------- */
 @media print{
   body{background:#fff;font-size:12pt}
   .site-header,.hero-canvas,.menu-toggle,.os-toggle,.faq-icon,
-  .copy-btn,.skip-link,.hero-actions,.cta-actions{display:none!important}
+  .copy-btn,.skip-link,.hero-actions,.cta-actions,
+  .marquee,.guides,.hero-stamp,.accordion-icon{display:none!important}
+  .info-block::after,.smoke-card::after,
+  .example-card::after,.principle-card::after{display:none}
+  /* Costura, carimbo e pauta são gesto de tela; no papel vale a
+     divisória sólida de 1px e o footer inteiro, sem timeline */
+  .section::before,.cta-section::before,.facts::before,
+  .section::after,.cta-section::after,
+  .cta-panel::before,.cta-panel::after,
+  .section--band>.container::before{display:none}
+  /* Régua marginal e offsets de papel são gesto de tela */
+  body::before,body::after{display:none}
+  .info-block,.smoke-card,.prereq-block,.table-wrap,
+  .code-block,.badge,.btn,.os-toggle-btn,.install-index a{
+    box-shadow:none;
+  }
+  html.js-reveal .section-head .eyebrow,
+  html.js-reveal .cta-panel .eyebrow{opacity:1;transform:none}
+  .footer-brand,.footer-col,.footer-base{
+    animation:none;opacity:1;transform:none;
+  }
   .install-rail,.faq-rail{position:static}
   /* Impressão mostra os dois SO, mesmo se o toggle escondeu um painel */
   [data-os-panel]{display:block!important}
@@ -1263,10 +2279,25 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
   .cta-panel .eyebrow,.cta-title em{color:#000}
   .code-block{background:#fff;color:#000;border:1px solid #999;break-inside:avoid}
   .code-title,.tok-prompt,.tok-cmd,.tok-path{color:#000}
-  .code-body{overflow:visible}
+  .code-body{overflow:visible;background-image:none}
+  .accordion[open] .accordion-summary,
+  .accordion[open] .accordion-panel{background:#fff;box-shadow:none}
   .code-body code{white-space:pre-wrap;word-break:break-all}
   .code-block--prose .code-body code{word-break:normal;overflow-wrap:break-word}
   html.js-reveal [data-reveal]{opacity:1;transform:none}
+  html.js-reveal .split-ready .word{opacity:1;transform:none;filter:none}
+  html.js-reveal :is(.draw-underline,.underline-draw,[data-underline])
+    :is(path,line,polyline){stroke-dashoffset:0}
+  .steps::after{transform:none}
+  .fact-number::after{transform:none;background:#000}
+  /* Acordeão impresso aberto, igual ao FAQ */
+  .accordion::details-content{
+    content-visibility:visible!important;height:auto!important;
+  }
+  .accordion-panel{display:block!important}
+  .footer-links a::after{
+    position:static;transform:none;background:none;
+  }
   /* FAQ impresso aberto: resposta visível mesmo com details fechado */
   .faq-item{border-top:1px solid #999;break-inside:avoid}
   .faq-item::details-content{content-visibility:visible!important;height:auto!important}

@@ -1,49 +1,112 @@
-/* Engineering Creative AI — cena do hero (scene.js)
-   Desenho técnico em canvas 2D restrito à faixa exposta em L à
-   direita e abaixo do painel opaco do roteador (faixa de 32px
-   no mobile, 56px a partir de 640px e 72px no desktop, via CSS). Nós, trilhas ortogonais, cotas e o
-   pulso vivem só nessa faixa — nada fica escondido atrás do
-   painel, e o pulso termina sempre num nó visível.
+/* Engineering Creative AI — hero vivo (scene.js)
+   Identidade: prancheta de engenharia (papel pautado, grafite,
+   cobalto, laranja-sinal). O hero é o produto sendo montado ao
+   vivo: a folha do roteador (painel CORE/ROUTER.md já presente
+   no HTML) é "preenchida" em loop suave — uma linha de tinta
+   cobalto percorre a trilha do canvas na faixa exposta em L à
+   direita/abaixo do painel, cada caixa do diagrama acende e
+   ganha check em cobalto na ordem tarefa → roteador → 3 módulos
+   → entrega, no fim entra o carimbo laranja "PRONTO", pausa,
+   apaga de leve e recomeça.
 
-   Geometria é medida e cacheada fora do loop de frame: os
-   getBoundingClientRect (canvas, painel, legenda) só acontecem
-   em resize/ResizeObserver/fonte carregada, nunca por frame.
-   O desenho encerra na base do painel + faixa e, no máximo,
-   12px acima do topo da legenda — a linha de cota horizontal
-   fica dentro dessa faixa e nunca atravessa a caption; um clip
-   no limite inferior garante isso mesmo se o layout mudar.
-   Decorativo: aria-hidden, nunca atrás de texto corrido.
+   NUNCA hero em branco: o HTML já nasce completo e legível; este
+   script só adiciona realce (classes de estado + canvas). Sem
+   JS, sem canvas ou com geometria insuficiente, o painel segue
+   íntegro. prefers-reduced-motion (ou sem rAF): quadro final
+   estático — tudo marcado, carimbo presente, sem loop e sem
+   reação ao ponteiro.
 
-   DPR com teto (2; 1,5 em canvas grande; 1,25 em aparelho com
-   pouca memória), ~30fps, pausa fora da viewport e com a aba
-   oculta — inclusive o primeiro frame, que só é desenhado com
-   o canvas visível. prefers-reduced-motion (ou sem rAF): um
-   único frame estático, também só quando visível. O tamanho
-   CSS do canvas nunca é tocado (sem layout shift). Sem JS:
-   canvas vazio, só a pauta. */
+   ── CONTRATO CSS (para o agente de CSS) ──────────────────────
+   O JS alterna SOMENTE as classes/variáveis abaixo; todo o
+   visual é do CSS. Regra de ouro: nenhum estado pode esconder,
+   deslocar (layout) ou baixar o contraste do conteúdo — só
+   realçar (borda cobalto, fundo tênue, check, sombra curta).
+   Transições sugeridas: 240–360ms ease-out; transform/opacity
+   apenas, nada que cause reflow.
+
+   No painel (.router-panel):
+     .is-assembling  durante a montagem (passos 1–6).
+     .is-stamped     do carimbo até o fim da pausa (~2,4s).
+     .is-resetting   ~0,55s apagando p/ recomeçar (fade dos
+                     realces; o conteúdo nunca some).
+     .is-pointer     ponteiro/toque dentro do .hero-visual.
+     --scene-px / --scene-py
+                     posição do ponteiro sobre o painel, 0–1
+                     (só com .is-pointer; uso opcional e discreto,
+                     ex. brilho radial tênue ou translate ≤2px).
+
+   Nas caixas (.router-box, na ordem do DOM) e setas
+   (.router-arrow, acendem junto do passo seguinte):
+     .node-active    passo atual sendo montado (realce cobalto,
+                     ex. borda cobalto + anel/fundo rgba cobalto
+                     .06–.10; check ainda não).
+     .node-done      passo concluído e mantido até o reset
+                     (check cobalto via ::after é bem-vindo;
+                     nunca riscar nem esmaecer o texto).
+     .node-hover     caixa mais perto do ponteiro (realce bem
+                     mais leve que .node-active; pode coexistir).
+   Sem nenhuma classe = estado neutro legível (inicial/sem JS).
+
+   Carimbo: o JS cria <span class="hero-stamp" aria-hidden="true">
+   PRONTO</span> dentro do painel e alterna:
+     .stamp-in       carimbo visível (entra com "batida": de
+                     scale ~1.5/opacity 0 p/ scale 1, rotate
+                     ~-8deg, borda e texto em laranja-sinal,
+                     fonte mono, letter-spacing largo; posição
+                     absoluta num canto livre do painel, sem
+                     cobrir texto — ex. right/bottom sobre a
+                     borda inferior). SEM .stamp-in ele DEVE
+                     estar invisível (opacity 0) e sem capturar
+                     clique (pointer-events none sempre).
+   Se o CSS ainda não posicionar .hero-stamp (position static),
+   o JS aplica um fallback inline equivalente — o contrato
+   acima continua valendo e dispensa o fallback sozinho.
+
+   ── Desempenho ───────────────────────────────────────────────
+   Geometria medida e cacheada fora do loop (getBoundingClient-
+   Rect só em resize/ResizeObserver/fonte; ponteiro convertido
+   com rect+scroll cacheados, zero leitura de layout por frame
+   ou por movimento). Classes do DOM mudam só na troca de passo
+   (não por frame). DPR com teto (2; 1,5 em canvas grande; 1,25
+   em aparelho com pouca memória), rAF a 60fps (30fps em aparelho
+   fraco), pausa fora da viewport e com a aba oculta — inclusive
+   o primeiro frame. O tamanho CSS do canvas nunca é tocado
+   (sem layout shift). Decorativo: aria-hidden, pointer-events
+   none no canvas; ouvintes de ponteiro passivos no contêiner. */
 (function () {
   'use strict';
 
   var canvas = document.querySelector('canvas.hero-canvas');
-  if (!canvas || !canvas.getContext) return;
+  var panel = document.querySelector('.router-panel');
+  if (!canvas && !panel) return;
 
   var ctx = null;
-  try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
-  if (!ctx) return;
-
-  canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.pointerEvents = 'none';
-
-  var panel = document.querySelector('.router-panel');
+  if (canvas && canvas.getContext) {
+    try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.pointerEvents = 'none';
+  }
   var caption = document.querySelector('.diagram-caption');
+  var visual = panel ? panel.closest('.hero-visual') : null;
 
-  /* Cores exatas do DESIGN.md §2/§5. Trilha em ~0,6 de opacidade:
-     visível sem virar neon (sem shadowBlur, sem glow saturado). */
+  /* Nós do diagrama na ordem da montagem; setas acendem com o
+     passo que elas alimentam (seta i → passo i+1, módulos são
+     um bloco só entre a 2ª e a 3ª seta). */
+  var boxes = panel
+    ? Array.prototype.slice.call(panel.querySelectorAll('.router-box'))
+    : [];
+  var arrows = panel
+    ? Array.prototype.slice.call(panel.querySelectorAll('.router-arrow'))
+    : [];
+  var arrowStep = [1, 2, 5]; /* índice do passo de cada seta */
+
+  /* Cores exatas do DESIGN.md §2/§5 (papel/grafite/cobalto/sinal). */
   var INK = '#17202B';
   var ACCENT = '#1E40D8';
   var SIGNAL = '#A9340D';
-  var TRACK = 'rgba(30,64,216,.6)';
-  var STUB = 'rgba(30,64,216,.5)';
+  var SURFACE = '#FFFEFA';
+  var TRACK = 'rgba(30,64,216,.45)';
+  var STUB = 'rgba(30,64,216,.4)';
   var TICK = 'rgba(23,32,43,.5)';
 
   var motionQuery = null;
@@ -51,32 +114,110 @@
     motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   } catch (e) { motionQuery = null; }
 
+  /* Linha do tempo do loop (segundos): 6 passos marcando em
+     cobalto, batida do carimbo, pausa de leitura, reset leve. */
+  var STEP = 0.9;
+  var STEPS = Math.max(boxes.length, 1);
+  var ASSEMBLY = STEP * STEPS;          /* 5,4s com 6 caixas */
+  var STAMP_AT = ASSEMBLY;              /* carimbo entra aqui */
+  var HOLD_END = STAMP_AT + 2.4;        /* pausa com carimbo */
+  var CYCLE = HOLD_END + 0.55;          /* + reset e recomeça */
+
   /* Estado cacheado da geometria (preenchido só em measure()). */
   var width = 0;
   var height = 0;
   var currentDpr = 0;
   var geomSignature = '';
   var nodes = [];
-  var stubs = [];        /* traços curtos da borda do painel até os nós */
-  var ticks = [];        /* marcas de cota na faixa exposta */
-  var trackSegments = []; /* segmentos da trilha, prontos p/ stroke */
-  var route = [];        /* polilinha contínua do pulso (todos os nós) */
-  var routeLengths = []; /* comprimento acumulado até cada ponto */
+  var stubs = [];
+  var ticks = [];
+  var trackSegments = [];
+  var route = [];
+  var routeLengths = [];
   var routeTotal = 0;
-  var drawBottom = 0;    /* limite inferior do desenho (acima da legenda) */
+  var drawBottom = 0;
+  var canvasRect = null;  /* rect + scroll no momento da medida */
+  var panelRect = null;
+  var scrollAtMeasure = [0, 0];
 
-  /* Pulso como progresso de ciclo 0–1 (não distância por segmento):
-     resize preserva a fração e o movimento não reinicia seco. */
-  var pulseProgress = 0;
-  var PULSE_SPEED = 90;  /* ~90px/s médios (DESIGN.md §5) */
-  var PULSE_DWELL = 0.7; /* trecho final do ciclo (s): cabeça parada no nó final, envelope em fade-out e anel de chegada */
+  /* Relógio do ciclo: avança só com o loop rodando (pausa fora
+     da viewport/aba oculta congela a cena, sem salto na volta). */
+  var cycleT = 0;
+  var phase = '';         /* 'assembly' | 'stamped' | 'resetting' | 'static' */
+  var activeStep = -1;
+  var doneCount = -1;
 
   var running = false;
   var rafId = 0;
   var lastDraw = 0;
-  var inView = false;    /* até o IntersectionObserver confirmar */
+  var inView = false;
   var staticDirty = true;
   var hasIO = 'IntersectionObserver' in window;
+  /* 60fps no geral; aparelho fraco fica em ~30fps sem perder a cena. */
+  var weakDevice =
+    (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+  var minFrameMs = weakDevice ? 33 : 15;
+
+  /* Ponteiro: alvo bruto (client) + valores suavizados no frame.
+     O marcador é projetado sobre a trilha — segue o ponteiro sem
+     sair da faixa desenhada e sem exagero. */
+  var pointerClient = null;
+  var pointerAlpha = 0;       /* 0–1, sobe/desce suave */
+  var pointerDist = 0;        /* distância suavizada na rota */
+  var pointerDistInit = false;
+  var hoverBox = -1;
+  var lastVarX = -1;
+  var lastVarY = -1;
+  var pointerInside = false;
+  var pointerListening = false;
+  var pointerIdleTimer = null;
+  /* Quadro parado já desenhado (pausa do carimbo sem ponteiro):
+     o loop continua p/ o relógio, mas sem redesenhar o canvas. */
+  var stillDrawn = false;
+  var drawnPointerVisible = false;
+
+  /* Carimbo "PRONTO" criado pelo JS (decorativo). */
+  var stamp = null;
+  var stampFallback = false;
+  if (panel) {
+    stamp = document.createElement('span');
+    stamp.className = 'hero-stamp';
+    stamp.setAttribute('aria-hidden', 'true');
+    stamp.textContent = 'PRONTO';
+    panel.appendChild(stamp);
+    /* Sem CSS do contrato ainda (position static), aplica o
+       visual inline p/ a cena funcionar sozinha; com o CSS no
+       lugar, quem manda é a folha de estilos. A checagem é no
+       mesmo tick da inserção — sem flash. */
+    var stampPos = '';
+    try { stampPos = window.getComputedStyle(stamp).position; } catch (e) {}
+    if (stampPos !== 'absolute' && stampPos !== 'fixed') {
+      stampFallback = true;
+      var panelPos = '';
+      try { panelPos = window.getComputedStyle(panel).position; } catch (e) {}
+      if (panelPos === 'static') panel.style.position = 'relative';
+      stamp.style.cssText =
+        'position:absolute;right:14px;bottom:10px;z-index:2;' +
+        'pointer-events:none;padding:4px 10px;border:2.5px solid ' + SIGNAL + ';' +
+        'border-radius:4px;color:' + SIGNAL + ';background:rgba(255,254,250,.85);' +
+        'font:700 13px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;' +
+        'letter-spacing:.18em;opacity:0;' +
+        'transform:rotate(-8deg) scale(1.6);' +
+        'transition:opacity .18s ease-out,transform .22s cubic-bezier(.2,1.6,.4,1);';
+    }
+  }
+
+  function setStamp(on) {
+    if (!stamp) return;
+    stamp.classList.toggle('stamp-in', on);
+    if (stampFallback) {
+      stamp.style.opacity = on ? '1' : '0';
+      stamp.style.transform = on
+        ? 'rotate(-8deg) scale(1)'
+        : 'rotate(-8deg) scale(1.6)';
+    }
+  }
 
   function clearGeometry() {
     nodes = [];
@@ -89,11 +230,9 @@
     drawBottom = 0;
   }
 
-  /* Geometria da faixa em L a partir das caixas já medidas em
-     measure(): coluna direita (x do painel até a borda do canvas)
-     e faixa inferior (base do painel até o limite acima da
-     legenda). Sem faixa livre suficiente, não desenha nada —
-     melhor vazio do que atrás do painel ou do texto. */
+  /* Geometria da faixa em L (coluna direita + faixa inferior do
+     painel). Sem faixa livre suficiente, o canvas não desenha —
+     a sequência do DOM continua do mesmo jeito. */
   function buildGeometry(m) {
     clearGeometry();
 
@@ -109,7 +248,8 @@
     var stripX = Math.min(m.pRight + rightGap / 2, width - 18);
     var stripY = m.pBottom + bottomGap / 2;
 
-    /* Nós: três na coluna direita, canto do L, dois na faixa inferior. */
+    /* Seis nós = seis passos: três na coluna, canto do L, dois na
+       faixa inferior, na mesma ordem das caixas do diagrama. */
     var r1 = [stripX, m.pTop + (m.pBottom - m.pTop) * 0.16];
     var r2 = [stripX, m.pTop + (m.pBottom - m.pTop) * 0.48];
     var r3 = [stripX, m.pTop + (m.pBottom - m.pTop) * 0.80];
@@ -118,7 +258,6 @@
     var b1 = [m.pLeft + (m.pRight - m.pLeft) * 0.24, stripY];
     nodes = [r1, r2, r3, corner, b2, b1];
 
-    /* Cotovelos ligando o painel aos nós (só se couberem na faixa). */
     [r1, r2, r3].forEach(function (n) {
       if (n[0] - 7 > m.pRight + 6) {
         stubs.push([[m.pRight + 6, n[1]], [n[0] - 7, n[1]]]);
@@ -130,10 +269,7 @@
       }
     });
 
-    /* Rota única e contínua do pulso: desce a coluna, dobra no
-       canto e termina no nó inferior esquerdo — sempre visível,
-       sem troca de segmento nem descarte de distância. */
-    route = [r1, r2, r3, corner, b2, b1];
+    route = nodes.slice();
     routeLengths = [0];
     routeTotal = 0;
     for (var i = 1; i < route.length; i++) {
@@ -144,9 +280,7 @@
       trackSegments.push([route[i - 1], route[i]]);
     }
 
-    /* Cotas dentro da faixa: vertical na borda direita até o canto
-       do L e horizontal logo acima do limite da legenda — nunca
-       na altura do texto da caption. */
+    /* Cotas de prancheta dentro da faixa, nunca sobre a legenda. */
     var cotX = width - 8;
     var cotY = limitY - 5;
     ticks.push([[cotX, r1[1]], [cotX, corner[1]]]);
@@ -159,10 +293,10 @@
     });
   }
 
-  /* Único lugar que lê layout: mede canvas/painel/legenda, aplica
-     o teto de DPR e reconstrói a geometria só se algo mudou.
-     Chamado em resize/observer/fonte — jamais dentro de frame(). */
+  /* Único lugar que lê layout. Chamado em resize/observer/fonte,
+     jamais dentro de frame() ou do ponteiro. */
   function measure() {
+    if (!canvas || !ctx) return false;
     var cRect = canvas.getBoundingClientRect();
     var w = Math.round(cRect.width);
     var h = Math.round(cRect.height);
@@ -180,20 +314,22 @@
     var pTop = 0;
     var pRight = w * 0.82;
     var pBottom = h * 0.82;
+    panelRect = null;
     if (panel) {
-      var pRect = panel.getBoundingClientRect();
-      pLeft = pRect.left - cRect.left;
-      pTop = pRect.top - cRect.top;
-      pRight = pRect.right - cRect.left;
-      pBottom = pRect.bottom - cRect.top;
+      panelRect = panel.getBoundingClientRect();
+      pLeft = panelRect.left - cRect.left;
+      pTop = panelRect.top - cRect.top;
+      pRight = panelRect.right - cRect.left;
+      pBottom = panelRect.bottom - cRect.top;
     }
     var captionTop = null;
     if (caption) {
       captionTop = caption.getBoundingClientRect().top - cRect.top;
     }
 
-    /* Teto de DPR por custo real de preenchimento: canvas grande
-       ou aparelho fraco não precisa de backing store 2x a 30fps. */
+    canvasRect = cRect;
+    scrollAtMeasure = [window.scrollX || 0, window.scrollY || 0];
+
     var maxDpr = 2;
     if (w * h > 280000) maxDpr = 1.5;
     if (navigator.deviceMemory && navigator.deviceMemory <= 2) {
@@ -212,7 +348,6 @@
       width = w;
       height = h;
       currentDpr = dpr;
-      /* Só o backing store muda; o tamanho CSS fica intacto. */
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -239,6 +374,31 @@
     return route[route.length - 1];
   }
 
+  /* Distância ao longo da rota do ponto mais perto do ponteiro:
+     é isso que faz a trilha "seguir" o dedo/mouse sem sair dela. */
+  function nearestRouteDist(x, y) {
+    var best = 0;
+    var bestSq = Infinity;
+    for (var i = 1; i < route.length; i++) {
+      var ax = route[i - 1][0];
+      var ay = route[i - 1][1];
+      var dx = route[i][0] - ax;
+      var dy = route[i][1] - ay;
+      var lenSq = dx * dx + dy * dy;
+      var t = lenSq
+        ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / lenSq))
+        : 0;
+      var px = ax + dx * t - x;
+      var py = ay + dy * t - y;
+      var sq = px * px + py * py;
+      if (sq < bestSq) {
+        bestSq = sq;
+        best = routeLengths[i - 1] + Math.sqrt(lenSq) * t;
+      }
+    }
+    return best;
+  }
+
   function strokeSegments(segments, style, lineWidth) {
     if (!segments.length) return;
     ctx.strokeStyle = style;
@@ -258,74 +418,98 @@
     return t * t * (3 - 2 * t);
   }
 
-  /* Pulso com easing senoide (acelera e desacelera nas pontas da
-     rota inteira, não por segmento), rastro que acompanha a
-     velocidade e segue a polilinha nas dobras, e fade-out com
-     anel de chegada no nó final antes de recomeçar invisível. */
-  function drawPulse() {
-    if (!routeTotal) return;
-    var travelTime = Math.max(1.2, routeTotal / PULSE_SPEED);
-    var travelShare = travelTime / (travelTime + PULSE_DWELL);
-    var u = 1;
-    var dwell = 0;
-    if (pulseProgress < travelShare) {
-      u = pulseProgress / travelShare;
-    } else {
-      dwell = (pulseProgress - travelShare) / (1 - travelShare);
+  /* Estado da cena num instante do ciclo (ou quadro final). */
+  function sceneState() {
+    if (phase === 'static') {
+      return { trace: 1, active: -1, done: STEPS, stampT: 1, fade: 1 };
     }
-    var eased = 0.5 - 0.5 * Math.cos(Math.PI * u);
-    var headDist = eased * routeTotal;
-    var envelope = smoothstep(u / 0.06) * (1 - smoothstep(dwell));
-    if (envelope <= 0.01) return;
+    if (cycleT < ASSEMBLY) {
+      var step = Math.min(STEPS - 1, Math.floor(cycleT / STEP));
+      /* Tinta avança com leve easing dentro de cada passo e chega
+         ao nó do passo no fim dele — check e linha casam. */
+      var local = (cycleT - step * STEP) / STEP;
+      var easedLocal = 0.5 - 0.5 * Math.cos(Math.PI * local);
+      var from = step === 0 ? 0 : (step - 0.15) / STEPS;
+      var to = (step + 0.85) / STEPS;
+      return {
+        trace: from + (to - from) * easedLocal,
+        active: step,
+        done: step,
+        stampT: 0,
+        fade: 1
+      };
+    }
+    if (cycleT < HOLD_END) {
+      return {
+        trace: 1,
+        active: -1,
+        done: STEPS,
+        stampT: Math.min(1, (cycleT - STAMP_AT) / 0.35),
+        fade: 1
+      };
+    }
+    var resetT = (cycleT - HOLD_END) / (CYCLE - HOLD_END);
+    return {
+      trace: 1,
+      active: -1,
+      done: STEPS,
+      stampT: 1 - resetT,
+      fade: 1 - smoothstep(resetT)
+    };
+  }
 
-    /* Rastro: trechos curtos atrás da cabeça, alpha e espessura
-       decaindo; comprimento proporcional à velocidade instantânea. */
-    var speedFactor = Math.sin(Math.PI * u);
-    var trailLen = (14 + 42 * speedFactor) * (1 - dwell);
-    var steps = 12;
+  /* Classes do DOM: só mudam quando passo/fase mudam. */
+  function applyDomState(state) {
+    var nextPhase = phase === 'static' ? 'static'
+      : cycleT < ASSEMBLY ? 'assembly'
+      : cycleT < HOLD_END ? 'stamped' : 'resetting';
+    if (nextPhase === phase && state.active === activeStep &&
+        state.done === doneCount) return;
+    phase = nextPhase;
+    activeStep = state.active;
+    doneCount = state.done;
+
+    if (panel) {
+      panel.classList.toggle('is-assembling', phase === 'assembly');
+      panel.classList.toggle('is-stamped',
+        phase === 'stamped' || phase === 'static');
+      panel.classList.toggle('is-resetting', phase === 'resetting');
+    }
+    boxes.forEach(function (box, i) {
+      box.classList.toggle('node-active', i === state.active);
+      box.classList.toggle('node-done',
+        i < state.done && phase !== 'resetting');
+    });
+    arrows.forEach(function (arrow, i) {
+      var step = arrowStep[i];
+      arrow.classList.toggle('node-active', step === state.active);
+      arrow.classList.toggle('node-done',
+        step !== undefined && step < state.done && phase !== 'resetting');
+    });
+    setStamp(phase === 'stamped' || phase === 'static');
+  }
+
+  function drawCheck(x, y, scale, alpha) {
+    if (scale <= 0 || alpha <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 2;
     ctx.lineCap = 'round';
-    for (var i = steps - 1; i >= 0; i--) {
-      var from = headDist - trailLen * (i + 1) / steps;
-      var to = headDist - trailLen * i / steps;
-      if (to <= 0) continue;
-      var fade = 1 - i / steps;
-      var a = pointAt(Math.max(0, from));
-      var b = pointAt(to);
-      ctx.strokeStyle =
-        'rgba(30,64,216,' + (0.55 * envelope * fade * fade).toFixed(3) + ')';
-      ctx.lineWidth = 0.8 + 1.8 * fade;
-      ctx.beginPath();
-      ctx.moveTo(a[0], a[1]);
-      ctx.lineTo(b[0], b[1]);
-      ctx.stroke();
-    }
-
-    var pos = pointAt(headDist);
-    ctx.globalAlpha = envelope;
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.arc(pos[0], pos[1], 6, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(30,64,216,.16)';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(pos[0], pos[1], 3, 0, Math.PI * 2);
-    ctx.fillStyle = ACCENT;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    /* Anel de chegada expandindo e sumindo durante a pausa. */
-    if (dwell > 0) {
-      ctx.beginPath();
-      ctx.arc(pos[0], pos[1], 4 + 7 * dwell, 0, Math.PI * 2);
-      ctx.strokeStyle =
-        'rgba(30,64,216,' + (0.45 * (1 - dwell)).toFixed(3) + ')';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
+    ctx.moveTo(-3.4, 0.2);
+    ctx.lineTo(-1.1, 2.6);
+    ctx.lineTo(3.6, -2.8);
+    ctx.stroke();
+    ctx.restore();
   }
 
   /* Desenha só a partir do cache — nenhum rect, nenhuma geometria. */
-  function draw(withPulse) {
-    if (!width || !height) return;
+  function draw(state, now) {
+    if (!ctx || !width || !height) return;
     ctx.clearRect(0, 0, width, height);
     if (!routeTotal) return;
 
@@ -334,24 +518,115 @@
     ctx.rect(0, 0, width, drawBottom);
     ctx.clip();
 
+    /* Folha: cotas, cotovelos e trilha-guia sempre presentes —
+       o desenho nasce legível, a tinta é o realce. */
     strokeSegments(ticks, TICK, 1);
     strokeSegments(stubs, STUB, 1.25);
     strokeSegments(trackSegments, TRACK, 1.5);
 
-    /* Nós: círculo r=4, contorno tinta 1.5px, centro signal. */
-    for (var i = 0; i < nodes.length; i++) {
+    /* Tinta cobalto percorrendo a trilha até o passo atual. */
+    var headDist = state.trace * routeTotal;
+    if (headDist > 0.5 && state.fade > 0) {
+      ctx.globalAlpha = state.fade;
+      ctx.strokeStyle = ACCENT;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.arc(nodes[i][0], nodes[i][1], 4, 0, Math.PI * 2);
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
+      ctx.moveTo(route[0][0], route[0][1]);
+      for (var i = 1; i < route.length; i++) {
+        if (routeLengths[i] <= headDist) {
+          ctx.lineTo(route[i][0], route[i][1]);
+        } else {
+          var p = pointAt(headDist);
+          ctx.lineTo(p[0], p[1]);
+          break;
+        }
+      }
       ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(nodes[i][0], nodes[i][1], 1.6, 0, Math.PI * 2);
-      ctx.fillStyle = SIGNAL;
-      ctx.fill();
+      ctx.globalAlpha = 1;
     }
 
-    if (withPulse) drawPulse();
+    /* Nós: pendente = círculo grafite; ativo = anel cobalto
+       respirando; feito = fundo papel + check cobalto. */
+    for (var n = 0; n < nodes.length; n++) {
+      var nx = nodes[n][0];
+      var ny = nodes[n][1];
+      var isDone = n < state.done;
+      var isActive = n === state.active;
+      if (isDone) {
+        ctx.beginPath();
+        ctx.arc(nx, ny, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = SURFACE;
+        ctx.globalAlpha = state.fade;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.beginPath();
+      ctx.arc(nx, ny, 4, 0, Math.PI * 2);
+      ctx.strokeStyle = isActive || isDone ? ACCENT : INK;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      if (isDone) {
+        /* Check entra com pop curto logo após o passo fechar. */
+        var pop = 1;
+        if (phase === 'assembly' && n === state.done - 1) {
+          var since = cycleT - n * STEP - STEP;
+          pop = 0.6 + 0.4 * smoothstep(since / 0.25);
+        }
+        drawCheck(nx, ny, pop, state.fade);
+      } else if (!isActive) {
+        ctx.beginPath();
+        ctx.arc(nx, ny, 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = SIGNAL;
+        ctx.fill();
+      }
+      if (isActive) {
+        var breathe = 0.5 + 0.5 * Math.sin(now / 280);
+        ctx.beginPath();
+        ctx.arc(nx, ny, 7.5 + 1.8 * breathe, 0, Math.PI * 2);
+        ctx.strokeStyle =
+          'rgba(30,64,216,' + (0.28 + 0.22 * breathe).toFixed(3) + ')';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(nx, ny, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = ACCENT;
+        ctx.fill();
+      }
+    }
+
+    /* Batida do carimbo: anel laranja expandindo no nó final. */
+    if (phase === 'stamped' && state.stampT > 0 && state.stampT < 1) {
+      var last = nodes[nodes.length - 1];
+      ctx.beginPath();
+      ctx.arc(last[0], last[1], 6 + 14 * state.stampT, 0, Math.PI * 2);
+      ctx.strokeStyle =
+        'rgba(169,52,13,' + (0.55 * (1 - state.stampT)).toFixed(3) + ')';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    /* Marcador do ponteiro projetado na trilha: losango sinal
+       discreto + halo cobalto tênue, some ao sair/parar. */
+    if (pointerAlpha > 0.02 && pointerDistInit) {
+      var mp = pointAt(pointerDist);
+      ctx.globalAlpha = pointerAlpha;
+      ctx.beginPath();
+      ctx.arc(mp[0], mp[1], 9, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(30,64,216,.14)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(mp[0], mp[1] - 5);
+      ctx.lineTo(mp[0] + 5, mp[1]);
+      ctx.lineTo(mp[0], mp[1] + 5);
+      ctx.lineTo(mp[0] - 5, mp[1]);
+      ctx.closePath();
+      ctx.fillStyle = SIGNAL;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
     ctx.restore();
   }
 
@@ -360,25 +635,130 @@
       !window.requestAnimationFrame;
   }
 
+  /* Suaviza o ponteiro e publica --scene-px/py + .node-hover.
+     Sem leitura de layout: rect/scroll vêm do cache de measure(). */
+  function updatePointer(dt) {
+    var target = pointerClient ? 1 : 0;
+    pointerAlpha += (target - pointerAlpha) * Math.min(1, dt * 7);
+    if (pointerAlpha < 0.01) pointerAlpha = target ? pointerAlpha : 0;
+    if (!pointerClient || !canvasRect || !panelRect) return;
+
+    var dxScroll = (window.scrollX || 0) - scrollAtMeasure[0];
+    var dyScroll = (window.scrollY || 0) - scrollAtMeasure[1];
+    var x = pointerClient[0] - canvasRect.left + dxScroll;
+    var y = pointerClient[1] - canvasRect.top + dyScroll;
+
+    if (routeTotal) {
+      var goal = nearestRouteDist(x, y);
+      if (!pointerDistInit) {
+        pointerDist = goal;
+        pointerDistInit = true;
+      } else {
+        pointerDist += (goal - pointerDist) * Math.min(1, dt * 10);
+      }
+    }
+
+    if (panel && panelRect.width && panelRect.height) {
+      var px = (pointerClient[0] - panelRect.left + dxScroll) / panelRect.width;
+      var py = (pointerClient[1] - panelRect.top + dyScroll) / panelRect.height;
+      px = Math.max(0, Math.min(1, px));
+      py = Math.max(0, Math.min(1, py));
+      if (Math.abs(px - lastVarX) > 0.002 || Math.abs(py - lastVarY) > 0.002) {
+        lastVarX = px;
+        lastVarY = py;
+        panel.style.setProperty('--scene-px', px.toFixed(3));
+        panel.style.setProperty('--scene-py', py.toFixed(3));
+      }
+      /* Caixa mais perto na vertical do diagrama (ordem do DOM). */
+      var near = Math.min(boxes.length - 1, Math.floor(py * boxes.length));
+      if (near !== hoverBox) {
+        if (boxes[hoverBox]) boxes[hoverBox].classList.remove('node-hover');
+        hoverBox = near;
+        if (boxes[hoverBox]) boxes[hoverBox].classList.add('node-hover');
+      }
+    }
+  }
+
+  function clearPointer() {
+    pointerClient = null;
+    window.clearTimeout(pointerIdleTimer);
+    pointerIdleTimer = null;
+    if (pointerInside && panel) panel.classList.remove('is-pointer');
+    pointerInside = false;
+    if (boxes[hoverBox]) boxes[hoverBox].classList.remove('node-hover');
+    hoverBox = -1;
+    lastVarX = -1;
+    lastVarY = -1;
+  }
+
+  function onPointerMove(event) {
+    if (reduced()) return;
+    /* Reusa o par de coordenadas: nada de alocar por movimento. */
+    if (!pointerClient) pointerClient = [0, 0];
+    pointerClient[0] = event.clientX;
+    pointerClient[1] = event.clientY;
+    if (!pointerInside) {
+      pointerInside = true;
+      if (panel) panel.classList.add('is-pointer');
+    }
+    /* Toque parado não fica aceso p/ sempre: apaga após 1,6s. */
+    window.clearTimeout(pointerIdleTimer);
+    pointerIdleTimer = null;
+    if (event.pointerType && event.pointerType !== 'mouse') {
+      pointerIdleTimer = window.setTimeout(clearPointer, 1600);
+    }
+  }
+
+  /* Reduced-motion sem custo: os ouvintes nem existem nesse
+     modo (sync liga/desliga conforme a preferência muda). */
+  function setPointerListening(next) {
+    if (!visual || !window.PointerEvent || pointerListening === next) return;
+    pointerListening = next;
+    if (next) {
+      visual.addEventListener('pointermove', onPointerMove, { passive: true });
+      visual.addEventListener('pointerdown', onPointerMove, { passive: true });
+      visual.addEventListener('pointerleave', clearPointer, { passive: true });
+      visual.addEventListener('pointercancel', clearPointer, { passive: true });
+    } else {
+      visual.removeEventListener('pointermove', onPointerMove);
+      visual.removeEventListener('pointerdown', onPointerMove);
+      visual.removeEventListener('pointerleave', clearPointer);
+      visual.removeEventListener('pointercancel', clearPointer);
+      clearPointer();
+    }
+  }
+
   function frame(now) {
     if (!running) return;
     rafId = window.requestAnimationFrame(frame);
-    if (now - lastDraw < 33) return; /* ~30fps basta */
+    if (now - lastDraw < minFrameMs) return;
     var dt = lastDraw ? Math.min(now - lastDraw, 100) / 1000 : 0;
     lastDraw = now;
 
-    if (routeTotal) {
-      var cycle = Math.max(1.2, routeTotal / PULSE_SPEED) + PULSE_DWELL;
-      pulseProgress = (pulseProgress + dt / cycle) % 1;
-    }
-    draw(true);
+    cycleT = (cycleT + dt) % CYCLE;
+    updatePointer(dt);
+    var state = sceneState();
+    applyDomState(state);
+    /* Pausa do carimbo (anel já fechou) sem marcador do
+       ponteiro: o quadro é idêntico ao anterior — não
+       redesenha o canvas inteiro a 60fps por ~2s de cada
+       ciclo. Um desenho final garante o anel/marcador fora
+       antes de parar de desenhar. */
+    var pointerVisible = pointerAlpha > 0.02 && pointerDistInit;
+    var holdStill = cycleT >= STAMP_AT + 0.35 && cycleT < HOLD_END &&
+      !pointerVisible && !drawnPointerVisible && !staticDirty;
+    if (holdStill && stillDrawn) return;
+    draw(state, now);
+    drawnPointerVisible = pointerVisible;
+    stillDrawn = holdStill;
+    staticDirty = false;
   }
 
   function start() {
     if (running || reduced() || !inView || document.hidden) return;
-    if (!measure() || !routeTotal) return;
+    measure(); /* sem geometria o DOM anima mesmo assim */
     running = true;
-    lastDraw = 0; /* primeiro frame sem salto de tempo */
+    lastDraw = 0;
     rafId = window.requestAnimationFrame(frame);
   }
 
@@ -386,41 +766,62 @@
     running = false;
     if (rafId) window.cancelAnimationFrame(rafId);
     rafId = 0;
+    /* Refresh pendente não mede layout com a cena pausada:
+       start()/renderStatic() remedem ao voltar. */
+    window.clearTimeout(refreshTimer);
+    refreshTimer = null;
+    clearPointer();
+    pointerAlpha = 0;
+    /* Na volta, um desenho limpa o marcador congelado. */
+    stillDrawn = false;
+    drawnPointerVisible = false;
   }
 
+  /* Quadro final estático (reduced-motion): tudo marcado e
+     carimbado de uma vez; canvas só desenha quando visível. */
   function renderStatic() {
     stop();
+    phase = 'static';
+    activeStep = -2; /* força applyDomState a reaplicar */
+    doneCount = -2;
+    applyDomState(sceneState());
     if (!inView || document.hidden) {
-      staticDirty = true; /* desenha quando voltar a ficar visível */
+      staticDirty = true;
       return;
     }
     if (measure() && staticDirty) {
-      draw(false);
+      draw(sceneState(), 0);
       staticDirty = false;
     }
   }
 
   function sync() {
+    setPointerListening(!reduced());
     if (reduced()) renderStatic();
     else if (inView && !document.hidden) start();
     else stop();
   }
 
-  /* Resize (janela, observer ou fonte): rajadas de eventos são
-     coalescidas e a remedida acontece 120ms após o último deles
-     (refreshTimer); fora da viewport/aba oculta só marca sujo. */
+  /* Resize/fonte: rajadas coalescidas, remedida 120ms após a
+     última; redesenha o instante atual sem reiniciar o ciclo. */
   var refreshTimer = null;
   function scheduleRefresh() {
     window.clearTimeout(refreshTimer);
     refreshTimer = window.setTimeout(function () {
       refreshTimer = null;
-      var wasRunning = running;
+      /* Aba oculta: nada de medir/desenhar; o sync da volta
+         (visibilitychange) remede antes de mostrar. */
+      if (document.hidden) {
+        staticDirty = true;
+        return;
+      }
       measure();
       if (reduced()) {
         renderStatic();
-      } else if (wasRunning && inView && !document.hidden) {
-        if (routeTotal) draw(true);
-        else { draw(true); stop(); }
+      } else if (running) {
+        draw(sceneState(), performance.now());
+        stillDrawn = false;
+        staticDirty = false;
       } else {
         sync();
       }
@@ -434,12 +835,10 @@
       }
       sync();
     }, { threshold: 0.05 });
-    io.observe(canvas);
+    io.observe(canvas || panel);
   } else {
-    /* Sem IntersectionObserver: checagem pontual (init/scroll com
-       throttle), nunca por frame — e nada desenha fora da tela. */
     var checkInView = function () {
-      var r = canvas.getBoundingClientRect();
+      var r = (canvas || panel).getBoundingClientRect();
       inView = r.bottom > 0 && r.right > 0 &&
         r.top < window.innerHeight && r.left < window.innerWidth;
       sync();
@@ -460,7 +859,7 @@
 
   if ('ResizeObserver' in window) {
     var ro = new ResizeObserver(scheduleRefresh);
-    ro.observe(canvas);
+    if (canvas) ro.observe(canvas);
     if (panel) ro.observe(panel);
     if (caption) ro.observe(caption);
   }
@@ -472,6 +871,10 @@
   if (motionQuery) {
     var onMotionChange = function () {
       staticDirty = true;
+      if (!reduced() && phase === 'static') {
+        phase = '';
+        cycleT = 0;
+      }
       sync();
     };
     if (motionQuery.addEventListener) {
@@ -481,9 +884,8 @@
     }
   }
 
-  /* Sem frame inicial incondicional: sync() só desenha/inicia com
-     o canvas na viewport e a aba visível; caso contrário, o
-     observer/visibilitychange dispara quando ele aparecer. */
+  /* Sem frame inicial incondicional: só desenha/inicia com o
+     hero na viewport e a aba visível; até lá, painel legível. */
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', sync, { once: true });
   } else {

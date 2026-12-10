@@ -3,11 +3,15 @@
    Conceito: "Prancheta de engenharia" (DESIGN.md). Mesma identidade da
    landing: papel pautado, tinta grafite-azulada, anotações em mono,
    numeração de prancha. Sem framework, mobile-first.
-   Rodadas de correção: sticky mobile enxuta (header 64 + ferramentas
-   106 = 170px; em 320px, 56 + 102 = 158px), cards sem redundância e
-   clicáveis por inteiro, chips sem
-   pílula interna, movimento curto ao filtrar. Signal só em eyebrow
-   e destaques pontuais (número de card é muted).
+   Rodadas de correção: busca em 100% da largura e contador em linha
+   própria acima dos chips (nunca sobre a fileira; ferramentas
+   sticky de 126px, 122px em 320px), chips roláveis com respiro do
+   container dos dois lados + scroll-padding, chip ativo em cobalto
+   sólido, cabeçalhos de seção sempre visíveis (reveal só desloca,
+   nunca apaga) e foco da busca em anel simples de 2px. Cards sem
+   redundância e clicáveis por inteiro, chips sem pílula interna,
+   movimento curto ao filtrar. Signal só em eyebrow e destaques
+   pontuais (número de card é muted).
    ========================================================================== */
 
 /* Fallbacks locais dimensionados p/ aproximar a fonte web e reduzir
@@ -33,10 +37,11 @@
   --shadow-card:0 1px 2px rgba(23,32,43,.06);
   --shadow-hover:0 12px 28px -12px rgba(23,32,43,.22);
   --ease:cubic-bezier(.22,1,.36,1); --header-h:64px;
-  /* Altura das ferramentas sticky: fallback até o JS (agente 15) medir
+  /* Altura das ferramentas sticky: fallback até o JS medir
      header/ferramentas e sobrescrever --header-h/--tools-h em :root.
-     Mobile: 4 + busca 48 + gap 6 + chips 44 + 4 = 106px. */
-  --tools-h:106px;
+     Mobile: 4 + busca 48 + gap 6 + contador 16 + gap 4 + chips 44
+     + 4 = 126px. */
+  --tools-h:126px;
   /* Sistema fechado de durações (igual à landing): 160 estado,
      200 ícone/abertura curta, 480 reveal. Nada fora. */
   --dur:160ms; --dur-icon:200ms; --dur-reveal:480ms;
@@ -46,10 +51,13 @@
 *,*::before,*::after{box-sizing:border-box}
 html{
   scroll-behavior:smooth;
+  /* clip também no html: overflow só no body ainda deixa o
+     scrollWidth do documento maior que a viewport */
+  overflow-x:clip;
   /* Âncora não some sob o sticky: header + ferramentas (medidos por JS,
      com fallback) + respiro. Desktop ≥1024 recalcula só com o header,
      porque lá as ferramentas não são sticky. */
-  scroll-padding-top:calc(var(--header-h,64px) + var(--tools-h,106px) + 12px);
+  scroll-padding-top:calc(var(--header-h,64px) + var(--tools-h,126px) + 12px);
   -webkit-text-size-adjust:100%;
 }
 body{
@@ -116,7 +124,7 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 [hidden]{display:none !important}
 
 /* Container (idêntico nas duas páginas — DESIGN.md §4) */
-.container{width:min(1200px,100% - 40px);margin-inline:auto}
+.container{width:min(1200px,100% - 40px);max-width:100%;min-width:0;margin-inline:auto}
 
 /* Eyebrow / anotação mono — um dos poucos usos do signal */
 .eyebrow{
@@ -156,7 +164,7 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
   border-bottom:1px solid var(--line);
 }
 .header-inner{
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%;
   min-height:var(--header-h);
 }
 /* Marca: glifo + nome/versão empilhados (brand-text em coluna, como a
@@ -189,7 +197,7 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 
 /* Nav: mobile sem JS = lista horizontal rolável sob a marca */
 .site-nav{
-  order:3;flex:1 1 100%;
+  order:3;flex:1 1 100%;min-width:0;max-width:100%;
   display:flex;align-items:center;gap:4px;
   padding-block:6px;
   overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
@@ -288,15 +296,17 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 }
 
 /* ---------- Busca e filtros sticky (DESIGN.md §6) ----------
-   Mobile compacto: 4 + busca 48 + gap 6 + linha de chips 44 + 4
-   = 106px (--tools-h); com o header de 64px, o sticky inteiro fica
-   em 170px e não devora a tela. Em ≤359px a contagem entra ao lado
-   da busca e o total cai p/ 158px (ver media no fim da seção).
-   Desktop ≥1024: ferramentas NÃO sticky (ver breakpoint).
+   Mobile/tablet em três linhas empilhadas, sem nada sobreposto:
+   busca em 100% da largura, contador em linha própria e fileira de
+   chips rolável. 4 + busca 48 + gap 6 + contador 16 + gap 4 +
+   chips 44 + 4 = 126px (--tools-h); em ≤359px a busca desce p/ 44px
+   e o total cai p/ 122px (ver media no fim da seção).
+   Desktop ≥1024: ferramentas NÃO sticky e o contador volta p/ o
+   lado dos chips (ver breakpoint).
    O rótulo da busca é sr-only no mobile. A linha divisória é
    box-shadow interno para não somar 1px à altura. */
 .portal-tools{
-  position:sticky;top:var(--header-h,64px);z-index:90;
+  position:sticky;top:var(--header-h,64px);z-index:90;min-width:0;max-width:100%;
   padding-block:4px;
   padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
   /* Sem backdrop-filter: no mobile header+ferramentas sticky com blur
@@ -306,7 +316,7 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
   box-shadow:inset 0 -1px 0 var(--line);
 }
 .portal-tools>.container{
-  display:flex;flex-direction:column;gap:6px;
+  display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%;
 }
 /* Sem JS: busca/filtros/contagem ocultos, catálogo inteiro visível;
    a barra vira estática, mas RESERVA a altura que terá com JS
@@ -314,7 +324,7 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
    A nota fica centrada no espaço reservado. */
 html:not(.js) .portal-tools{
   position:static;padding-block:12px;
-  min-height:var(--tools-h,106px);
+  min-height:var(--tools-h,126px);
   display:flex;align-items:center;
 }
 html:not(.js) .portal-tools>.container{flex:1 1 auto}
@@ -328,27 +338,37 @@ html:not(.js) .tools-row{display:none}
 .no-js-note{font-size:15px;line-height:1.55;color:var(--ink-2);max-width:68ch}
 html.js .no-js-note{display:none}
 
-.search-field{display:block}
+/* Busca sempre em 100% da largura do container, em qualquer tela:
+   nada divide a linha com ela (o contador tem linha própria). */
+.search-field{display:block;width:100%;min-width:0;max-width:100%}
 /* Rótulo visível só no desktop; no mobile o placeholder + sr-only bastam */
 .search-label{
   position:absolute;width:1px;height:1px;margin:-1px;padding:0;
   overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);
   white-space:nowrap;border:0;
 }
-.search-box{position:relative}
+.search-box{position:relative;width:100%;min-width:0;max-width:100%}
 .search-icon{
   position:absolute;left:16px;top:50%;transform:translateY(-50%);
   width:20px;height:20px;color:var(--muted);pointer-events:none;
 }
 .search-input{
-  width:100%;height:48px;padding:0 52px 0 48px; /* 48 ≥ alvo de 44 */
+  width:100%;min-width:0;max-width:100%;height:48px;padding:0 52px 0 48px; /* 48 ≥ alvo de 44 */
   font-size:16px; /* >=16px: sem zoom automático no iOS ao focar */
   color:var(--ink);background:var(--surface);
   border:1.5px solid var(--line-strong);border-radius:10px;
   appearance:none;-webkit-appearance:none;
 }
 .search-input::placeholder{color:var(--muted);opacity:1}
-.search-input:focus{border-color:var(--accent)}
+/* Foco da busca: anel simples de 2px. A borda NÃO vira cobalto no
+   foco — borda cobalto + outline grosso com offset desenhava um
+   anel duplo. Campo de texto recebe :focus-visible também no
+   clique, então o anel aparece em qualquer entrada. */
+.search-input:focus{border-color:var(--line-strong)}
+.search-input:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
 .search-input::-webkit-search-cancel-button{display:none}
 .search-clear{
   position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:2;
@@ -365,25 +385,66 @@ html.js .no-js-note{display:none}
 }
 .search-box:has(.search-clear:not([hidden])) kbd{display:none}
 
-/* Linha dos chips + contagem (44px no mobile) */
-.tools-row{display:flex;align-items:center;gap:12px;min-height:44px}
+/* Contador e chips empilhados: o contador ocupa a linha dele
+   (order:-1, acima da fileira) e os chips rolam na linha de baixo,
+   em largura total. Nada fica absoluto nem sobreposto à fileira.
+   No desktop ≥1024 os dois voltam p/ a mesma linha (breakpoint). */
+.tools-row{
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;
+  width:100%;min-width:0;max-width:100%;
+}
 .filter-chips{
-  flex:1 1 auto;min-width:0;
+  position:relative; /* âncora do indicador do chip ativo */
+  /* Largura automática esticada na coluna: com as margens negativas
+     abaixo, a caixa cresce além do container até as bordas da tela.
+     (width:100% travaria a caixa na largura do container, só
+     deslocada p/ a esquerda.) */
+  flex:none;min-width:0;
   display:flex;gap:8px;
   overflow-x:auto;scroll-snap-type:x proximity;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
-  /* sangra até a borda esquerda da tela; respiro vertical p/ o outline
-     de foco (3px + offset 3px) não ser cortado, sem somar altura */
-  margin-left:-20px;padding:6px 4px 6px 20px;margin-block:-6px;
-  /* Fade na borda direita = "tem mais chip, role". Só à direita: o
-     primeiro chip nunca nasce apagado. O último chip ganha margem p/
-     conseguir sair da zona do fade ao rolar até o fim. Desktop
-     (chips quebrando em linhas) desliga os dois. */
-  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
-  mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+  /* Sangra até as DUAS bordas da tela (margin-inline negativa do
+     respiro do container: 20px; 32px a partir de 768px) com
+     padding-inline do mesmo respiro: o primeiro chip nasce alinhado
+     com a busca e o contador, e ao rolar os chips passam pela borda
+     da tela em vez de sumirem cortados na margem do container.
+     scroll-padding-inline igual ao respiro faz o snap e o foco por
+     teclado pararem com o chip alinhado ao container, sem puxar a
+     fileira p/ cima da margem. O respiro vertical (6px, devolvido
+     na margem negativa) impede o outline de foco (3px + offset 3px)
+     de ser cortado, sem somar altura. */
+  margin-inline:-20px;padding:6px 20px;margin-block:-6px;
+  scroll-padding-inline:20px;
 }
 .filter-chips::-webkit-scrollbar{display:none}
-.filter-chip:last-child{margin-right:28px}
+/* Affordance de rolagem: fade na borda p/ onde ainda há chip fora
+   da vista. O JS marca .can-scroll-left/.can-scroll-right conforme
+   a posição; sem JS (ou antes dele) vale o fade à direita, que é o
+   estado inicial real. Ao chegar no fim, o fade some e o último
+   chip aparece inteiro. Só abaixo de 1024px: no desktop os chips
+   quebram em linhas e não há o que rolar. */
+@media (max-width:1023px){
+  .filter-chips{
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);
+  }
+  .filter-chips.can-scroll-left.can-scroll-right{
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 36px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 36px),transparent);
+  }
+  .filter-chips.can-scroll-left:not(.can-scroll-right){
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px);
+    mask-image:linear-gradient(90deg,transparent,#000 24px);
+  }
+  /* JS confirmou que cabe tudo: sem fade nenhum */
+  .filter-chips.is-scroll-measured:not(.can-scroll-left):not(.can-scroll-right){
+    -webkit-mask-image:none;mask-image:none;
+  }
+}
+/* Margem extra no último chip: o padding-inline final de um
+   contêiner flex rolável é ignorado por alguns navegadores, e sem
+   ela o último chip não consegue sair da zona do fade. */
+.filter-chip:last-child{margin-right:36px}
 .filter-chip{
   flex:none;scroll-snap-align:start;
   display:inline-flex;align-items:center;gap:6px;
@@ -399,55 +460,70 @@ html.js .no-js-note{display:none}
   font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--muted);
 }
 .chip-count::before{content:"· ";color:inherit}
+/* Chip ativo: cobalto sólido (mesmo fundo com ou sem o indicador
+   deslizante do JS) e texto branco — contraste alto, sem listra
+   nem degradê por cima do texto. */
 .filter-chip[aria-pressed="true"]{
-  background:var(--ink);color:var(--on-ink);border-color:var(--ink);
+  background:var(--accent);color:#fff;border-color:var(--accent);
 }
-.filter-chip[aria-pressed="true"] .chip-count{color:var(--on-ink-blue)}
+.filter-chip[aria-pressed="true"] .chip-count{color:#E3E9FF}
+/* Indicador do chip ativo: pílula de cobalto sólido atrás do chip
+   que desliza entre filtros (JS move via transform/width; sem JS
+   o chip ativo segue com o fundo cobalto da regra acima). */
+.chip-indicator{
+  position:absolute;left:0;top:0;z-index:0;
+  width:0;height:44px;border-radius:var(--r-pill);
+  background:var(--accent);
+  box-shadow:0 6px 16px -8px rgba(30,64,216,.65);
+  pointer-events:none;
+  transition:transform 340ms var(--ease),width 340ms var(--ease),
+    height 340ms var(--ease);
+}
+/* Traço laranja-sinal sob o texto, como risco de caneta na ficha */
+.chip-indicator::after{
+  content:"";position:absolute;left:16px;right:16px;bottom:5px;height:2px;
+  border-radius:2px;background:rgba(255,181,157,.9);
+}
+.filter-chips.is-indicator-instant .chip-indicator{transition:none}
+.filter-chip{position:relative;z-index:1}
+.filter-chips.has-chip-indicator .filter-chip[aria-pressed="true"]{
+  background:transparent;border-color:var(--accent);color:#fff;
+}
+.filter-chips.has-chip-indicator .filter-chip[aria-pressed="true"] .chip-count{
+  color:#E3E9FF;
+}
+.filter-chips.has-chip-indicator .filter-chip[aria-pressed="true"]:active{
+  background:transparent;
+}
 /* Toque visível no chip, ativo ou não */
 .filter-chip:active{transform:translateY(1px);background:var(--surface-2)}
 .filter-chip[aria-pressed="true"]:active{background:var(--accent-deep)}
 .results-count{
-  flex:0 1 auto;max-width:42%;min-width:0;
-  font-family:var(--font-mono);font-size:13px;line-height:1.35;color:var(--muted);
-  text-align:right;
-  /* Uma linha só, com reticências: a contagem nunca empurra os chips
-     nem cresce a barra sticky. O aria-live anuncia o texto inteiro.
-     Em ≤359px ela entra ao lado da busca, em até 2 linhas (media abaixo). */
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  /* Linha própria acima dos chips (order:-1 na coluna), alinhada à
+     esquerda com a busca e o primeiro chip. Fluxo normal, nunca
+     absoluto: não sobrepõe chip nenhum em largura nenhuma. A altura
+     mínima reserva a linha p/ a barra sticky não pular quando o
+     texto muda ao filtrar/buscar; com zoom de texto ele quebra p/
+     uma segunda linha em vez de truncar. */
+  order:-1;flex:none;width:100%;min-width:0;max-width:100%;
+  min-height:calc(1.35em);
+  font-family:var(--font-mono);font-size:12px;line-height:1.35;color:var(--muted);
+  text-align:left;
 }
 /* 320px é caso real: header desce p/ 56px (marca 36/menu 44 cabem) e
-   a contagem entra integrada ao lado da busca (grade com
-   display:contents na tools-row, div sem semântica própria), sem
-   linha extra. Busca em 44px = alvo mínimo, fonte segue 16px (sem
-   zoom no iOS). Ferramentas: 4 + busca 44 + gap 6 + chips 44 + 4
-   = 102px; sticky inteiro 56 + 102 = 158px (antes 184px). */
+   a busca desce p/ 44px (alvo mínimo, fonte segue 16px, sem zoom no
+   iOS), mas continua em 100% da largura e o contador segue na linha
+   dele — nada é espremido ao lado de nada. Ferramentas: 4 + busca
+   44 + gap 6 + contador 16 + gap 4 + chips 44 + 4 = 122px. */
 @media (max-width:359px){
-  :root{--header-h:56px;--tools-h:102px}
-  .portal-tools>.container{
-    display:grid;align-items:center;gap:6px 10px;
-    grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:"busca contagem" "chips chips";
-  }
-  /* Sem JS a nota ocupa a largura toda, não uma coluna da grade */
-  html:not(.js) .portal-tools>.container{display:block}
-  .search-field{grid-area:busca;min-width:0}
+  :root{--header-h:56px;--tools-h:122px}
   .search-input{height:44px}
-  .tools-row{display:contents}
-  .filter-chips{grid-area:chips}
-  .results-count{
-    grid-area:contagem;max-width:88px;text-align:left;
-    font-size:12px;white-space:normal;
-    /* No máximo 2 linhas: filtrar nunca cresce a barra sticky;
-       o texto inteiro segue no aria-live. */
-    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
-    line-clamp:2;
-  }
 }
 
 /* ---------- Grupos por área (DESIGN.md §9) ---------- */
-.area-section{padding-block:48px;border-top:1px solid var(--line)}
+.area-section{padding-block:48px;border-top:1px solid var(--line);min-width:0;max-width:100%}
 .area-section:first-of-type{border-top:0}
-.area-head{display:grid;gap:8px;margin-bottom:28px}
+.area-head{display:grid;gap:8px;margin-bottom:28px;min-width:0}
 .area-head .eyebrow{margin-bottom:0}
 .area-title{
   font-family:var(--font-display);font-weight:600;
@@ -458,20 +534,24 @@ html.js .no-js-note{display:none}
   font-size:15px;line-height:1.55;color:var(--ink-2);max-width:68ch;
   margin-top:4px;
 }
-/* Reveal leve do cabeçalho: só com JS (classe .js) e só até revelar;
-   sem JS ou sem IntersectionObserver, tudo visível desde o início */
-/* Mesma duração/distância do reveal da landing: 480ms / 16px */
-html.js .area-head{
-  opacity:0;transform:translateY(16px);
-  transition:opacity var(--dur-reveal) var(--ease),
-    transform var(--dur-reveal) var(--ease);
+/* Reveal do cabeçalho sem nunca esconder: o texto nasce visível e
+   opaco em qualquer cenário (sem JS, sem IntersectionObserver,
+   reduced-motion, captura de página inteira, impressão). Quando o
+   JS marca .is-revealed — uma única vez, nunca removido — entra só
+   um deslocamento curto de subida, sem fade: mesmo capturado no
+   meio da animação, o cabeçalho está inteiro na tela. */
+@keyframes area-head-in{
+  from{transform:translateY(12px)}
+  to{transform:translateY(0)}
 }
-html.js .area-head.is-revealed{opacity:1;transform:none}
+html.js .area-head.is-revealed{
+  animation:area-head-in var(--dur-reveal) var(--ease);
+}
 
 /* ---------- Grade e card de módulo (DESIGN.md §6) ---------- */
-.module-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.module-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;max-width:100%}
 .module-card{
-  position:relative;
+  position:relative;min-width:0;max-width:100%;
   display:flex;flex-direction:column;gap:10px;
   padding:16px;
   background:var(--surface);
@@ -479,9 +559,45 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   box-shadow:var(--shadow-card);
   color:var(--ink);
   transition:border-color var(--dur) ease-out,box-shadow var(--dur) ease-out,
-    transform var(--dur) ease-out;
+    transform var(--dur-icon) var(--ease);
 }
 .module-card:focus-within{border-color:var(--ink);box-shadow:var(--shadow-hover)}
+/* Guias de construção: marcas de registro (cantos em L) em cobalto
+   translúcido, como mira de prancheta sobre a ficha. */
+.module-card::before{
+  content:"";position:absolute;inset:7px;z-index:1;pointer-events:none;
+  border-radius:10px;opacity:.5;
+  background-image:
+    linear-gradient(rgba(30,64,216,.55),rgba(30,64,216,.55)),
+    linear-gradient(rgba(30,64,216,.55),rgba(30,64,216,.55)),
+    linear-gradient(rgba(30,64,216,.55),rgba(30,64,216,.55)),
+    linear-gradient(rgba(30,64,216,.55),rgba(30,64,216,.55)),
+    linear-gradient(rgba(30,64,216,.55),rgba(30,64,216,.55)),
+    linear-gradient(rgba(30,64,216,.55),rgba(30,64,216,.55)),
+    linear-gradient(rgba(30,64,216,.55),rgba(30,64,216,.55)),
+    linear-gradient(rgba(30,64,216,.55),rgba(30,64,216,.55));
+  background-size:14px 2px,2px 14px,14px 2px,2px 14px,
+    14px 2px,2px 14px,14px 2px,2px 14px;
+  background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;
+  background-repeat:no-repeat;
+  transition:opacity var(--dur-icon) ease-out;
+}
+/* Fita laranja-sinal no canto superior: aparece no hover (desktop),
+   no foco e no toque (:active) — mobile não depende de hover. */
+.module-card::after{
+  content:"";position:absolute;top:-9px;right:22px;z-index:2;
+  width:56px;height:19px;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 2px,transparent 2px 7px),
+    linear-gradient(100deg,rgba(238,116,52,.92),rgba(201,74,24,.88));
+  clip-path:polygon(2% 14%,98% 0,100% 80%,96% 100%,3% 92%,0 24%);
+  opacity:0;transform:translateY(3px) rotate(7deg) scale(.92);
+  transition:opacity var(--dur-icon) ease-out,transform var(--dur-icon) var(--ease);
+}
+.module-card:focus-within::before,.module-card:active::before{opacity:1}
+.module-card:focus-within::after,.module-card:active::after{
+  opacity:1;transform:translateY(0) rotate(4deg) scale(1);
+}
 /* Foco do link esticado desenha o contorno no card inteiro */
 .module-card:has(.module-card__link:focus-visible){
   outline:3px solid var(--accent);outline-offset:3px;
@@ -521,8 +637,17 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   -webkit-box-decoration-break:clone;box-decoration-break:clone;
 }
 .module-card__title{
+  align-self:flex-start;max-width:100%;min-width:0;
   font-size:18px;font-weight:700;line-height:1.25;letter-spacing:-.01em;
+  padding-bottom:3px;
+  /* Sublinhado cobalto que cresce (hover/foco/toque) */
+  background-image:linear-gradient(var(--accent),var(--accent));
+  background-repeat:no-repeat;background-position:0 calc(100% - 1px);
+  background-size:0% 3px;
+  transition:background-size 260ms var(--ease),color var(--dur) ease-out;
 }
+.module-card:focus-within .module-card__title,
+.module-card:active .module-card__title{background-size:100% 3px}
 /* Descrição clampada em 3 linhas: card alto não estica a fileira.
    A altura reservada (min-height) entra só na grade ≥640px, onde
    há vizinho p/ alinhar; na coluna única seria só espaço vazio. */
@@ -569,9 +694,17 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
 }
 .module-card__link svg{width:18px;height:18px;transition:transform var(--dur) ease-out}
 .module-card__link:hover{color:var(--accent-deep)}
-/* Fade curto ao filtrar: só opacidade, sem deslocar layout */
-@keyframes card-filter-fade{from{opacity:.45}to{opacity:1}}
-.module-card.is-filter-fading{animation:card-filter-fade var(--dur) ease-out}
+/* Entrada em cascata curta ao filtrar/buscar: fade + sobe poucos px
+   com leve giro de papel; atraso por --enter-i (JS, teto de 14).
+   Só transform/opacity — nenhum reflow por card. */
+@keyframes card-enter{
+  from{opacity:0;transform:translateY(10px) rotate(-.35deg)}
+  to{opacity:1;transform:translateY(0) rotate(0deg)}
+}
+.module-card.is-entering{
+  animation:card-enter 340ms var(--ease) both;
+  animation-delay:calc(var(--enter-i,0) * 26ms);
+}
 
 /* ---------- Estado vazio e nota de apoio ---------- */
 /* Surge com fade curto ao sair do [hidden] (troca de display
@@ -624,7 +757,7 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   background-image:radial-gradient(rgba(247,245,239,.07) 1px,transparent 1.5px);
   background-size:28px 28px;
 }
-.footer-grid{display:grid;gap:40px}
+.footer-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;min-width:0}
 .site-footer .brand{color:var(--on-ink);margin-right:0}
 .site-footer .brand:hover{color:var(--on-ink)}
 .site-footer .brand-mark{background:var(--on-ink);color:var(--ink)}
@@ -695,8 +828,14 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   .filter-chip[aria-pressed="true"]:hover{color:var(--on-ink)}
   .module-card:hover{
     border-color:var(--ink);box-shadow:var(--shadow-hover);
-    transform:translateY(-2px);
+    /* Ficha de papel levantada da prancheta: sobe e gira -0,5° */
+    transform:translateY(-4px) rotate(-.5deg);
   }
+  .module-card:hover::before{opacity:1}
+  .module-card:hover::after{
+    opacity:1;transform:translateY(0) rotate(4deg) scale(1);
+  }
+  .module-card:hover .module-card__title{background-size:100% 3px}
   .module-card:hover .module-card__title{color:var(--accent)}
   .module-card:hover .module-card__link{color:var(--accent-deep)}
   .module-card:hover .module-card__link svg{transform:translate(2px,-2px)}
@@ -704,7 +843,7 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
 
 /* ---------- Breakpoints: 640 / 768 / 1024 / 1280 (DESIGN.md §4) ---------- */
 @media (min-width:640px){
-  .module-grid{grid-template-columns:repeat(2,1fr)}
+  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .module-card{padding:20px;gap:12px}
   /* Alturas coerentes na fileira: descrição reserva sempre 3 linhas
      e o rodapé (margin-top:auto) alinha entre vizinhos. */
@@ -717,12 +856,18 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
     -webkit-line-clamp:none;line-clamp:none;
   }
   .module-card__footer .module-card__link{margin-left:0}
-  .footer-grid{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:768px){
   body{font-size:17px}
   .container{width:min(1200px,100% - 64px)}
-  .filter-chips{margin-left:-32px;padding-left:32px}
+  /* Respiro do container sobe p/ 32px: sangria, padding e
+     scroll-padding dos chips acompanham p/ o primeiro chip seguir
+     alinhado com busca/contador também no tablet. */
+  .filter-chips{
+    margin-inline:-32px;padding-inline:32px;
+    scroll-padding-inline:32px;
+  }
   .area-desc{font-size:15px} /* descrição da área não vira lead */
 }
 @media (min-width:1024px){
@@ -748,20 +893,28 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
     display:block;font-weight:600;font-size:15px;line-height:1.4;color:var(--ink);
   }
   .search-box kbd{display:block}
-  .tools-row{align-items:flex-start}
+  /* Desktop tem largura de sobra: contador volta p/ o lado dos
+     chips (que quebram em linhas, sem rolagem nem sangria). */
+  .tools-row{flex-direction:row;align-items:flex-start;gap:12px}
   .filter-chips{
+    flex:1 1 0%;width:auto;
     flex-wrap:wrap;overflow:visible;
     margin:0;padding:2px 0;
+    scroll-padding-inline:0;
     /* sem rolagem horizontal, sem fade de borda */
     -webkit-mask-image:none;mask-image:none;
   }
   .filter-chip:last-child{margin-right:0}
-  .results-count{padding-top:12px;max-width:240px}
+  .results-count{
+    order:0;width:auto;flex:0 0 auto;
+    padding-top:12px;max-width:none;
+    font-size:13px;text-align:right;white-space:nowrap;
+  }
   .area-section{padding-block:72px}
   .area-head{margin-bottom:36px}
-  .module-grid{grid-template-columns:repeat(3,1fr);gap:20px}
+  .module-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
   /* título de card fica no degrau compacto de 18px (sem 19 avulso) */
-  .footer-grid{grid-template-columns:2fr 1fr 1fr}
+  .footer-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
 }
 @media (min-width:1280px){
   .container{width:min(1200px,100% - 96px)}
@@ -778,11 +931,14 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   }
   .module-card:hover,.btn:hover,
   .module-card:active,.btn:active{transform:none}
-  .module-card.is-filter-fading,.empty-state{animation:none}
+  .module-card.is-entering,.empty-state{animation:none}
+  .chip-indicator{transition:none}
+  .module-card::after{transition:none}
   html.js .site-nav{transform:none}
   .menu-toggle .icon-close,
   .menu-toggle[aria-expanded="true"] .icon-menu{transform:none}
-  html.js .area-head{opacity:1;transform:none}
+  /* Cabeçalho já nasce visível; aqui só desliga o deslocamento */
+  html.js .area-head.is-revealed{animation:none}
 }
 
 /* ---------- Cores forçadas / impressão (DESIGN.md §9) ---------- */
@@ -796,9 +952,11 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
     background:Highlight;color:HighlightText;forced-color-adjust:none;
     text-decoration-color:HighlightText;
   }
-  .filter-chip[aria-pressed="true"]{
+  .filter-chip[aria-pressed="true"],
+  .filter-chips.has-chip-indicator .filter-chip[aria-pressed="true"]{
     background:Highlight;color:HighlightText;forced-color-adjust:none;
   }
+  .chip-indicator{display:none}
   .filter-chip[aria-pressed="true"] .chip-count{color:HighlightText}
   :focus-visible{outline-color:Highlight}
   .module-card:has(.module-card__link:focus-visible){outline-color:Highlight}
@@ -814,9 +972,10 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   .module-card[hidden]{display:flex !important}
   .empty-state{display:none !important}
   .portal-hero,.area-section{padding-block:24px}
-  html.js .area-head{opacity:1;transform:none}
-  .module-grid{grid-template-columns:repeat(2,1fr)}
-  .module-card{box-shadow:none;break-inside:avoid}
+  html.js .area-head.is-revealed{animation:none}
+  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .module-card{box-shadow:none;break-inside:avoid;animation:none}
+  .module-card::after{display:none}
   .site-footer{background:#fff;color:#000;margin-top:32px;padding:24px 0}
   .site-footer a,.footer-desc,.footer-motto,.footer-meta,
   .site-footer .brand-version{color:#000}

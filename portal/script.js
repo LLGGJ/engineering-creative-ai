@@ -118,7 +118,7 @@
   }
 
   /* ---------- alturas reais: --header-h / --tools-h ----------
-     O CSS traz valores de reserva (64px/106px; 56px/102px em ≤359px), mas fonte, zoom e
+     O CSS traz valores de reserva (64px/126px; 56px/122px em ≤359px), mas fonte, zoom e
      quebra de linha mudam a altura real; a barra de ferramentas sticky
      (top: var(--header-h)) e âncoras de rolagem precisam do valor
      medido. Medir removendo as variáveis inline antes evita o efeito
@@ -380,6 +380,10 @@
     );
     var emptyEl = $('[data-empty-state], #empty-state, .empty-state');
     var toolsEl = $('.portal-tools');
+    var chipsContainer =
+      chips.length && chips[0].closest
+        ? chips[0].closest('.filter-chips')
+        : null;
     var clearAllBtns = $$('[data-clear-search], [data-clear-filters]');
     var clearInputBtns = $$('[data-clear-input], [data-search-clear], .search-clear');
 
@@ -526,12 +530,16 @@
       }
     }
 
-    function syncChips() {
+    function syncChips(options) {
       chips.forEach(function (chip) {
         var isActive =
           (chip.getAttribute('data-filter-category') || 'all') === activeCategory;
         chip.setAttribute('aria-pressed', String(isActive));
       });
+      /* O indicador desliza só em troca feita pela pessoa; na carga,
+         em resize e na troca de fonte ele salta direto p/ o lugar. */
+      positionChipIndicator(!(options && options.animate));
+      if (options && options.animate) ensureActiveChipVisible(true);
     }
 
     function activeChip() {
@@ -544,6 +552,121 @@
         }
       }
       return null;
+    }
+
+    /* ---------- indicador do chip ativo ----------
+       Uma pílula de cobalto sólido atrás do chip ativo (criada aqui,
+       aria-hidden) que desliza via transform/width entre filtros.
+       offsetLeft/Top são relativos à fileira (position:relative no
+       CSS), então funciona rolando no mobile e quebrando em 2 linhas
+       no desktop. */
+    var chipIndicator = null;
+
+    function positionChipIndicator(instant) {
+      var chip = activeChip();
+      if (!chipIndicator || !chip || !chipsContainer) return;
+      if (instant) chipsContainer.classList.add('is-indicator-instant');
+      chipIndicator.style.width = chip.offsetWidth + 'px';
+      chipIndicator.style.height = chip.offsetHeight + 'px';
+      chipIndicator.style.transform =
+        'translate(' + chip.offsetLeft + 'px,' + chip.offsetTop + 'px)';
+      if (instant) {
+        void chipsContainer.offsetWidth; /* fixa sem animar */
+        chipsContainer.classList.remove('is-indicator-instant');
+      }
+    }
+
+    /* Affordance de rolagem da fileira: marca p/ que lado ainda há
+       chip fora da vista e o CSS desenha o fade só nessa borda.
+       .is-scroll-measured avisa que a medição já rodou — sem ela o
+       CSS mantém o fade à direita (estado inicial). */
+    function updateChipScrollAffordance() {
+      if (!chipsContainer) return;
+      var maxScroll = chipsContainer.scrollWidth - chipsContainer.clientWidth;
+      var left = chipsContainer.scrollLeft;
+      chipsContainer.classList.add('is-scroll-measured');
+      chipsContainer.classList.toggle('can-scroll-left', left > 4);
+      chipsContainer.classList.toggle('can-scroll-right', left < maxScroll - 4);
+    }
+
+    /* Na fileira rolável, traz o chip ativo p/ dentro da vista
+       mexendo só no scrollLeft da fileira (nunca rola a página).
+       À esquerda ele para alinhado ao respiro do container
+       (scroll-padding-inline do CSS: 20px, 32px no tablet); à
+       direita, fora da zona do fade de 36px. */
+    function ensureActiveChipVisible(animate) {
+      var chip = activeChip();
+      if (!chipsContainer || !chip) return;
+      if (chipsContainer.scrollWidth <= chipsContainer.clientWidth) return;
+      var gutter = 20;
+      if (window.getComputedStyle) {
+        var parsed = parseFloat(
+          window.getComputedStyle(chipsContainer).scrollPaddingLeft
+        );
+        if (parsed > 0) gutter = parsed;
+      }
+      var viewLeft = chipsContainer.scrollLeft;
+      var viewRight = viewLeft + chipsContainer.clientWidth;
+      var chipLeft = chip.offsetLeft;
+      var chipRight = chipLeft + chip.offsetWidth;
+      var target = null;
+      if (chipLeft < viewLeft + gutter) {
+        target = Math.max(0, chipLeft - gutter);
+      } else if (chipRight > viewRight - 36) {
+        target = chipRight - chipsContainer.clientWidth + 36;
+      }
+      if (target === null) return;
+      if (animate && !prefersReducedMotion() && chipsContainer.scrollTo) {
+        try {
+          chipsContainer.scrollTo({ left: target, behavior: 'smooth' });
+          return;
+        } catch (err) { /* cai p/ o salto seco abaixo */ }
+      }
+      chipsContainer.scrollLeft = target;
+    }
+
+    function initChipIndicator() {
+      if (!chipsContainer || !chips.length) return;
+      chipIndicator = document.createElement('span');
+      chipIndicator.className = 'chip-indicator';
+      chipIndicator.setAttribute('aria-hidden', 'true');
+      chipsContainer.insertBefore(chipIndicator, chipsContainer.firstChild);
+      chipsContainer.classList.add('has-chip-indicator');
+      /* Fade das bordas acompanha a rolagem da fileira. */
+      chipsContainer.addEventListener('scroll', updateChipScrollAffordance, {
+        passive: true
+      });
+      ensureActiveChipVisible(false);
+      positionChipIndicator(true);
+      updateChipScrollAffordance();
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () {
+          positionChipIndicator(true);
+          updateChipScrollAffordance();
+        });
+      }
+      /* Quebra de linha, zoom e fonte web mudam o lugar/tamanho do
+         chip ativo e o quanto a fileira rola: reposiciona seco, sem
+         deslizar, e remede o fade das bordas. */
+      if ('ResizeObserver' in window) {
+        var chipObserver = new ResizeObserver(function () {
+          positionChipIndicator(true);
+          updateChipScrollAffordance();
+        });
+        chipObserver.observe(chipsContainer);
+        chips.forEach(function (chip) { chipObserver.observe(chip); });
+      } else {
+        window.addEventListener('resize', function () {
+          positionChipIndicator(true);
+          updateChipScrollAffordance();
+        });
+      }
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(function () {
+          positionChipIndicator(true);
+          updateChipScrollAffordance();
+        });
+      }
     }
 
     /* A contagem é role=status: anuncia só o número de resultados,
@@ -690,15 +813,16 @@
     }
 
     var firstApply = true;
-    var fadeTimer = null;
+    var enterTimer = null;
 
-    function apply() {
+    function apply(staggerAll) {
       var term = currentTerm();
       var queryTokens = tokensOf(term);
       var anchor = firstApply ? null : captureAnchor();
       var visible = 0;
       var sectionHasVisible = new Map();
       var entered = [];
+      var visibleCards = [];
 
       entries.forEach(function (entry) {
         var matchesArea =
@@ -710,6 +834,7 @@
         if (entry.visible) {
           visible++;
           if (entry.section) sectionHasVisible.set(entry.section, true);
+          visibleCards.push(entry.card);
           if (!entry.wasVisible) entered.push(entry.card);
         }
       });
@@ -720,7 +845,7 @@
         if (entry.visible) {
           show(entry.card);
         } else {
-          entry.card.classList.remove('is-filter-fading');
+          entry.card.classList.remove('is-entering');
           hide(entry.card);
         }
         entry.wasVisible = entry.visible;
@@ -741,21 +866,37 @@
         });
       });
 
-      /* Fade curto (180ms, só opacidade) SÓ nos cards que entraram
-         agora — quem já estava visível não pisca. Card que sai de
-         display:none recomeça a animação ao ganhar a classe, então
-         nada de forçar reflow por card (void offsetWidth em loop).
+      /* Cascata curta de entrada (fade + translate, atraso por
+         --enter-i com teto): na busca, só quem entrou agora; na troca
+         de área/limpar tudo, os visíveis em ordem (máx. 18 animados,
+         resto aparece direto). Sem reflow por card — no máximo uma
+         leitura p/ reiniciar a animação de quem já estava animando.
          Não roda na carga inicial nem com reduced-motion. */
-      if (!firstApply && !prefersReducedMotion() && entered.length) {
-        entered.forEach(function (card) {
-          card.classList.add('is-filter-fading');
+      var toAnimate = staggerAll ? visibleCards : entered;
+      if (prefersReducedMotion()) {
+        $$('.module-card.is-entering').forEach(function (card) {
+          card.classList.remove('is-entering');
+          card.style.removeProperty('--enter-i');
         });
-        window.clearTimeout(fadeTimer);
-        fadeTimer = window.setTimeout(function () {
-          entered.forEach(function (card) {
-            card.classList.remove('is-filter-fading');
+      } else if (!firstApply && toAnimate.length) {
+        window.clearTimeout(enterTimer);
+        var previous = $$('.module-card.is-entering');
+        previous.forEach(function (card) {
+          card.classList.remove('is-entering');
+          card.style.removeProperty('--enter-i');
+        });
+        if (previous.length) void document.documentElement.offsetWidth;
+        var batch = toAnimate.slice(0, 18);
+        batch.forEach(function (card, i) {
+          card.style.setProperty('--enter-i', String(Math.min(i, 14)));
+          card.classList.add('is-entering');
+        });
+        enterTimer = window.setTimeout(function () {
+          batch.forEach(function (card) {
+            card.classList.remove('is-entering');
+            card.style.removeProperty('--enter-i');
           });
-        }, 220);
+        }, 900);
       }
       firstApply = false;
 
@@ -792,8 +933,8 @@
     function clearAll(refocus) {
       activeCategory = 'all';
       if (input) input.value = '';
-      syncChips();
-      apply();
+      syncChips({ animate: true });
+      apply(true);
       if (refocus && input) input.focus();
     }
 
@@ -809,8 +950,8 @@
         } else {
           activeCategory = category;
         }
-        syncChips();
-        apply();
+        syncChips({ animate: true });
+        apply(true);
       });
     });
 
@@ -874,7 +1015,11 @@
     /* Atalho "/": foca a busca (o HTML mostra o <kbd>/</kbd> ao lado). */
     if (input) {
       document.addEventListener('keydown', function (event) {
-        if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+        if (
+          event.key !== '/' ||
+          event.metaKey || event.ctrlKey || event.altKey ||
+          event.repeat || event.defaultPrevented
+        ) {
           return;
         }
         var target = event.target;
@@ -887,38 +1032,45 @@
         if (typing) return;
         event.preventDefault();
         input.focus();
+        if (input.select) input.select();
       });
     }
 
+    initChipIndicator();
     syncChips();
     apply();
   }
 
-  /* ---------- reveal leve dos cabeçalhos de área ----------
-     O CSS só esconde .area-head quando há .js; aqui, cada cabeçalho
-     ganha .is-revealed ao entrar na tela (uma vez). Sem
-     IntersectionObserver ou com reduced-motion, revela tudo de uma
-     vez — conteúdo nunca fica escondido esperando animação. */
+  /* ---------- reveal dos cabeçalhos de área ----------
+     O cabeçalho nasce visível no CSS e continua visível sempre:
+     .is-revealed só dispara um deslocamento curto de subida (sem
+     fade), é adicionado uma única vez e nunca é removido — filtrar,
+     rolar de volta ou capturar a página inteira não apaga título
+     nenhum. Sem IntersectionObserver ou com reduced-motion, marca
+     tudo de uma vez (o CSS desliga a animação no reduced-motion). */
 
   function initReveal() {
     var heads = $$('.area-head');
     if (!heads.length) return;
+    function reveal(head) {
+      head.classList.add('is-revealed');
+    }
     if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
-      heads.forEach(function (head) {
-        head.classList.add('is-revealed');
-      });
+      heads.forEach(reveal);
       return;
     }
     var observer = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-revealed');
+            reveal(entry.target);
             observer.unobserve(entry.target);
           }
         });
       },
-      { rootMargin: '0px 0px -8% 0px' }
+      /* Começa um pouco antes de entrar na tela p/ o deslocamento
+         terminar quando o cabeçalho estiver de fato à vista. */
+      { rootMargin: '0px 0px 12% 0px' }
     );
     heads.forEach(function (head) {
       observer.observe(head);

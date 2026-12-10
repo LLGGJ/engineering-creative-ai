@@ -55,9 +55,9 @@
     <section class="portal-hero" aria-labelledby="titulo-portal">
       <div class="container">
         <p class="eyebrow">CATÁLOGO · V3.2.0</p>
-        <h1 id="titulo-portal">Encontre o módulo <em>certo</em>.</h1>
-        <p class="lead">Busque pelo problema, filtre por área e abra o módulo — o agente carrega só o que a tarefa pede. A página inicial apresenta os 12 módulos-pasta (com Referências e Documentação); aqui estão os 60 arquivos de entrada das 10 áreas de trabalho.</p>
-        <p class="portal-facts">129/129 roteados · 0 órfãos</p>
+        <h1 id="titulo-portal">Encontre o módulo&nbsp;<em>certo</em>.</h1>
+        <p class="lead">Busque pelo problema, filtre por área e abra o módulo — o agente carrega só o que a tarefa pede. Aqui estão os 60 arquivos de entrada das 10&nbsp;áreas.</p>
+        <p class="portal-facts">129/129&nbsp;roteados · 0&nbsp;órfãos</p>
       </div>
     </section>
 
@@ -67,12 +67,13 @@
           <label class="search-label" for="module-search">Buscar módulo</label>
           <div class="search-box">
             <svg class="icon search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="module-search" class="search-input" type="search" data-module-search placeholder="Buscar por nome, arquivo ou problema…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-keyshortcuts="/">
+            <input id="module-search" class="search-input" type="search" data-module-search placeholder="Nome ou problema…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="search" enterkeyhint="search" aria-keyshortcuts="/" aria-describedby="busca-ajuda">
             <kbd aria-hidden="true">/</kbd><button class="search-clear" type="button" data-clear-search hidden aria-label="Limpar busca"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
           </div>
+          <span class="sr-only" id="busca-ajuda">Busque por nome, arquivo ou problema. Atalho: tecla barra.</span>
         </div>
         <div class="tools-row">
-          <div class="filter-chips" role="group" aria-label="Filtrar por área">
+          <div class="filter-chips" role="group" aria-label="Filtrar por área — role para ver todas as áreas">
               <button class="filter-chip" type="button" data-filter-category="all" aria-pressed="true">Todas <span class="chip-count">60</span></button>
               <button class="filter-chip" type="button" data-filter-category="core" aria-pressed="false">Núcleo <span class="chip-count">6</span></button>
               <button class="filter-chip" type="button" data-filter-category="specialists" aria-pressed="false">Especialistas <span class="chip-count">10</span></button>
@@ -85,7 +86,7 @@
               <button class="filter-chip" type="button" data-filter-category="evaluations" aria-pressed="false">Avaliações <span class="chip-count">4</span></button>
               <button class="filter-chip" type="button" data-filter-category="tools" aria-pressed="false">Ferramentas <span class="chip-count">4</span></button>
           </div>
-          <p class="results-count" data-results-count role="status">60 módulos · 10 áreas</p>
+          <p class="results-count" data-results-count role="status">60&nbsp;módulos · 10&nbsp;áreas</p>
         </div>
         <noscript><p class="no-js-note">Busca e filtros precisam de JavaScript. Sem ele, o catálogo completo continua abaixo, agrupado por área.</p></noscript>
       </div>
@@ -96,7 +97,7 @@
           <div class="area-head">
             <p class="eyebrow">01 · 6 módulos</p>
             <h2 class="area-title" id="core-titulo">Núcleo</h2>
-            <p class="area-desc">Como a skill trabalha e decide o que carregar: modelo operacional, roteamento, ferramentas, verificação de terceiros e eficiência de contexto.</p>
+            <p class="area-desc">Como a skill trabalha e decide o que carregar: operação, roteamento, ferramentas, verificação de terceiros e&nbsp;contexto.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="core" data-category="core" data-search="modelo operacional ciclo de trabalho modos de atuacao regra de evidencia e criterio de pronto. e a base de qualquer tarefa relevante. core/operating-model.md nucleo modelo operacional ciclo trabalho evidencia pronto severidade operating model">
@@ -131,7 +132,7 @@
               <span class="module-card__area">Núcleo</span>
               <span class="module-card__num" aria-hidden="true">03</span>
             </div>
-            <h3 class="module-card__title">Ferramentas e conectores</h3>
+            <h3 class="module-card__title">Ferramentas e&nbsp;conectores</h3>
             <p class="module-card__desc">Módulo canônico para escolher ferramenta ou conector por tarefa, com portão para escrita externa e cuidado com credenciais.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md">CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md</code>
@@ -144,7 +145,7 @@
               <span class="module-card__area">Núcleo</span>
               <span class="module-card__num" aria-hidden="true">04</span>
             </div>
-            <h3 class="module-card__title">Verificação de terceiros</h3>
+            <h3 class="module-card__title">Verificação de&nbsp;terceiros</h3>
             <p class="module-card__desc">Como avaliar skills, MCPs, plugins e agentes de terceiros — origem, licença e permissões — antes de confiar ou instalar.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="CORE/SKILL-MCP-AND-PLUGIN-VETTING.md">CORE/SKILL-MCP-AND-PLUGIN-VETTING.md</code>
@@ -185,7 +186,7 @@
           <div class="area-head">
             <p class="eyebrow">02 · 10 módulos</p>
             <h2 class="area-title" id="specialists-titulo">Especialistas</h2>
-            <p class="area-desc">Módulos de domínio carregados sob demanda — só os que a tarefa pede.</p>
+            <p class="area-desc">Módulos de domínio carregados sob demanda — só os que a tarefa&nbsp;pede.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="engenharia de software criar corrigir refatorar ou revisar software em geral funcionalidade bug arquitetura e dados. specialists/software-engineering.md especialistas software engenharia codigo feature bug refatoracao arquitetura dados">
@@ -233,7 +234,7 @@
               <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">10</span>
             </div>
-            <h3 class="module-card__title">Engenharia reversa — especialista</h3>
+            <h3 class="module-card__title">Engenharia reversa —&nbsp;especialista</h3>
             <p class="module-card__desc">Análise autorizada de artefato ou software — interoperabilidade, migração, recuperação e auditoria defensiva — com portão de autorização.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="SPECIALISTS/REVERSE-ENGINEERING.md">SPECIALISTS/REVERSE-ENGINEERING.md</code>
@@ -326,7 +327,7 @@
           <div class="area-head">
             <p class="eyebrow">03 · 8 módulos</p>
             <h2 class="area-title" id="workflows-titulo">Fluxos</h2>
-            <p class="area-desc">Procedimentos ponta a ponta, um resultado verificável por arquivo: entradas, passos com evidência, entregas e critério de parada.</p>
+            <p class="area-desc">Procedimentos ponta a ponta, com resultado verificável por arquivo: entradas, passos, entregas e critério de&nbsp;parada.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="workflows" data-category="workflows" data-search="desenvolvimento autonomo implementar corrigir ou refatorar codigo com autonomia em etapas verificaveis. workflows/autonomous-development.md fluxos desenvolvimento autonomo autonomous development implementar codigo refatorar">
@@ -400,7 +401,7 @@
               <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">22</span>
             </div>
-            <h3 class="module-card__title">Engenharia reversa — fluxo</h3>
+            <h3 class="module-card__title">Engenharia reversa —&nbsp;fluxo</h3>
             <p class="module-card__desc">Fluxo para analisar artefato próprio ou autorizado, do portão de autorização ao relatório.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="WORKFLOWS/REVERSE-ENGINEERING.md">WORKFLOWS/REVERSE-ENGINEERING.md</code>
@@ -413,7 +414,7 @@
               <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">23</span>
             </div>
-            <h3 class="module-card__title">Atualização segura do pacote</h3>
+            <h3 class="module-card__title">Atualização segura do&nbsp;pacote</h3>
             <p class="module-card__desc">Atualizar este pacote ou repositório aditivo sem quebrar caminhos já publicados.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="WORKFLOWS/SAFE-REPOSITORY-UPDATE.md">WORKFLOWS/SAFE-REPOSITORY-UPDATE.md</code>
@@ -441,7 +442,7 @@
           <div class="area-head">
             <p class="eyebrow">04 · 6 módulos</p>
             <h2 class="area-title" id="prompts-titulo">Prompts</h2>
-            <p class="area-desc">Modelos reutilizáveis com variáveis nomeadas, saída esperada e critério de qualidade. Variável obrigatória vazia não se envia: pede-se o dado ou declara-se a lacuna.</p>
+            <p class="area-desc">Modelos reutilizáveis com variáveis nomeadas e saída esperada. Variável obrigatória vazia não se envia — pede-se o dado ou declara-se a&nbsp;lacuna.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="prompts" data-category="prompts" data-search="prompt mestre de engenharia modelo geral para pedidos de engenharia com tabela de variaveis e saida esperada. prompts/master-engineering-prompt.md prompts master prompt mestre engenharia template geral">
@@ -450,7 +451,7 @@
               <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">25</span>
             </div>
-            <h3 class="module-card__title">Prompt mestre de engenharia</h3>
+            <h3 class="module-card__title">Prompt mestre de&nbsp;engenharia</h3>
             <p class="module-card__desc">Modelo geral para pedidos de engenharia, com tabela de variáveis e saída esperada.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="PROMPTS/MASTER-ENGINEERING-PROMPT.md">PROMPTS/MASTER-ENGINEERING-PROMPT.md</code>
@@ -489,7 +490,7 @@
               <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">28</span>
             </div>
-            <h3 class="module-card__title">Privacidade de site empresarial</h3>
+            <h3 class="module-card__title">Privacidade de site&nbsp;empresarial</h3>
             <p class="module-card__desc">Prompt de conformidade de privacidade para site de empresa, sem inventar dados cadastrais: o que falta vira lacuna declarada.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="PROMPTS/BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md">PROMPTS/BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md</code>
@@ -502,7 +503,7 @@
               <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">29</span>
             </div>
-            <h3 class="module-card__title">Engenharia reversa — prompt</h3>
+            <h3 class="module-card__title">Engenharia reversa —&nbsp;prompt</h3>
             <p class="module-card__desc">Prompt estruturado em torno do portão de autorização: sem autorização legítima, a análise não começa.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="PROMPTS/REVERSE-ENGINEERING-PROMPT.md">PROMPTS/REVERSE-ENGINEERING-PROMPT.md</code>
@@ -515,7 +516,7 @@
               <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">30</span>
             </div>
-            <h3 class="module-card__title">Vídeo do briefing à entrega</h3>
+            <h3 class="module-card__title">Vídeo do briefing à&nbsp;entrega</h3>
             <p class="module-card__desc">Prompt mestre para produzir vídeo do zero a partir de um briefing, com variáveis e critério de qualidade.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="PROMPTS/VIDEO-BRIEF-TO-FINAL-PROMPT.md">PROMPTS/VIDEO-BRIEF-TO-FINAL-PROMPT.md</code>
@@ -530,7 +531,7 @@
           <div class="area-head">
             <p class="eyebrow">05 · 6 módulos</p>
             <h2 class="area-title" id="checklists-titulo">Conferências</h2>
-            <p class="area-desc">Conferência item a item com evidência registrada: item não verificado é pendente, nunca aprovado.</p>
+            <p class="area-desc">Conferência item a item com evidência registrada: item não verificado é pendente, nunca&nbsp;aprovado.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="checklists" data-category="checklists" data-search="qualidade de software avaliar se uma mudanca de software esta pronta para entregar requisitos escopo revisao e documentacao. checklists/software-quality.md conferencias qualidade software entrega requisitos escopo revisao documentacao">
@@ -539,7 +540,7 @@
               <span class="module-card__area">Conferências</span>
               <span class="module-card__num" aria-hidden="true">31</span>
             </div>
-            <h3 class="module-card__title">Qualidade de software — conferência</h3>
+            <h3 class="module-card__title">Qualidade de software —&nbsp;conferência</h3>
             <p class="module-card__desc">Avaliar se uma mudança de software está pronta para entregar: requisitos, escopo, revisão e documentação.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="CHECKLISTS/SOFTWARE-QUALITY.md">CHECKLISTS/SOFTWARE-QUALITY.md</code>
@@ -604,7 +605,7 @@
               <span class="module-card__area">Conferências</span>
               <span class="module-card__num" aria-hidden="true">36</span>
             </div>
-            <h3 class="module-card__title">Entrega de agente de IA</h3>
+            <h3 class="module-card__title">Entrega de agente de&nbsp;IA</h3>
             <p class="module-card__desc">Conferência de fechamento do trabalho de um agente, com o que foi verificado separado do que não foi.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="CHECKLISTS/AI-AGENT-DELIVERY.md">CHECKLISTS/AI-AGENT-DELIVERY.md</code>
@@ -619,7 +620,7 @@
           <div class="area-head">
             <p class="eyebrow">06 · 5 módulos</p>
             <h2 class="area-title" id="web-titulo">Web</h2>
-            <p class="area-desc">Padrões para criar sites consistentes, acessíveis e rápidos, com privacidade brasileira levada a sério. Os modelos legais não são parecer jurídico nem certificação.</p>
+            <p class="area-desc">Padrões para criar sites consistentes, acessíveis e rápidos, com privacidade brasileira levada a sério. Os modelos legais não são parecer jurídico nem&nbsp;certificação.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="web" data-category="web" data-search="padroes de construcao web requisitos obrigatorios ao criar reformular ou revisar qualquer site acessibilidade desempenho seo e seguranca. web/web-build-standards.md web padroes construcao site web build standards wcag acessibilidade performance seo">
@@ -628,7 +629,7 @@
               <span class="module-card__area">Web</span>
               <span class="module-card__num" aria-hidden="true">37</span>
             </div>
-            <h3 class="module-card__title">Padrões de construção web</h3>
+            <h3 class="module-card__title">Padrões de construção&nbsp;web</h3>
             <p class="module-card__desc">Requisitos obrigatórios ao criar, reformular ou revisar qualquer site: acessibilidade, desempenho, SEO e segurança.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="WEB/WEB-BUILD-STANDARDS.md">WEB/WEB-BUILD-STANDARDS.md</code>
@@ -667,7 +668,7 @@
               <span class="module-card__area">Web</span>
               <span class="module-card__num" aria-hidden="true">40</span>
             </div>
-            <h3 class="module-card__title">Banner de cookies (ANPD)</h3>
+            <h3 class="module-card__title">Banner de cookies&nbsp;(ANPD)</h3>
             <p class="module-card__desc">Especificação para implementar ou auditar o banner de cookies em duas camadas, com rejeitar e configurar no mesmo destaque que aceitar.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md">WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md</code>
@@ -680,7 +681,7 @@
               <span class="module-card__area">Web</span>
               <span class="module-card__num" aria-hidden="true">41</span>
             </div>
-            <h3 class="module-card__title">ECA Digital e menores</h3>
+            <h3 class="module-card__title">ECA Digital e&nbsp;menores</h3>
             <p class="module-card__desc">Cuidados quando o público do site pode incluir menores de 18 anos, com recomendação de revisão jurídica.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md">WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md</code>
@@ -695,7 +696,7 @@
           <div class="area-head">
             <p class="eyebrow">07 · 6 módulos</p>
             <h2 class="area-title" id="video-titulo">Vídeo</h2>
-            <p class="area-desc">Produção audiovisual por intenção: carregue só os módulos da sua linha — misturar pipelines incompatíveis desperdiça contexto.</p>
+            <p class="area-desc">Produção audiovisual por intenção: carregue só os módulos da sua linha — misturar pipelines incompatíveis desperdiça&nbsp;contexto.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="video" data-category="video" data-search="video do zero entrada geral para video completo sem filmagem do briefing a entrega escolhendo um pipeline por vez. video/video-from-zero.md video video zero briefing entrega pipeline sem filmagem">
@@ -769,7 +770,7 @@
               <span class="module-card__area">Vídeo</span>
               <span class="module-card__num" aria-hidden="true">47</span>
             </div>
-            <h3 class="module-card__title">Qualidade de vídeo — revisão (QA)</h3>
+            <h3 class="module-card__title">Qualidade de vídeo —&nbsp;revisão&nbsp;(QA)</h3>
             <p class="module-card__desc">Revisar e aprovar vídeo pronto com passa ou reprova mensurável; item bloqueante volta à etapa de origem.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="VIDEO/VIDEO-QA.md">VIDEO/VIDEO-QA.md</code>
@@ -784,7 +785,7 @@
           <div class="area-head">
             <p class="eyebrow">08 · 5 módulos</p>
             <h2 class="area-title" id="knowledge-titulo">Conhecimento</h2>
-            <p class="area-desc">Fichas curtas de conceitos que mudam decisão — uma por vez, como apoio ao especialista ou padrão da tarefa, nunca como substituto.</p>
+            <p class="area-desc">Fichas curtas de conceitos que mudam decisão — uma por vez, como apoio ao especialista ou padrão da tarefa, nunca como&nbsp;substituto.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="knowledge" data-category="knowledge" data-search="fundamentos essenciais conceitos acionaveis para escopo confuso decisao dificil de desfazer e teste que nao prova nada. knowledge/fundamentals.md conhecimento fundamentos essenciais conceitos decisao escopo teste">
@@ -860,7 +861,7 @@
           <div class="area-head">
             <p class="eyebrow">09 · 4 módulos</p>
             <h2 class="area-title" id="evaluations-titulo">Avaliações</h2>
-            <p class="area-desc">Como medir o comportamento da própria skill. Estado honesto: há conjunto de casos e rubricas, mas nenhuma rodada registrada — sem linha de base, não há taxa de aprovação para alegar.</p>
+            <p class="area-desc">Como medir o comportamento da própria skill. Estado honesto: há conjunto de casos e rubricas, mas nenhuma rodada registrada — sem linha de base, não há taxa de aprovação a&nbsp;alegar.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="evaluations" data-category="evaluations" data-search="como avaliar a skill procedimento manual de avaliacao e o estado atual sem maquiagem o que existe o que falta e o que nao se pode afirmar. evaluations/readme.md avaliacoes avaliar skill estado manual baseline linha base honesto">
@@ -869,7 +870,7 @@
               <span class="module-card__area">Avaliações</span>
               <span class="module-card__num" aria-hidden="true">53</span>
             </div>
-            <h3 class="module-card__title">Como avaliar a Skill</h3>
+            <h3 class="module-card__title">Como avaliar a&nbsp;Skill</h3>
             <p class="module-card__desc">Procedimento manual de avaliação e o estado atual, sem maquiagem: o que existe, o que falta e o que não se pode afirmar.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="EVALUATIONS/README.md">EVALUATIONS/README.md</code>
@@ -923,7 +924,7 @@
           <div class="area-head">
             <p class="eyebrow">10 · 4 módulos</p>
             <h2 class="area-title" id="tools-titulo">Ferramentas</h2>
-            <p class="area-desc">Catálogo, receitas e limites de automação. O pacote não instala, não autentica e não executa ferramenta alguma por conta própria.</p>
+            <p class="area-desc">Catálogo, receitas e limites de automação. O pacote não instala, não autentica e não executa ferramenta alguma por conta&nbsp;própria.</p>
           </div>
           <ul class="module-grid">
           <li class="module-card" data-module-card data-area="tools" data-category="tools" data-search="catalogo de ferramentas ferramentas por categoria quando usar comando tipico alternativa se faltar risco e como verificar. tools/tool-catalog.md ferramentas catalogo ferramentas tool catalog escolher comando fallback risco">
@@ -971,7 +972,7 @@
               <span class="module-card__area">Ferramentas</span>
               <span class="module-card__num" aria-hidden="true">60</span>
             </div>
-            <h3 class="module-card__title">Guia dos scripts do repo</h3>
+            <h3 class="module-card__title">Guia dos scripts do&nbsp;repo</h3>
             <p class="module-card__desc">Para quem mantém este repositório: uso, entradas, saídas, códigos de saída e riscos dos scripts existentes.</p>
             <div class="module-card__footer">
               <code class="module-card__path" title="TOOLS/REPO-SCRIPTS-GUIDE.md">TOOLS/REPO-SCRIPTS-GUIDE.md</code>
@@ -984,11 +985,11 @@
 
     <div class="container">
       <div class="empty-state" data-empty-state hidden>
-        <h2>Nenhum módulo encontrado</h2>
+        <h2>Nenhum módulo&nbsp;encontrado</h2>
         <p>Nada no catálogo bate com essa busca e esse filtro. Tente um termo mais curto, o nome do arquivo ou outra área.</p>
         <button class="btn btn--ghost" type="button" data-clear-search data-clear-filters>Limpar busca e filtros</button>
       </div>
-      <p class="catalog-note">Não achou o módulo? O mapa completo, com legados e índices, está em <a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CORE/ROUTER.md" target="_blank" rel="noopener noreferrer" aria-label="Abrir CORE/ROUTER.md no GitHub (abre em nova guia)"><code>CORE/ROUTER.md</code></a> — todo arquivo ativo tem rota declarada.</p>
+      <p class="catalog-note">Não achou o módulo? O mapa completo, com legados e índices, está em <a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CORE/ROUTER.md" target="_blank" rel="noopener noreferrer" aria-label="Abrir CORE/ROUTER.md no GitHub (abre em nova guia)"><code>CORE/<wbr>ROUTER.md</code></a> — todo arquivo ativo tem rota declarada.</p>
     </div>
   </main>
 
@@ -999,8 +1000,8 @@
           <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16"/><path d="M5.07 8l13.86 8"/><path d="M18.93 8L5.07 16"/></svg></span>
           <span class="brand-text"><span class="brand-name">Engineering Creative AI</span><span class="brand-version">v3.2.0</span></span>
         </a>
-        <p class="footer-desc">Skill modular para agentes de IA: roteamento por tarefa, menor conjunto de módulos e entrega com evidência.</p>
-        <p class="footer-motto" lang="en">Build carefully. Verify everything. Preserve what works.</p>
+        <p class="footer-desc">Skill modular para agentes de IA: roteamento por tarefa, menor conjunto de módulos e entrega com&nbsp;evidência.</p>
+        <p class="footer-motto" lang="en">Build carefully. Verify everything. Preserve what&nbsp;works.</p>
         <p class="footer-meta">v3.2.0 · PT-BR</p>
       </div>
       <nav class="footer-col" aria-label="Navegação do rodapé">

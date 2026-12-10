@@ -27,16 +27,17 @@ fora de propósito: são histórico, não instrução vigente.
 
 São os módulos de entrada principais de cada área, não a lista exaustiva de
 arquivos. Ao adicionar ou remover um card, atualize na mesma edição: o chip
-do filtro da área, o chip "Todas", o contador da seção, o número no hero e o
-texto inicial de `#results-count` em `index.html`, além desta tabela.
+do filtro da área, o chip "Todas", o contador da seção (eyebrow), o número
+no lead e nas meta descriptions e o texto inicial da contagem
+(`[data-results-count]`) em `index.html`, além desta tabela.
 
 ## Arquivos
 
 | Arquivo | Papel |
 | --- | --- |
-| `index.html` | Estrutura e conteúdo: hero, busca, filtros, seções por área, cards, estado vazio, guia rápido e rodapé. |
-| `styles.css` | Identidade visual compartilhada com a landing (preto, osso, vermelho, lima; Anton, Space Grotesk, DM Mono). Autossuficiente. |
-| `script.js` | Busca e filtro dos cards, menu móvel, copiar comando, ano do rodapé. Progressivo: sem JavaScript, todo o conteúdo continua visível e navegável. |
+| `index.html` | Estrutura e conteúdo: hero, busca, filtros, seções por área, cards, estado vazio, nota do catálogo e rodapé. |
+| `styles.css` | Identidade visual compartilhada com a landing (papel, tinta grafite-azulada, cobalto, signal; Fraunces, Archivo, IBM Plex Mono). Autossuficiente. |
+| `script.js` | Busca e filtro dos cards (com destaque e ranking), menu móvel, medição das alturas sticky e reveal dos cabeçalhos. Progressivo: sem JavaScript, todo o conteúdo continua visível e navegável. |
 
 Sem etapa de build e sem dependências JS externas. As fontes vêm do Google
 Fonts (com `preconnect`); sem rede, a página usa as fontes locais de reserva
@@ -44,16 +45,17 @@ definidas no CSS. Os ícones são SVG inline, sem fonte de ícones.
 
 ## Como abrir localmente
 
-Sirva a **raiz do repositório** (não só esta pasta), para os links relativos
-para `../landing-page/` funcionarem:
+Sirva a **raiz do repositório** (não só esta pasta):
 
 ```bash
 python -m http.server 8000
 ```
 
 Depois abra `http://localhost:8000/portal/`. Abrir o `index.html` direto do
-disco também funciona para leitura e busca; nesse caso, os links relativos
-para a landing dependem de a estrutura de pastas estar intacta.
+disco também funciona para leitura e busca. Atenção: os links de volta
+(`../`, `../privacidade.html`) pressupõem a topologia publicada — landing na
+raiz do site e portal em `/portal/` —, então servindo o repositório eles
+apontam para a raiz servida, não para a pasta `landing-page/`.
 
 Os cards apontam para os arquivos no GitHub (`blob/main/...`), então o
 portal continua útil mesmo publicado isolado da árvore do repositório.
@@ -65,29 +67,31 @@ portal continua útil mesmo publicado isolado da árvore do repositório.
   "vídeo"). Atalho: tecla `/` foca a busca; `Esc` dentro dela limpa.
 - Filtros por área combinam com a busca; a contagem de resultados e o
   estado vazio são anunciados via `aria-live`.
-- O estado vai para a URL (`?q=...&categoria=...`), então uma busca pode
+- O estado vai para a URL (`?q=...&area=...`), então uma busca pode
   ser compartilhada por link. Valores de categoria: `core`, `specialists`,
   `workflows`, `prompts`, `checklists`, `web`, `video`, `knowledge`,
   `evaluations`, `tools`.
 
 ## Acessibilidade
 
-Skip-link para o conteúdo, foco visível, contraste AA nos textos, menu
+Skip-link para o catálogo, foco visível, contraste AA nos textos, menu
 móvel com `aria-expanded`/`aria-controls`, alvos de toque amplos nos chips
 e `prefers-reduced-motion` respeitado no CSS. A busca tem rótulo associado
 e os resultados são anunciados para leitores de tela.
 
 ## Publicação e versão
 
-Não confunda a existência do portal com uma publicação já realizada: quem
-publica hoje é a landing page, pelo fluxo de GitHub Pages dela. Se o portal
-for publicado, ele pode ir como pasta estática ao lado da landing, mantendo
-os links relativos entre os dois.
+Topologia publicada: a landing fica na raiz do site e o portal em
+`/portal/`, ao lado dela — é para isso que os links relativos `../` e
+`../privacidade.html` apontam. A URL canônica é
+`https://llggj.github.io/engineering-creative-ai/portal/`.
 
-O portal **não exibe número de versão** de propósito, para não divergir da
-versão declarada no restante do pacote. Se um dia exibir, use a mesma fonte
-única de versão do repositório — nunca um número digitado só aqui.
+O portal exibe a versão do pacote (**v3.2.0**) na marca, no hero, no rodapé
+e nas meta descriptions. Ao subir a versão, atualize todos esses pontos na
+mesma edição, a partir da fonte única de versão do repositório — nunca um
+número digitado só aqui.
 
-Metadados sociais (Open Graph/Twitter) estão no básico no `<head>`; URL
-canônica e imagem de compartilhamento ficam para quando houver endereço
-público confirmado do portal.
+Metadados sociais (Open Graph/Twitter) estão no básico no `<head>`, com
+canonical e `og:url` para o endereço acima. Imagem de compartilhamento
+(`og:image`) ainda não há: só adicione quando existir um arquivo real para
+apontar.

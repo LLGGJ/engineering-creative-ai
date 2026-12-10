@@ -18,7 +18,6 @@ título (no máximo 3 dos 7 H2 de seção) e numeração.
 | --- | --- |
 | `index.html` | Estrutura e copy da página (seções abaixo). |
 | `styles.css` | Único CSS da landing e da página de privacidade. |
-| `extras.css` | Aposentado: só um comentário, sem regras e sem referência no HTML. Não usar. |
 | `app.js` | Menu mobile, botões de copiar, reveal e sombra do header. Vanilla, sem dependências. |
 | `scene.js` | Desenho técnico em canvas 2D na faixa em L à direita/abaixo do painel do roteador; quadro estático em movimento reduzido. |
 | `logo.svg` | Favicon e imagem de compartilhamento. |
@@ -104,5 +103,5 @@ só a pauta do papel.
   `GitHub Actions`; o workflow não habilita isso sozinho).
 - `.github/workflows/build-landing-page.yml` gera o artifact
   `engineering-creative-ai-landing-page` copiando todos os arquivos do site:
-  `index.html`, `privacidade.html`, `styles.css`, `extras.css`, `app.js`,
+  `index.html`, `privacidade.html`, `styles.css`, `app.js`,
   `scene.js`, `logo.svg`, `llms.txt`, `sitemap.xml` e `robots.txt`.

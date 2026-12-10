@@ -8,19 +8,28 @@
  * (o CSS esconde as ferramentas até lá — este arquivo nunca esconde
  * conteúdo por conta própria na carga inicial).
  *
+ * Busca: casa por PREFIXO de token ("core" não casa "score") só sobre
+ * título + descrição + caminho + sinônimos do data-search — nunca sobre
+ * o texto inteiro do card (número, "Abrir arquivo", "GitHub" do link),
+ * senão buscar "github" retornaria o catálogo todo. Ranking simples
+ * título > caminho > descrição/sinônimo, reordenando dentro de cada
+ * área (o agrupamento por seção é preservado), com <mark> no trecho
+ * casado. Estado espelhado na URL (?q=&area=) via history.replaceState
+ * e lido na carga, então o link filtrado é compartilhável.
+ *
  * Ganchos esperados no HTML (todos opcionais — cada recurso só liga se o
  * elemento existir):
  *   busca ......... [data-module-search] | #module-search | input[type=search]
- *   limpar (×) .... [data-clear-input] | .search-clear (limpa só a busca)
- *   limpar tudo ... [data-clear-search] | [data-clear-filters]
- *   chips ......... .filter-chip[data-filter-category] (aria-pressed)
+ *   limpar (×) .... .search-clear (limpa só a busca; mesmo carregando
+ *                   data-clear-search, é reclassificado pelo rótulo/local)
+ *   limpar tudo ... [data-clear-search] | [data-clear-filters] (estado vazio)
+ *   chips ......... .filter-chip[data-filter-category] (aria-pressed;
+ *                   clicar no chip ativo limpa o filtro de área)
  *   cards ......... .module-card[data-category][data-search]
  *   seções ........ [data-module-section] | .area-section (com cards dentro)
  *   contagem ...... [data-results-count] | #results-count (aria-live)
  *   estado vazio .. [data-empty-state] | #empty-state | .empty-state
  *   menu mobile ... [data-menu-toggle] | .menu-toggle (aria-expanded/controls)
- *   copiar ........ [data-copy] (+ [data-copy-feedback] opcional)
- *   ano ........... [data-year] | #year
  */
 (function () {
   'use strict';
@@ -43,8 +52,8 @@
 
   /* Normaliza para comparação: minúsculas, sem acentos, e qualquer
      sequência não alfanumérica vira um espaço. Aplicado dos DOIS lados
-     (termo digitado e data-search/texto do card), então "vídeo",
-     "VIDEO" e "video" casam; "CORE/ROUTER" vira os tokens core+router. */
+     (termo digitado e campos do card), então "vídeo", "VIDEO" e
+     "video" casam; "CORE/ROUTER" vira os tokens core+router. */
   function normalize(text) {
     return String(text || '')
       .normalize('NFD')
@@ -54,11 +63,23 @@
       .trim();
   }
 
+  function tokensOf(text) {
+    var normalized = normalize(text);
+    return normalized ? normalized.split(' ') : [];
+  }
+
+  var motionQuery =
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function prefersReducedMotion() {
+    return !!(motionQuery && motionQuery.matches);
+  }
+
   function show(el) {
     if (!el) return;
     el.hidden = false;
     el.classList.remove('is-hidden');
-    el.classList.remove('is-filtered-out');
     if (el.style && el.style.display === 'none') el.style.display = '';
   }
 
@@ -66,7 +87,6 @@
     if (!el) return;
     el.hidden = true;
     el.classList.add('is-hidden');
-    el.classList.add('is-filtered-out');
     /* Inline garante o sumiço mesmo se o CSS der display ao componente
        (display de classe vence o [hidden] do navegador). */
     if (el.style) el.style.display = 'none';
@@ -97,6 +117,62 @@
     return clone.textContent.replace(/\s*\d+\s*$/, '').trim() || category;
   }
 
+  /* ---------- alturas reais: --header-h / --tools-h ----------
+     O CSS traz valores de reserva (64px/106px; 56px/102px em ≤359px), mas fonte, zoom e
+     quebra de linha mudam a altura real; a barra de ferramentas sticky
+     (top: var(--header-h)) e âncoras de rolagem precisam do valor
+     medido. Medir removendo as variáveis inline antes evita o efeito
+     catraca: .header-inner tem min-height: var(--header-h), então sem
+     remover, a altura nunca encolheria depois de crescer uma vez.
+     Remoção + leitura + reposição acontecem no mesmo tick, sem pintura
+     intermediária. */
+
+  function initMeasure() {
+    var header = $('.site-header');
+    var tools = $('.portal-tools');
+    if (!header && !tools) return;
+    var root = document.documentElement;
+    var lastHeader = 0;
+    var lastTools = 0;
+
+    function measure() {
+      root.style.removeProperty('--header-h');
+      root.style.removeProperty('--tools-h');
+      var headerH = header ? Math.round(header.getBoundingClientRect().height) : 0;
+      var toolsH = tools ? Math.round(tools.getBoundingClientRect().height) : 0;
+      if (headerH > 0) root.style.setProperty('--header-h', headerH + 'px');
+      if (toolsH > 0) root.style.setProperty('--tools-h', toolsH + 'px');
+      lastHeader = headerH;
+      lastTools = toolsH;
+    }
+
+    measure();
+
+    if ('ResizeObserver' in window) {
+      /* Cobre troca de fonte, zoom e quebra de linha dos chips. A
+         reposição síncrona das variáveis não muda o tamanho final,
+         então não realimenta o observer. */
+      var observer = new ResizeObserver(function () {
+        var headerH = header ? Math.round(header.getBoundingClientRect().height) : 0;
+        var toolsH = tools ? Math.round(tools.getBoundingClientRect().height) : 0;
+        if (headerH !== lastHeader || toolsH !== lastTools) measure();
+      });
+      if (header) observer.observe(header);
+      if (tools) observer.observe(tools);
+    } else {
+      var timer = null;
+      window.addEventListener('resize', function () {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(measure, 150);
+      });
+    }
+
+    /* Fonte web pode mudar a altura depois da primeira medição. */
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(measure);
+    }
+  }
+
   /* ---------- menu mobile ---------- */
 
   function initMenu() {
@@ -119,19 +195,26 @@
       );
     }
 
+    /* returnFocus: devolve o foco ao botão ao fechar. Vale para Escape
+       e para clique fora com o foco dentro do painel (senão o foco cai
+       no <body> quando o painel some). Clique num link NÃO devolve:
+       a navegação/âncora é quem manda no foco. */
     function setOpen(next, returnFocus) {
+      var wasOpen = open;
       open = next;
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
       toggle.classList.toggle('is-open', open);
       nav.classList.toggle('is-open', open);
-      nav.classList.toggle('open', open);
-      document.body.classList.toggle('menu-open', open);
-      if (!open && returnFocus) toggle.focus();
+      if (wasOpen && !open && returnFocus) toggle.focus();
     }
 
     toggle.addEventListener('click', function () {
+      /* Fechando pelo próprio botão, o foco já está nele.
+         Safari não foca botão em clique de mouse: sem isto o
+         foco ficaria no body com o menu aberto/fechado. */
       setOpen(!open, false);
+      if (document.activeElement === document.body) toggle.focus();
     });
 
     /* Fecha ao navegar por um link do painel. */
@@ -145,7 +228,7 @@
     document.addEventListener('click', function (event) {
       if (!open) return;
       if (nav.contains(event.target) || toggle.contains(event.target)) return;
-      setOpen(false, false);
+      setOpen(false, nav.contains(document.activeElement));
     });
 
     document.addEventListener('keydown', function (event) {
@@ -170,18 +253,119 @@
       }
     });
 
-    /* Ao voltar para largura de desktop, o painel mobile não faz sentido. */
+    /* Cruzar o breakpoint com foco num elemento que vai sumir
+       (toggle no desktop, links no mobile fechado) largaria o
+       foco no body — move para o equivalente visível, como na
+       landing. Foco dentro do painel ao ir p/ desktop fica:
+       lá ele continua visível. */
     if (window.matchMedia) {
       var desktop = window.matchMedia('(min-width: 1024px)');
       var onChange = function (e) {
-        if (e.matches && open) setOpen(false, false);
+        if (e.matches) {
+          var firstLink = $$('a[href]', nav)[0] || null;
+          if (open) {
+            setOpen(false, false);
+            if (document.activeElement === toggle && firstLink) {
+              firstLink.focus();
+            }
+          } else if (document.activeElement === toggle && firstLink) {
+            firstLink.focus();
+          }
+        } else if (!open && nav.contains(document.activeElement)) {
+          toggle.focus();
+        }
       };
       if (desktop.addEventListener) desktop.addEventListener('change', onChange);
       else if (desktop.addListener) desktop.addListener(onChange);
     }
   }
 
+  /* ---------- destaque <mark> sem quebrar HTML/acentos ----------
+     Reconstrói o conteúdo do elemento só com nós de texto e <mark>
+     criados via DOM (nunca innerHTML com texto do usuário/página).
+     O casamento é por prefixo de palavra sobre a forma normalizada,
+     mas o destaque cobre os caracteres ORIGINAIS (com acento): um
+     mapa índice-normalizado → índice-original faz a tradução. */
+
+  function normalizedWithMap(text) {
+    var normalized = '';
+    var map = []; /* map[i] = índice no texto original do caractere i */
+    for (var i = 0; i < text.length; i++) {
+      var folded = text[i]
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+      for (var j = 0; j < folded.length; j++) {
+        var ch = folded[j];
+        normalized += /[a-z0-9]/.test(ch) ? ch : ' ';
+        map.push(i);
+      }
+    }
+    return { text: normalized, map: map };
+  }
+
+  /* Intervalos [início, fim) do texto original a destacar. */
+  function highlightRanges(text, queryTokens) {
+    var folded = normalizedWithMap(text);
+    var ranges = [];
+    var wordRe = /[a-z0-9]+/g;
+    var match;
+    while ((match = wordRe.exec(folded.text)) !== null) {
+      var word = match[0];
+      for (var t = 0; t < queryTokens.length; t++) {
+        var token = queryTokens[t];
+        if (word.indexOf(token) === 0) {
+          var start = folded.map[match.index];
+          var end = folded.map[match.index + token.length - 1] + 1;
+          ranges.push([start, end]);
+          break;
+        }
+      }
+    }
+    return ranges;
+  }
+
+  function renderHighlight(field, queryTokens) {
+    var key = queryTokens.join(' ');
+    if (field.highlightKey === key) return; /* já está assim */
+    field.highlightKey = key;
+    var el = field.el;
+    var text = field.text;
+    if (!queryTokens.length) {
+      el.textContent = text; /* restaura o texto original, sem <mark> */
+      return;
+    }
+    var ranges = highlightRanges(text, queryTokens);
+    if (!ranges.length) {
+      el.textContent = text;
+      return;
+    }
+    var fragment = document.createDocumentFragment();
+    var cursor = 0;
+    ranges.forEach(function (range) {
+      if (range[0] > cursor) {
+        fragment.appendChild(
+          document.createTextNode(text.slice(cursor, range[0]))
+        );
+      }
+      var mark = document.createElement('mark');
+      mark.textContent = text.slice(range[0], range[1]);
+      fragment.appendChild(mark);
+      cursor = range[1];
+    });
+    if (cursor < text.length) {
+      fragment.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+    el.textContent = '';
+    el.appendChild(fragment);
+  }
+
   /* ---------- busca + filtros de área ---------- */
+
+  /* Pesos do ranking: título > caminho > descrição = sinônimo.
+     Casamento exato de token soma 0,5 — nunca o bastante para um campo
+     inferior passar um prefixo do campo superior. */
+  var FIELD_WEIGHTS = { title: 3, path: 2, desc: 1, synonyms: 1 };
 
   function initCatalog() {
     var input = $(
@@ -195,6 +379,7 @@
       '[data-results-count], #results-count, .results-count[aria-live], .portal-count[aria-live]'
     );
     var emptyEl = $('[data-empty-state], #empty-state, .empty-state');
+    var toolsEl = $('.portal-tools');
     var clearAllBtns = $$('[data-clear-search], [data-clear-filters]');
     var clearInputBtns = $$('[data-clear-input], [data-search-clear], .search-clear');
 
@@ -214,22 +399,70 @@
       return true;
     });
 
-    /* Índice leve, montado uma vez: categoria, texto pesquisável já
-       normalizado (data-search + texto visível do card) e seção dona. */
-    var entries = cards.map(function (card) {
+    /* Índice leve, montado uma vez. O haystack é SÓ título + descrição
+       + caminho + sinônimos: os sinônimos são os tokens do data-search
+       que não aparecem nos três campos visíveis (inclui o rótulo da
+       área). Número do card, "Abrir arquivo" e o "GitHub" do link
+       ficam de fora de propósito. */
+    var entries = cards.map(function (card, index) {
       var section = card.closest
         ? card.closest('[data-module-section], .area-section, section')
         : null;
+
+      function field(name, selector) {
+        var el = $(selector, card);
+        if (!el) return null;
+        return {
+          name: name,
+          el: el,
+          text: el.textContent.trim(),
+          tokens: tokensOf(el.textContent),
+          weight: FIELD_WEIGHTS[name],
+          highlightKey: ''
+        };
+      }
+
+      var fields = [
+        field('title', '.module-card__title, h3'),
+        field('path', '.module-card__path, code'),
+        field('desc', '.module-card__desc, p')
+      ].filter(Boolean);
+
+      var known = {};
+      fields.forEach(function (f) {
+        f.tokens.forEach(function (token) {
+          known[token] = true;
+        });
+      });
+      var synonyms = tokensOf(card.getAttribute('data-search') || '').filter(
+        function (token) {
+          return !known[token];
+        }
+      );
+      if (synonyms.length) {
+        fields.push({
+          name: 'synonyms',
+          el: null, /* sinônimo não tem onde destacar */
+          text: '',
+          tokens: synonyms,
+          weight: FIELD_WEIGHTS.synonyms,
+          highlightKey: ''
+        });
+      }
+
       return {
         card: card,
         section: section,
+        grid: card.parentNode,
+        index: index,
         category:
           card.getAttribute('data-category') ||
           (section && (section.getAttribute('data-category') || section.id)) ||
           '',
-        haystack: normalize(
-          (card.getAttribute('data-search') || '') + ' ' + card.textContent
-        )
+        fields: fields,
+        score: 0,
+        visible: true,
+        wasVisible: true
       };
     });
 
@@ -243,8 +476,8 @@
     });
     var totalAreas = Object.keys(areaSet).length || sections.length;
 
-    /* Estado inicial: chip já marcado no HTML (ou "Todas"); busca pode vir
-       preenchida de um retorno de página (bfcache/autofill). */
+    /* Estado inicial: chip já marcado no HTML (ou "Todas"); a URL
+       (?q=&area=) tem prioridade sobre o HTML e sobre autofill. */
     var activeCategory = 'all';
     chips.forEach(function (chip) {
       if (chip.getAttribute('aria-pressed') === 'true') {
@@ -252,8 +485,45 @@
       }
     });
 
+    (function readUrlState() {
+      var params;
+      try {
+        params = new URLSearchParams(window.location.search);
+      } catch (err) {
+        return;
+      }
+      var area = params.get('area');
+      if (area && (area === 'all' || areaSet[area])) {
+        activeCategory = area;
+      }
+      var q = params.get('q');
+      if (q && input) input.value = q.slice(0, 120);
+    })();
+
     function currentTerm() {
       return input ? input.value.trim() : '';
+    }
+
+    /* Espelha o estado na URL sem criar entrada no histórico (digitar
+       não pode encher o botão Voltar). Parâmetros alheios e o #hash
+       são preservados; q/area vazios somem da URL. */
+    function syncUrl(term) {
+      try {
+        var url = new URL(window.location.href);
+        if (term) url.searchParams.set('q', term);
+        else url.searchParams.delete('q');
+        if (activeCategory !== 'all') {
+          url.searchParams.set('area', activeCategory);
+        } else {
+          url.searchParams.delete('area');
+        }
+        if (url.href !== window.location.href) {
+          window.history.replaceState(null, '', url.href);
+        }
+      } catch (err) {
+        /* file:// ou navegador restritivo: filtrar continua funcionando
+           sem a URL — nunca quebrar a busca por causa dela. */
+      }
     }
 
     function syncChips() {
@@ -262,40 +532,6 @@
           (chip.getAttribute('data-filter-category') || 'all') === activeCategory;
         chip.setAttribute('aria-pressed', String(isActive));
       });
-    }
-
-    function countText(visible, term) {
-      var filtering = term !== '' || activeCategory !== 'all';
-      if (!filtering) {
-        /* COPY B2, estado inicial: "60 módulos · 10 áreas" */
-        return (
-          entries.length +
-          (entries.length === 1 ? ' módulo' : ' módulos') +
-          ' · ' +
-          totalAreas +
-          (totalAreas === 1 ? ' área' : ' áreas')
-        );
-      }
-      if (term !== '') {
-        /* COPY B2: "{N} resultado(s) para “{termo}”" (+ área, se houver) */
-        var text =
-          visible +
-          (visible === 1 ? ' resultado' : ' resultados') +
-          ' para \u201C' +
-          term +
-          '\u201D';
-        if (activeCategory !== 'all') {
-          text += ' em ' + chipLabel(activeChip(), activeCategory);
-        }
-        return text;
-      }
-      /* COPY B2, só filtro: "{N} módulos em {área}" */
-      return (
-        visible +
-        (visible === 1 ? ' módulo' : ' módulos') +
-        ' em ' +
-        chipLabel(activeChip(), activeCategory)
-      );
     }
 
     function activeChip() {
@@ -310,34 +546,184 @@
       return null;
     }
 
+    /* A contagem é role=status: anuncia só o número de resultados,
+       sem ecoar o termo digitado (o leitor de tela já sabe o que a
+       pessoa escreveu; repetir a cada tecla é ruído). */
+    function countText(visible, term) {
+      if (term !== '') {
+        return visible + (visible === 1 ? ' resultado' : ' resultados');
+      }
+      if (activeCategory !== 'all') {
+        /* COPY B2, só filtro: "{N} módulos em {área}" */
+        return (
+          visible +
+          (visible === 1 ? ' módulo' : ' módulos') +
+          ' em ' +
+          chipLabel(activeChip(), activeCategory)
+        );
+      }
+      /* COPY B2, estado inicial: "60 módulos · 10 áreas" */
+      return (
+        entries.length +
+        (entries.length === 1 ? ' módulo' : ' módulos') +
+        ' · ' +
+        totalAreas +
+        (totalAreas === 1 ? ' área' : ' áreas')
+      );
+    }
+
+    /* Pontuação de um card para os tokens buscados; -1 = não casa.
+       Cada token precisa ser PREFIXO de algum token de algum campo
+       ("core" casa "core"/"coretool", nunca "score"). Vale o melhor
+       campo de cada token. */
+    function scoreEntry(entry, queryTokens) {
+      var total = 0;
+      for (var t = 0; t < queryTokens.length; t++) {
+        var token = queryTokens[t];
+        var best = -1;
+        for (var f = 0; f < entry.fields.length; f++) {
+          var field = entry.fields[f];
+          for (var i = 0; i < field.tokens.length; i++) {
+            var candidate = field.tokens[i];
+            if (candidate.indexOf(token) === 0) {
+              var value = field.weight + (candidate === token ? 0.5 : 0);
+              if (value > best) best = value;
+            }
+          }
+        }
+        if (best < 0) return -1;
+        total += best;
+      }
+      return total;
+    }
+
+    /* Reordena os cards dentro da grade de cada área: com busca, por
+       pontuação (desempate pela ordem original); sem busca, volta à
+       ordem original. Só mexe no DOM se a ordem realmente muda, e
+       nunca move a grade que contém o foco (mover nó focado pode
+       derrubar o foco no celular). */
+    function reorderGrids(hasQuery) {
+      var byGrid = new Map();
+      entries.forEach(function (entry) {
+        if (!byGrid.has(entry.grid)) byGrid.set(entry.grid, []);
+        byGrid.get(entry.grid).push(entry);
+      });
+      byGrid.forEach(function (group, grid) {
+        if (!grid) return;
+        var desired = group.slice().sort(function (a, b) {
+          if (hasQuery && b.score !== a.score) return b.score - a.score;
+          return a.index - b.index;
+        });
+        var current = Array.prototype.slice.call(grid.children);
+        var unchanged = desired.every(function (entry, i) {
+          return current[i] === entry.card;
+        });
+        if (unchanged) return;
+        if (
+          document.activeElement &&
+          document.activeElement !== document.body &&
+          grid.contains(document.activeElement)
+        ) {
+          return;
+        }
+        desired.forEach(function (entry) {
+          grid.appendChild(entry.card);
+        });
+      });
+    }
+
+    /* Âncora de rolagem: antes de filtrar, guarda os primeiros cards
+       visíveis na tela; depois, desloca a rolagem para o primeiro que
+       sobreviveu voltar à mesma posição — filtrar no meio da página
+       não joga a pessoa para outro lugar. */
+    var entryByCard = new Map();
+    entries.forEach(function (entry) {
+      entryByCard.set(entry.card, entry);
+    });
+
+    function captureAnchor() {
+      if (window.scrollY <= 0) return null;
+      var threshold = 0;
+      if (toolsEl) {
+        threshold = Math.max(0, toolsEl.getBoundingClientRect().bottom);
+      }
+      /* Ordem visual = ordem no DOM (o ranking pode ter reordenado as
+         grades), não a ordem original do índice. */
+      var candidates = [];
+      var gridsSeen = [];
+      for (var g = 0; g < entries.length && candidates.length < 5; g++) {
+        var grid = entries[g].grid;
+        if (!grid || gridsSeen.indexOf(grid) !== -1) continue;
+        gridsSeen.push(grid);
+        var children = grid.children;
+        for (var i = 0; i < children.length && candidates.length < 5; i++) {
+          var entry = entryByCard.get(children[i]);
+          if (!entry || !entry.wasVisible) continue;
+          var rect = entry.card.getBoundingClientRect();
+          if (rect.top >= window.innerHeight) break; /* resto está abaixo */
+          if (rect.bottom > threshold) {
+            candidates.push({ entry: entry, top: rect.top });
+          }
+        }
+      }
+      return candidates.length ? candidates : null;
+    }
+
+    function restoreAnchor(candidates) {
+      if (!candidates) return;
+      for (var i = 0; i < candidates.length; i++) {
+        var candidate = candidates[i];
+        if (!candidate.entry.visible) continue;
+        var delta =
+          candidate.entry.card.getBoundingClientRect().top - candidate.top;
+        if (Math.abs(delta) > 1) {
+          /* Instantâneo: o CSS tem scroll-behavior:smooth, e uma
+             rolagem animada aqui brigaria com a digitação. */
+          var root = document.documentElement;
+          var previous = root.style.scrollBehavior;
+          root.style.scrollBehavior = 'auto';
+          window.scrollBy(0, delta);
+          root.style.scrollBehavior = previous;
+        }
+        return;
+      }
+    }
+
     var firstApply = true;
-    var reducedMotion = !!(
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
+    var fadeTimer = null;
 
     function apply() {
       var term = currentTerm();
-      var tokens = normalize(term).split(' ').filter(Boolean);
+      var queryTokens = tokensOf(term);
+      var anchor = firstApply ? null : captureAnchor();
       var visible = 0;
       var sectionHasVisible = new Map();
+      var entered = [];
 
-      var shown = [];
       entries.forEach(function (entry) {
         var matchesArea =
           activeCategory === 'all' || entry.category === activeCategory;
-        var matchesSearch = tokens.every(function (token) {
-          return entry.haystack.indexOf(token) !== -1;
-        });
-        var visibleCard = matchesArea && matchesSearch;
-        if (visibleCard) {
+        entry.score = queryTokens.length
+          ? scoreEntry(entry, queryTokens)
+          : 0;
+        entry.visible = matchesArea && entry.score >= 0;
+        if (entry.visible) {
           visible++;
-          shown.push(entry.card);
-          show(entry.card);
           if (entry.section) sectionHasVisible.set(entry.section, true);
+          if (!entry.wasVisible) entered.push(entry.card);
+        }
+      });
+
+      reorderGrids(queryTokens.length > 0);
+
+      entries.forEach(function (entry) {
+        if (entry.visible) {
+          show(entry.card);
         } else {
+          entry.card.classList.remove('is-filter-fading');
           hide(entry.card);
         }
+        entry.wasVisible = entry.visible;
       });
 
       /* Seção de área sem nenhum card visível some inteira (cabeçalho junto). */
@@ -346,15 +732,30 @@
         else hide(section);
       });
 
-      /* Fade curto (180ms, só opacidade) nos cards que ficam/aparecem,
-         para a troca de filtro ser percebida sem deslocar o layout.
+      /* Destaque só nos cards visíveis; sem busca, restaura quem tinha
+         <mark> (inclusive os escondidos pelo filtro de área). */
+      entries.forEach(function (entry) {
+        if (!entry.visible && queryTokens.length) return;
+        entry.fields.forEach(function (field) {
+          if (field.el) renderHighlight(field, queryTokens);
+        });
+      });
+
+      /* Fade curto (180ms, só opacidade) SÓ nos cards que entraram
+         agora — quem já estava visível não pisca. Card que sai de
+         display:none recomeça a animação ao ganhar a classe, então
+         nada de forçar reflow por card (void offsetWidth em loop).
          Não roda na carga inicial nem com reduced-motion. */
-      if (!firstApply && !reducedMotion) {
-        shown.forEach(function (card) {
-          card.classList.remove('is-filter-fading');
-          void card.offsetWidth; /* reinicia a animação */
+      if (!firstApply && !prefersReducedMotion() && entered.length) {
+        entered.forEach(function (card) {
           card.classList.add('is-filter-fading');
         });
+        window.clearTimeout(fadeTimer);
+        fadeTimer = window.setTimeout(function () {
+          entered.forEach(function (card) {
+            card.classList.remove('is-filter-fading');
+          });
+        }, 220);
       }
       firstApply = false;
 
@@ -372,11 +773,13 @@
       });
       var filtering = term !== '' || activeCategory !== 'all';
       clearAllBtns.forEach(function (btn) {
-        var inEmpty =
-          emptyEl && emptyEl.contains(btn);
+        var inEmpty = emptyEl && emptyEl.contains(btn);
         if (inEmpty || filtering) show(btn);
         else hide(btn);
       });
+
+      syncUrl(term);
+      restoreAnchor(anchor);
     }
 
     function clearSearch(refocus) {
@@ -394,10 +797,18 @@
       if (refocus && input) input.focus();
     }
 
-    /* Chips: seleção única ("Todas" = sem filtro de área). */
+    /* Chips: seleção única com aria-pressed. Clicar no chip de área já
+       ativo limpa o filtro (volta para "Todas"); clicar em "Todas" já
+       ativa não faz nada. */
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
-        activeCategory = chip.getAttribute('data-filter-category') || 'all';
+        var category = chip.getAttribute('data-filter-category') || 'all';
+        if (category === activeCategory) {
+          if (category === 'all') return;
+          activeCategory = 'all';
+        } else {
+          activeCategory = category;
+        }
         syncChips();
         apply();
       });
@@ -492,11 +903,7 @@
   function initReveal() {
     var heads = $$('.area-head');
     if (!heads.length) return;
-    var reduced = !!(
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-    if (reduced || !('IntersectionObserver' in window)) {
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
       heads.forEach(function (head) {
         head.classList.add('is-revealed');
       });
@@ -518,74 +925,13 @@
     });
   }
 
-  /* ---------- copiar comando (bloco de código, se existir) ---------- */
-
-  function initCopy() {
-    $$('[data-copy]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var value = btn.getAttribute('data-copy') || '';
-        /* data-copy pode ser um seletor para o elemento com o texto. */
-        if (value.charAt(0) === '#' || value.charAt(0) === '.') {
-          var source = $(value);
-          if (source) value = source.textContent.trim();
-        }
-        if (!value) return;
-
-        var feedback = $('[data-copy-feedback]');
-        var original = btn.textContent;
-
-        function done() {
-          if (feedback) feedback.textContent = 'Copiado';
-          if (/copiar/i.test(original)) btn.textContent = 'Copiado';
-          window.setTimeout(function () {
-            if (feedback) feedback.textContent = '';
-            btn.textContent = original;
-          }, 2000);
-        }
-
-        function fallback() {
-          var area = document.createElement('textarea');
-          area.value = value;
-          area.setAttribute('readonly', '');
-          area.style.position = 'fixed';
-          area.style.opacity = '0';
-          document.body.appendChild(area);
-          area.select();
-          try {
-            document.execCommand('copy');
-            done();
-          } catch (err) {
-            /* Sem permissão de clipboard: o código continua selecionável. */
-          }
-          document.body.removeChild(area);
-        }
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(value).then(done, fallback);
-        } else {
-          fallback();
-        }
-      });
-    });
-  }
-
-  /* ---------- ano do rodapé (se existir) ---------- */
-
-  function initYear() {
-    var year = String(new Date().getFullYear());
-    $$('[data-year], #year').forEach(function (el) {
-      el.textContent = year;
-    });
-  }
-
   /* ---------- arranque ---------- */
 
   function init() {
-    initReveal();
+    initMeasure();
     initMenu();
     initCatalog();
-    initCopy();
-    initYear();
+    initReveal();
   }
 
   if (document.readyState === 'loading') {

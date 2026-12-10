@@ -3,38 +3,50 @@
    Conceito: "Prancheta de engenharia" (DESIGN.md).
    Papel pautado, tinta grafite-azulada, anotações em mono nas
    margens, numeração de prancha e diagrama de roteamento.
-   Arquivo único de CSS (extras.css aposentado). Sem framework.
+   Arquivo único de CSS. Sem framework.
    Mobile-first (base 360px, testável a 320px).
    Signal restrito a eyebrow, itálico de título e numeração.
    ============================================================ */
+
+/* Fallbacks locais dimensionados p/ aproximar a fonte web e reduzir
+   CLS na troca (display=swap): Georgia é mais larga/alta que a
+   Fraunces no mesmo corpo, Arial idem vs. Archivo — daí <100%. */
+@font-face{font-family:"Fraunces Fallback";src:local("Georgia"),local("Times New Roman");size-adjust:94%}
+@font-face{font-family:"Archivo Fallback";src:local("Arial"),local("Helvetica Neue"),local("Roboto");size-adjust:97%}
 
 /* ---------- 1. Tokens (DESIGN.md §11) ---------- */
 :root{
   color-scheme:light;
   --paper:#F7F5EF; --surface:#FFFEFA; --surface-2:#ECE8DC; --band:#F1EEE3;
   --ink:#17202B; --ink-2:#3E4A5A; --muted:#556274;
-  --accent:#1E40D8; --accent-deep:#17339E; --signal:#A9340D; --signal-deep:#8F2C0A;
+  --accent:#1E40D8; --accent-deep:#17339E; --signal:#A9340D;
   --line:#D9D3C3; --line-strong:#8A8474; --success:#166534; --error:#B42318;
   --code-bg:#14202E; --code-text:#F2F5F7; --code-amber:#FFC46B;
   --code-green:#8FE3B0; --code-blue:#A8C7FA; --on-ink:#F7F5EF;
-  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
-  --font-body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* Sobre ink: cobalto e signal clareados p/ AA (9,99:1 e 9,66:1) */
+  --on-ink-blue:#B9C8FF; --on-ink-signal:#FFB59D;
+  --font-display:"Fraunces","Fraunces Fallback",Georgia,"Times New Roman",serif;
+  --font-body:"Archivo","Archivo Fallback",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s8:2rem;
-  --s10:2.5rem;--s12:3rem;--s16:4rem;--s20:5rem;--s24:6rem;--s28:7rem;
+  --s10:2.5rem;--s12:3rem;
   --r-sm:8px;--r-md:14px;--r-lg:20px;--r-pill:999px;
   --shadow-card:0 1px 2px rgba(23,32,43,.06);
   --shadow-hover:0 12px 28px -12px rgba(23,32,43,.22);
   --shadow-panel:8px 8px 0 var(--surface-2),0 24px 48px -24px rgba(23,32,43,.28);
-  --ease:cubic-bezier(.22,1,.36,1); --dur:160ms; --header-h:64px;
+  --ease:cubic-bezier(.22,1,.36,1); --header-h:64px;
+  /* Sistema fechado de durações: 160 estado (hover/cor/botão),
+     200 ícone/abertura curta (menu, FAQ), 480 reveal. Nada fora. */
+  --dur:160ms; --dur-icon:200ms; --dur-reveal:480ms;
 
-  /* Pauta do papel: .045 na página, mais presente (.07) no hero */
+  /* Pauta do papel: .045 na página, mais presente (.09) no hero —
+     linha a 1,19:1 do papel; texto muted sobre a linha segue AA */
   --pauta:
     linear-gradient(rgba(23,32,43,.045) 1px,transparent 1px),
     linear-gradient(90deg,rgba(23,32,43,.045) 1px,transparent 1px);
   --pauta-hero:
-    linear-gradient(rgba(23,32,43,.07) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(23,32,43,.07) 1px,transparent 1px);
+    linear-gradient(rgba(23,32,43,.09) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(23,32,43,.09) 1px,transparent 1px);
   --pontos-escuros:radial-gradient(rgba(247,245,239,.07) 1px,transparent 1.5px);
 }
 
@@ -43,7 +55,8 @@
 *{margin:0}
 html{
   scroll-behavior:smooth;
-  scroll-padding-top:88px;
+  /* Âncora sob o header sticky: altura medida por JS + respiro */
+  scroll-padding-top:calc(var(--header-h) + 24px);
   -webkit-text-size-adjust:100%;
 }
 body{
@@ -59,9 +72,17 @@ body{
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
 }
+p{text-wrap:pretty} /* evita órfã de 1 palavra na última linha */
+@media (max-width:480px){
+  /* 320px: hifeniza (lang=pt-BR) em vez de buracos/estouro */
+  p,li{hyphens:auto}
+}
 img,svg,video,canvas{max-width:100%;height:auto;display:block}
 svg{flex:none}
 a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+/* Visitado na paleta (sem isto cai no roxo padrão — ilegível
+   sobre o ink do rodapé); hover depois continua vencendo */
+a:visited{color:var(--accent-deep)}
 a:hover{color:var(--accent-deep)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 ul,ol{padding:0;list-style:none}
@@ -90,6 +111,7 @@ main[tabindex="-1"]:focus{outline:none} /* alvo do skip-link, não interativo */
   background:var(--ink);color:var(--on-ink);border-radius:var(--r-sm);
   font-weight:600;font-size:15px;text-decoration:none;
   transform:translateY(-300%);
+  transition:transform var(--dur) ease-out;
 }
 .skip-link:focus-visible{transform:none;color:var(--on-ink)}
 
@@ -98,15 +120,18 @@ main[tabindex="-1"]:focus{outline:none} /* alvo do skip-link, não interativo */
 @media (min-width:768px){.container{width:min(1200px,100% - 64px)}}
 @media (min-width:1200px){.container{width:min(1200px,100% - 96px)}}
 
-.section{padding-block:72px;border-top:1px solid var(--line)}
+.section{padding-block:clamp(4.5rem,3rem + 5vw,7rem); /* 72→112 fluido, sem salto em 1024 */border-top:1px solid var(--line)}
 /* Banda alterna a cada DUAS seções (não zebra): papel, papel,
-   banda, banda, papel, papel, banda — classes no HTML. */
+   banda, banda, papel, papel, banda — classes no HTML. Onde duas
+   bandas se encostam (Roteador × Instalação), divisória forte em
+   tinta separa uma da outra, já que o fundo é o mesmo. */
+.section--band + .section--band{border-top:2px solid var(--ink)}
 .section--band{
   background-color:var(--band);
   background-image:var(--pauta);
   background-size:28px 28px;
 }
-.section-head{margin-bottom:40px;max-width:760px;position:relative}
+.section-head{margin-bottom:clamp(var(--s10),2rem + 2vw,3.5rem); /* 40→56 */max-width:760px;position:relative}
 .section-head .lead{margin-top:var(--s4)}
 .section p{max-width:68ch}
 .note-small{font-size:15px;line-height:1.55;color:var(--ink-2)}
@@ -115,7 +140,7 @@ main[tabindex="-1"]:focus{outline:none} /* alvo do skip-link, não interativo */
 .rail-label{
   font-family:var(--font-mono);font-size:12px;font-weight:500;line-height:1.4;
   letter-spacing:.14em;text-transform:uppercase;color:var(--signal);
-  display:block;margin-bottom:var(--s3);
+  display:block;margin-bottom:var(--s3); /* eyebrow→título: s3 em toda a página */
 }
 .rail-note{font-size:15px;line-height:1.6;color:var(--ink-2);max-width:34ch}
 
@@ -128,19 +153,23 @@ h1,h2{
   color:var(--ink);
   text-wrap:balance;
 }
-h1{font-size:42px;line-height:1.04}
-h2{font-size:32px;line-height:1.08}
+/* Fluido: 320px=42/32, tablet ~57/42, teto 72/48 perto de 1200px */
+h1{font-size:clamp(2.625rem,1.95rem + 3.4vw,4.5rem);line-height:1.04}
+h2{font-size:clamp(2rem,1.55rem + 2.25vw,3rem);line-height:1.08}
+/* H3: só 2 degraus — 18px (compacto/mobile) e 20px (padrão ≥1024) */
 h3{font-size:18px;line-height:1.25;font-weight:700;color:var(--ink)}
-/* Itálico signal: hero + no máximo 3 dos 7 H2 de seção (+ CTA claro) */
+/* Itálico signal: hero + no máximo 3 dos 7 H2 de seção (+ CTA claro);
+   os demais H2 mantêm o itálico em tinta, sem a classe title-accent */
 h1 em,h2 em{font-style:italic;color:var(--signal)}
-.lead{font-size:18px;line-height:1.55;color:var(--ink-2);max-width:58ch}
+.section-title em:not(.title-accent){color:var(--ink)}
+.lead{font-size:clamp(1.125rem,1.05rem + .35vw,1.25rem); /* 18→20 fluido */line-height:1.55;color:var(--ink-2);max-width:58ch}
 .eyebrow{
   font-family:var(--font-mono);font-size:12px;font-weight:500;line-height:1.4;
   letter-spacing:.14em;text-transform:uppercase;color:var(--signal);
-  display:block;margin-bottom:var(--s4);
+  display:block;margin-bottom:var(--s3); /* = rail-label */
 }
 strong{font-weight:700}
-code{font-family:var(--font-mono);font-size:.92em}
+code{font-family:var(--font-mono);font-size:max(12px,.92em)} /* piso de 12px */
 
 /* ---------- 5. Botões e badges ---------- */
 .btn{
@@ -150,45 +179,71 @@ code{font-family:var(--font-mono);font-size:.92em}
   text-decoration:none;text-align:center;
   border:1.5px solid transparent;
   transition:background-color var(--dur) ease-out,color var(--dur) ease-out,
-    border-color var(--dur) ease-out,transform var(--dur) ease-out;
+    border-color var(--dur) ease-out,transform var(--dur) ease-out,
+    box-shadow var(--dur) ease-out;
+  -webkit-tap-highlight-color:transparent;
 }
 .btn svg{width:18px;height:18px}
 .btn--primary{background:var(--accent);color:#fff}
+.btn--primary:visited{color:#fff}
 .btn--primary:hover{background:var(--accent-deep);color:#fff}
-.btn--primary:active{background:var(--accent-deep)}
-.btn--secondary{background:var(--surface);border-color:var(--ink);color:var(--ink)}
-.btn--secondary:hover{background:var(--ink);color:var(--on-ink)}
-.btn--secondary:active{background:var(--surface-2);color:var(--ink)}
+.btn--primary:active{background:var(--accent-deep);color:#fff}
+/* Secundário de verdade: contorno + tinta accent sobre superfície,
+   sem preenchimento — o primário (sólido) domina ao lado dele */
+.btn--secondary{background:var(--surface);border-color:var(--accent);color:var(--accent-deep)}
+.btn--secondary:visited{color:var(--accent-deep)}
+.btn--secondary:hover{background:rgba(30,64,216,.08);border-color:var(--accent-deep);color:var(--accent-deep)}
+.btn--secondary:active{background:rgba(30,64,216,.16);border-color:var(--accent-deep);color:var(--accent-deep)}
 .btn--ghost{
   background:transparent;color:var(--accent);padding-inline:var(--s2);
   text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;
 }
-.btn--ghost:hover{color:var(--accent-deep);text-decoration-thickness:2px}
+.btn--ghost:visited{color:var(--accent-deep)}
+.btn--ghost:hover{color:var(--accent-deep);background:rgba(30,64,216,.06);text-decoration-thickness:2px}
 .btn--ghost:active{color:var(--accent-deep);background:rgba(30,64,216,.08)}
 .btn--small{min-height:44px;padding:0 18px;font-size:15px}
 .btn--inverted{background:var(--on-ink);color:var(--ink)}
+.btn--inverted:visited{color:var(--ink)}
 .btn--inverted:hover{background:#fff;color:var(--ink)}
 .btn--inverted:active{background:var(--surface-2);color:var(--ink)}
 .btn--ghost-light{
-  color:#B9C8FF;padding-inline:var(--s2);
+  color:var(--on-ink-blue);padding-inline:var(--s2);
   text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;
 }
+.btn--ghost-light:visited{color:var(--on-ink-blue)}
 .btn--ghost-light:hover{color:#fff;text-decoration-thickness:2px}
 .btn--ghost-light:active{color:#fff;background:rgba(247,245,239,.14)}
+.btn:focus-visible{outline-offset:3px}
+/* Desabilitado legível (não é só opacity): superfície neutra + muted AA */
+.btn:disabled,.btn[aria-disabled="true"]{
+  background:var(--surface-2);border-color:var(--line-strong);color:var(--muted);
+  text-decoration:none;cursor:not-allowed;transform:none;box-shadow:none;
+}
+.btn:disabled:hover,.btn[aria-disabled="true"]:hover{
+  background:var(--surface-2);color:var(--muted);transform:none;box-shadow:none;
+}
+/* Sinal único de elevação: subir 1px + --shadow-hover (primário,
+   secundário, invertido; chip de instalação e cards usam a mesma sombra) */
 @media (hover:hover) and (pointer:fine){
-  .btn--primary:hover,.btn--inverted:hover{transform:translateY(-1px)}
-  .btn:active{transform:translateY(0)}
+  .btn--primary:hover,.btn--secondary:hover,.btn--inverted:hover{
+    transform:translateY(-1px);box-shadow:var(--shadow-hover);
+  }
+  .btn:active{transform:translateY(0);box-shadow:none}
 }
 
 .badge{
   display:inline-flex;align-items:center;gap:6px;
-  font-family:var(--font-mono);font-size:11px;font-weight:500;line-height:1.4;
-  letter-spacing:.08em;text-transform:uppercase;
-  padding:4px 10px;border-radius:var(--r-pill);
-  border:1px solid var(--line-strong);color:var(--ink-2);background:transparent;
-  white-space:nowrap;
+  font-family:var(--font-mono);font-size:12px;font-weight:500;line-height:1.4;
+  letter-spacing:.06em;text-transform:uppercase; /* tracking compensa o +1px (nowrap) */
+  padding:5px 11px;border-radius:var(--r-pill);
+  border:1px solid var(--line-strong);color:var(--ink-2);background:var(--surface);
+  box-shadow:var(--shadow-card);white-space:nowrap;
 }
-.badge--accent{color:var(--accent);border-color:var(--accent);background:rgba(30,64,216,.08)}
+.badge svg{width:14px;height:14px}
+.badge--accent{color:var(--accent-deep);border-color:var(--accent);background:rgba(30,64,216,.08)}
+.badge--accent::before{
+  content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;
+}
 
 /* ---------- 6. Header / navegação ---------- */
 .site-header{
@@ -196,8 +251,13 @@ code{font-family:var(--font-mono);font-size:.92em}
   background:rgba(247,245,239,.92);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   border-bottom:1px solid var(--line);
+  box-shadow:0 8px 24px -16px rgba(23,32,43,0);
+  transition:box-shadow var(--dur) var(--ease),border-bottom-color var(--dur) var(--ease);
 }
-.site-header.is-scrolled{box-shadow:0 8px 24px -16px rgba(23,32,43,.35)}
+.site-header.is-scrolled{
+  border-bottom-color:var(--line-strong);
+  box-shadow:0 8px 24px -16px rgba(23,32,43,.35);
+}
 .header-inner{
   min-height:var(--header-h);
   display:flex;align-items:center;gap:var(--s4);
@@ -218,7 +278,7 @@ code{font-family:var(--font-mono);font-size:.92em}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .brand-version{
-  display:block;font-family:var(--font-mono);font-size:11px;
+  display:block;font-family:var(--font-mono);font-size:12px;letter-spacing:-.01em;
   color:var(--muted);white-space:nowrap;
 }
 @media (max-width:639px){
@@ -239,8 +299,10 @@ code{font-family:var(--font-mono);font-size:.92em}
 .nav-link::after{
   content:"";position:absolute;left:14px;right:14px;bottom:6px;height:2px;
   background:var(--accent);transform:scaleX(0);transform-origin:left;
-  transition:transform 200ms ease-out;
+  transition:transform var(--dur-icon) ease-out;
 }
+.brand:visited,.nav-link:visited{color:var(--ink)}
+.footer-brand .brand:visited{color:var(--on-ink)}
 .nav-link:hover{color:var(--ink)}
 .nav-link:active{background:var(--surface-2)}
 .nav-link:hover::after,.nav-link[aria-current]::after{transform:scaleX(1)}
@@ -252,24 +314,44 @@ code{font-family:var(--font-mono);font-size:.92em}
   transition:background-color var(--dur) ease-out;
 }
 .menu-toggle:hover,.menu-toggle:active{background:var(--surface-2)}
-.menu-toggle svg{width:24px;height:24px}
-.menu-toggle .icon-close{display:none}
-.menu-toggle[aria-expanded="true"] .icon-close{display:block}
-.menu-toggle[aria-expanded="true"] .icon-menu{display:none}
+/* Ícones empilhados na mesma célula: troca com fade/rotação,
+   sem display:none matando a transição */
+.menu-toggle svg{
+  grid-area:1/1;width:24px;height:24px;
+  transition:opacity var(--dur-icon) ease-out,transform var(--dur-icon) ease-out,
+    visibility 0s linear var(--dur-icon);
+}
+.menu-toggle .icon-close{opacity:0;visibility:hidden;transform:rotate(-45deg) scale(.8)}
+.menu-toggle[aria-expanded="true"] .icon-close{
+  opacity:1;visibility:visible;transform:none;transition-delay:0s;
+}
+.menu-toggle[aria-expanded="true"] .icon-menu{
+  opacity:0;visibility:hidden;transform:rotate(45deg) scale(.8);
+}
 
 @media (max-width:1023px){
+  /* display:block também fechado — quem esconde é visibility
+     (fora da tabulação e do clique), senão o display:none da base
+     mata a transição de abertura e o fechamento some seco.
+     max-height + rolagem interna: em landscape o menu não passa
+     da tela nem empurra a página (absolute, sem layout shift). */
   .js .site-nav{
+    display:block;
     position:absolute;top:100%;left:0;right:0;
+    max-height:calc(100dvh - var(--header-h));
+    overflow-y:auto;overscroll-behavior:contain;
     background:var(--surface);border-bottom:1px solid var(--line);
     box-shadow:0 16px 32px -16px rgba(23,32,43,.25);
     padding:var(--s2) 20px var(--s4);
     opacity:0;visibility:hidden;transform:translateY(-6px);
-    transition:opacity 220ms var(--ease),transform 220ms var(--ease),
-      visibility 0s linear 220ms;
+    transition:opacity var(--dur-icon) var(--ease),
+      transform var(--dur-icon) var(--ease),
+      visibility 0s linear var(--dur-icon);
   }
   .js .site-nav.is-open{
-    display:block;opacity:1;visibility:visible;transform:none;
-    transition:opacity 220ms var(--ease),transform 220ms var(--ease);
+    opacity:1;visibility:visible;transform:none;
+    transition:opacity var(--dur-icon) var(--ease),
+      transform var(--dur-icon) var(--ease);
   }
   .js .nav-list{flex-direction:column;align-items:stretch}
   .js .nav-link{
@@ -278,7 +360,9 @@ code{font-family:var(--font-mono);font-size:.92em}
   }
   .js .nav-list li:last-child .nav-link{border-bottom:0}
   .js .nav-link::after{display:none}
-  /* Sem JS: nav vira lista horizontal rolável sob a marca */
+  /* Sem JS: header não-sticky (a nav aberta ocuparia a tela toda
+     ao rolar) e nav vira lista horizontal rolável sob a marca */
+  html:not(.js) .site-header{position:static}
   html:not(.js) .header-inner{flex-wrap:wrap}
   html:not(.js) .menu-toggle{display:none}
   html:not(.js) .site-nav{
@@ -287,56 +371,74 @@ code{font-family:var(--font-mono);font-size:.92em}
     padding-block:6px; /* respiro p/ o outline de foco */
   }
   html:not(.js) .site-nav::-webkit-scrollbar{display:none}
-  html:not(.js){scroll-padding-top:144px}
+  html:not(.js){scroll-padding-top:var(--s6)} /* header static: sem compensar altura */
 }
 @media (min-width:768px){.header-cta{display:inline-flex}}
 @media (min-width:1024px){
   .site-nav{display:block}
   .menu-toggle{display:none!important}
-  .header-inner{flex-wrap:wrap}
-  .nav-list{flex-wrap:wrap;justify-content:flex-end}
+  /* Uma linha só: marca + 6 links + CTA, sem quebrar nem encolher */
+  .header-inner{flex-wrap:nowrap}
+  .brand,.site-nav,.header-cta{flex:none}
+  .header-cta{white-space:nowrap}
+  .nav-list{flex-wrap:nowrap;justify-content:flex-end}
 }
 @media (min-width:1024px) and (max-width:1279px){
-  .header-inner{gap:var(--s3)}
-  .nav-link{padding-inline:10px}
-  .nav-link::after{left:10px;right:10px}
+  /* Container de 960px a 1024px: aperta gaps/paddings p/ caber tudo */
+  .header-inner{gap:var(--s2)}
+  .brand{gap:var(--s2)}
+  .brand-name{font-size:16px}
+  .nav-link{padding-inline:8px}
+  .nav-link::after{left:8px;right:8px}
+  .header-cta{padding-inline:14px}
 }
 
 /* ---------- 7. Hero ----------
-   DOM: copy (CTAs) → painel → comando. No mobile o painel vem logo
-   depois dos CTAs e antes do git clone; no desktop o comando volta
-   para a coluna de texto via grid placement. Leitura lógica igual. */
+   DOM: copy (CTAs) → comando → painel. No mobile o git clone vem
+   logo depois dos CTAs (antes do painel, que é alto); no desktop
+   o grid placement põe o painel na coluna direita e o comando sob
+   o texto. Ordem de leitura/tabulação = ordem visual nos dois. */
 .hero{
-  padding-top:56px;padding-bottom:48px;position:relative;
+  padding-top:36px;padding-bottom:48px;position:relative; /* mobile: CTA cedo; ≥640 volta o clamp */
   background-image:var(--pauta-hero);background-size:28px 28px;
 }
 .hero-grid{
-  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s10);
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s6);
   align-items:start;
 }
 .hero-copy{min-width:0}
 .hero h1{max-width:14ch}
-.hero .lead{margin-top:var(--s5)}
-.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s8)}
+.hero .lead{margin-top:var(--s4)} /* título→lead: s4 (= section-head/CTA) */
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s6)}
 .hero-actions .btn--primary{flex:1 1 100%} /* uma ação primária dominante */
-.hero-actions .btn--ghost{flex:0 1 auto;min-height:52px}
+.hero-actions .btn--secondary{flex:1 1 100%;min-height:52px} /* = primário no mobile */
 .hero-proof{
-  margin-top:var(--s5);font-family:var(--font-mono);font-size:13px;
+  margin-top:var(--s4);font-family:var(--font-mono);font-size:13px;
   line-height:1.6;color:var(--muted);
 }
 .hero-install{min-width:0}
 .hero-install .note-small{margin-top:var(--s3)}
 
-/* Canvas: faixa exposta em L de 56px (mobile) / 72px (desktop) à
-   direita e abaixo do painel opaco — nós, trilhas e pulso vivem
-   só nessa faixa (scene.js lê a caixa do painel). */
-.hero-visual{position:relative;min-width:0;padding-right:56px}
+/* Canvas: faixa exposta em L de 32px (mobile) / 56px (≥640) /
+   72px (desktop) à direita e abaixo do painel opaco — nós,
+   trilhas e pulso vivem só nessa faixa (scene.js lê a caixa do
+   painel e deriva a geometria, então a faixa menor só aproxima
+   os nós da borda). A 320px o painel fica com 248px dos 280px
+   do container, em vez de 224px. */
+.hero-visual{position:relative;min-width:0;padding-right:32px}
 .hero-canvas{
-  position:absolute;inset:28px 0 56px 28px; /* fundo do canvas logo acima da legenda */
+  /* Fundo do canvas 16px abaixo do painel: o inset inferior desconta
+     a legenda (~3 linhas no mobile estreito, ~2 a partir de 480px)
+     para o desenho não passar por trás do texto dela. */
+  position:absolute;inset:16px 0 70px 16px;
   z-index:0;pointer-events:none;
 }
 .router-figure{margin:0;position:relative;z-index:1}
-.diagram-caption{margin-top:72px;font-size:15px;color:var(--ink-2);max-width:52ch}
+.diagram-caption{
+  margin-top:var(--s4);margin-right:-32px; /* 16px do painel, alinhada à grade */
+  font-size:15px;line-height:1.55;color:var(--ink-2);max-width:52ch;
+}
+@media (min-width:480px){.hero-canvas{inset-bottom:48px}}
 
 /* ---------- 8. Painel do roteador (diagrama em HTML/CSS) ---------- */
 .router-panel{
@@ -373,8 +475,9 @@ code{font-family:var(--font-mono);font-size:.92em}
 .router-arrow{
   width:20px;height:32px;justify-self:center;color:var(--ink-2);
 }
-/* Módulos do painel: empilhados (também >1280); 3 colunas só no
-   tablet, quando o painel ocupa a largura inteira. */
+/* Módulos do painel: empilhados no mobile e no desktop estreito;
+   3 colunas no tablet (painel em largura inteira) e a partir de
+   1280px, quando o hero vira 6/6 e o painel ganha largura. */
 .router-modules{display:grid;gap:var(--s3)}
 .router-footer{
   margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line);
@@ -382,21 +485,26 @@ code{font-family:var(--font-mono);font-size:.92em}
 }
 
 /* ---------- 9. Faixa de fatos ---------- */
-.facts{border-block:1px solid var(--line);padding-block:24px}
+.facts{border-block:1px solid var(--line)}
+/* Mobile 2×2 com divisórias (vertical entre colunas, horizontal
+   entre linhas); respiro vem do padding, não do gap. A 320px cada
+   célula tem 140px: "129/129" a 32px nowrap cabe nos 124px úteis. */
 .facts-list{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:var(--s6) var(--s5);
 }
-.fact{min-width:0}
+.fact{min-width:0;padding:var(--s5) var(--s4)}
+.fact:nth-child(odd){padding-left:0}
+.fact:nth-child(even){padding-right:0;border-left:1px solid var(--line)}
+.fact:nth-child(n+3){border-top:1px solid var(--line)}
 .fact-number{
   display:block;font-family:var(--font-display);font-weight:600;
-  font-optical-sizing:auto;
-  font-size:36px;line-height:1;color:var(--ink);letter-spacing:-.01em;
+  font-optical-sizing:auto;white-space:nowrap;
+  font-size:clamp(2rem,1.66rem + 1.7vw,2.75rem);line-height:1;color:var(--ink);letter-spacing:-.01em; /* 32 a 320px → 44 no desktop */
 }
 .fact-label{
   display:block;margin-top:var(--s2);
   font-family:var(--font-mono);font-size:12px;font-weight:500;line-height:1.5;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
 }
 
 /* ---------- 10. Passos (como funciona) ---------- */
@@ -406,46 +514,54 @@ code{font-family:var(--font-mono);font-size:.92em}
   display:block;font-family:var(--font-display);font-weight:600;
   font-size:28px;line-height:1;color:var(--signal);margin-bottom:var(--s3);
 }
-.step-title{font-size:17px;margin-bottom:var(--s2)}
+.step-title{margin-bottom:var(--s2)} /* herda degrau do h3 */
 .step-text{font-size:15px;line-height:1.6;color:var(--ink-2)}
 
 /* ---------- 11. Módulos: lista-catálogo ---------- */
 .module-list{border-bottom:1px solid var(--line)}
-/* Mobile: 32px 1fr 20px, ícone oculto — ~40px de volta ao texto */
+/* Mobile compacto: número + ícone 20px + corpo + seta; alvo ≥56px */
 .module-row{
-  display:grid;align-items:center;column-gap:12px;row-gap:var(--s1);
-  grid-template-columns:32px minmax(0,1fr) 20px;
-  grid-template-areas:"num corpo seta" "num caminho seta";
-  padding:20px 4px;min-height:64px;
+  display:grid;align-items:center;column-gap:8px;row-gap:2px;
+  grid-template-columns:24px 20px minmax(0,1fr) 20px;
+  grid-template-areas:"num icone corpo seta" "num icone caminho seta";
+  padding:14px 4px;min-height:56px;
   border-top:1px solid var(--line);
   text-decoration:none;color:var(--ink);
-  transition:background-color var(--dur) ease-out;
+  transition:background-color var(--dur) ease-out,box-shadow var(--dur) ease-out;
 }
 .module-number{
   grid-area:num;font-family:var(--font-mono);font-size:14px;font-weight:500;
-  color:var(--signal);
+  color:var(--signal);transition:color var(--dur) ease-out;
 }
-.module-icon{display:none}
+.module-icon{grid-area:icone;display:block;width:20px;height:20px;color:var(--ink)}
 .module-main{grid-area:corpo;min-width:0}
 .module-title{transition:color var(--dur) ease-out}
 .module-desc{
-  display:block;margin-top:var(--s1);
-  font-size:15px;line-height:1.55;color:var(--ink-2);
+  display:block;margin-top:2px;
+  font-size:15px;line-height:1.5;color:var(--ink-2);
 }
 .module-path{
   grid-area:caminho;font-family:var(--font-mono);font-size:13px;line-height:1.5;
-  color:var(--muted);overflow-wrap:break-word;margin-top:var(--s1);
+  color:var(--muted);overflow-wrap:break-word;margin-top:0;
 }
 .module-arrow{
   grid-area:seta;width:20px;height:20px;color:var(--muted);
   transition:transform var(--dur) ease-out,color var(--dur) ease-out;
 }
+/* Visitado distinguível sem sair da paleta: título clareia p/ ink-2
+   e o número perde o signal (hover, depois, continua vencendo) */
+.module-row:visited .module-title{color:var(--ink-2)}
+.module-row:visited .module-number{color:var(--muted)}
 @media (hover:hover) and (pointer:fine){
-  .module-row:hover{background:var(--surface)}
+  .module-row:hover{
+    background:var(--surface);position:relative;z-index:1;
+    box-shadow:var(--shadow-hover); /* mesma elevação dos botões/chips */
+  }
   .module-row:hover .module-title{color:var(--accent)}
   .module-row:hover .module-arrow{transform:translateX(4px);color:var(--accent)}
 }
 .module-row:active{background:var(--surface-2)}
+.module-row:focus-visible{outline-offset:-3px}
 
 /* ---------- 12. Tabela (tetos de tokens) + blocos de apoio ---------- */
 .table-wrap{
@@ -493,6 +609,10 @@ code{font-family:var(--font-mono);font-size:.92em}
 .info-block{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
   padding:var(--s6);box-shadow:var(--shadow-card);min-width:0;
+  transition:box-shadow var(--dur) ease-out;
+}
+@media (hover:hover) and (pointer:fine){
+  .info-block:hover,.smoke-card:hover{box-shadow:var(--shadow-hover)}
 }
 .info-title{margin-bottom:var(--s2)}
 .info-block p{font-size:15px;line-height:1.6;color:var(--ink-2)}
@@ -506,10 +626,12 @@ code{font-family:var(--font-mono);font-size:.92em}
 }
 .code-block--compact{padding:14px 16px}
 .code-header{
-  display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  column-gap:var(--s3);row-gap:var(--s2);
   margin:-4px 0 var(--s3);min-height:44px;
 }
 .code-title{
+  flex:1 1 5.5rem;
   font-family:var(--font-mono);font-size:12px;line-height:1.5;color:var(--code-blue);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;
 }
@@ -518,23 +640,49 @@ code{font-family:var(--font-mono);font-size:.92em}
 .tok-prompt{color:var(--code-green)}
 .tok-cmd{color:var(--code-amber)}
 .tok-path{color:var(--code-blue)}
+/* Tamanho natural: o botão mede o rótulo atual (Copiar/Copiado/
+   "Falhou — copie à mão"), sem largura reservada. A 320px, se o
+   rótulo de falha não couber ao lado do título, o flex-wrap do
+   cabeçalho desce o botão p/ a linha seguinte — sem estourar. */
 .copy-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
-  min-height:44px;min-width:104px;padding:0 14px;
+  min-height:44px;max-width:100%;padding:0 12px;
   border:1px solid rgba(242,245,247,.5);border-radius:var(--r-sm);
   color:var(--code-text);font-family:var(--font-body);
   font-size:13px;font-weight:600;line-height:1;
-  transition:background-color var(--dur) ease-out,border-color var(--dur) ease-out;
+  transition:background-color var(--dur) ease-out,border-color var(--dur) ease-out,
+    color var(--dur) ease-out;
+  -webkit-tap-highlight-color:transparent;
 }
 .copy-btn svg{width:16px;height:16px}
-.copy-btn:hover{background:rgba(242,245,247,.12);border-color:rgba(242,245,247,.6)}
+.copy-btn:hover{background:rgba(242,245,247,.12);border-color:rgba(242,245,247,.75)}
 .copy-btn:active{background:rgba(242,245,247,.22)}
-.copy-btn.is-copied{color:var(--code-green);border-color:var(--code-green)}
+.copy-btn:focus-visible{outline-offset:2px}
+.copy-btn:disabled,.copy-btn[aria-disabled="true"]{
+  color:rgba(242,245,247,.55);border-color:rgba(242,245,247,.3);
+  background:transparent;cursor:not-allowed;
+}
+.copy-btn.is-copied{
+  color:var(--code-green);border-color:var(--code-green);
+  background:rgba(143,227,176,.12);
+}
 .copy-btn .icon-check{display:none}
-.copy-btn.is-copied .icon-check{display:block}
+/* Check surge com pop curto ao copiar (display troca, animação roda) */
+@keyframes icon-pop{from{opacity:0;transform:scale(.6)}}
+.copy-btn.is-copied .icon-check{
+  display:block;animation:icon-pop var(--dur-icon) ease-out;
+}
 .copy-btn.is-copied>svg:first-of-type{display:none}
-.copy-label{white-space:nowrap}
+.copy-label{flex:none;text-align:center;white-space:nowrap}
 html:not(.js) .copy-btn{display:none} /* sem JS, código segue legível */
+/* Bloco de prosa (pedido de teste/primeiro pedido): quebra de linha,
+   sem rolagem horizontal no celular; texto corrido, não comando. */
+.code-block--prose .code-body{overflow-x:visible;padding-bottom:0}
+.code-block--prose .code-title{white-space:normal;overflow:visible;text-overflow:clip}
+.code-block--prose .code-body code{
+  font-family:var(--font-body);font-size:15px;line-height:1.65;
+  white-space:pre-wrap;overflow-wrap:break-word;
+}
 
 /* ---------- 14. Instalação: trilho lateral + passos ---------- */
 .install-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s10)}
@@ -542,41 +690,131 @@ html:not(.js) .copy-btn{display:none} /* sem JS, código segue legível */
 .install-index ol{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .install-index a{
   display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;
-  padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--r-pill);
+  padding:0 14px 0 10px;border:1px solid var(--line-strong);border-radius:var(--r-pill);
   font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;
   background:var(--surface);
-  transition:background-color var(--dur) ease-out,color var(--dur) ease-out;
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out,
+    border-color var(--dur) ease-out,transform var(--dur) ease-out,
+    box-shadow var(--dur) ease-out;
+  -webkit-tap-highlight-color:transparent;
 }
 .install-index a span{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:24px;height:24px;border:1px solid var(--line-strong);border-radius:50%;
+  background:var(--surface);
   font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--signal);
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out,
+    border-color var(--dur) ease-out;
 }
-.install-index a:hover{border-color:var(--ink)}
-.install-index a:active{background:var(--surface-2)}
-.prereq-block{margin-top:var(--s10)}
+.install-index a:visited{color:var(--ink-2)}
+.install-index a:visited span{color:var(--muted)}
+.install-index a:hover{border-color:var(--ink);background:var(--surface-2);color:var(--accent-deep)}
+.install-index a:hover span{border-color:var(--ink)}
+.install-index a:active{background:var(--surface-2);transform:translateY(0);box-shadow:none}
+.install-index a:focus-visible{outline-offset:2px}
+/* Chip (forma pill, <1024px) eleva igual ao botão primário;
+   no trilho desktop vira linha e não levanta */
+@media (hover:hover) and (pointer:fine) and (max-width:1023px){
+  .install-index a:hover{transform:translateY(-1px);box-shadow:var(--shadow-hover)}
+}
+@media (prefers-reduced-motion:reduce){
+  .install-index a:hover,.os-toggle-btn:hover{transform:none}
+}
+/* Estado do passo atual sem JS: o passo alvo do índice (:target)
+   acende o item correspondente e o próprio título do passo. */
+.install-layout:has(#passo-1:target) .install-index a[href="#passo-1"],
+.install-layout:has(#passo-2:target) .install-index a[href="#passo-2"],
+.install-layout:has(#passo-3:target) .install-index a[href="#passo-3"],
+.install-layout:has(#passo-4:target) .install-index a[href="#passo-4"]{
+  background:var(--ink);border-color:var(--ink);color:var(--on-ink);
+}
+.install-layout:has(#passo-1:target) .install-index a[href="#passo-1"] span,
+.install-layout:has(#passo-2:target) .install-index a[href="#passo-2"] span,
+.install-layout:has(#passo-3:target) .install-index a[href="#passo-3"] span,
+.install-layout:has(#passo-4:target) .install-index a[href="#passo-4"] span{
+  background:var(--signal);border-color:var(--signal);color:#fff;
+}
+.install-step:target .install-title{
+  text-decoration:underline;text-decoration-color:var(--signal);
+  text-decoration-thickness:2px;text-underline-offset:4px;
+}
+.prereq-block{
+  margin-top:var(--s10);padding:var(--s5);
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  box-shadow:var(--shadow-card);
+}
 .subsection-title{margin-bottom:var(--s4)}
 .prereq-list{display:grid;gap:var(--s3)}
 .prereq-list li{
   display:flex;gap:var(--s3);align-items:flex-start;
   color:var(--ink-2);font-size:15px;line-height:1.6;
 }
-.prereq-list svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--success)}
+/* Marcador neutro: check em cinza dentro de círculo, sem verde de
+   "já cumprido" — são requisitos a conferir, não itens concluídos */
+.prereq-list svg{
+  width:26px;height:26px;flex:none;margin-top:1px;padding:5px;
+  border:1px solid var(--line);border-radius:50%;
+  background:var(--surface-2);color:var(--muted);
+}
 .install-main{min-width:0}
+/* Toggle Unix/Windows: só existe com JS (html.js); sem JS os dois
+   painéis [data-os-panel] ficam visíveis e o toggle some. */
+.os-toggle{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);
+  margin-bottom:var(--s8);
+}
+html:not(.js) .os-toggle{display:none}
+.os-toggle-label{
+  font-family:var(--font-mono);font-size:12px;font-weight:500;line-height:1.4;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  margin-right:var(--s2);
+}
+.os-toggle-btn{
+  min-height:44px;padding:0 16px;
+  border:1px solid var(--line-strong);border-radius:var(--r-pill);
+  background:var(--surface);color:var(--ink);
+  font-size:14px;font-weight:600;line-height:1;
+  transition:background-color var(--dur) ease-out,color var(--dur) ease-out,
+    border-color var(--dur) ease-out,transform var(--dur) ease-out,
+    box-shadow var(--dur) ease-out;
+  -webkit-tap-highlight-color:transparent;
+}
+.os-toggle-btn:hover{border-color:var(--ink);background:var(--surface-2)}
+.os-toggle-btn:active{background:var(--surface-2);transform:translateY(0);box-shadow:none}
+.os-toggle-btn:focus-visible{outline-offset:2px}
+.os-toggle-btn:disabled,.os-toggle-btn[aria-disabled="true"]{
+  background:var(--surface-2);border-color:var(--line-strong);color:var(--muted);
+  cursor:not-allowed;transform:none;box-shadow:none;
+}
+@media (hover:hover) and (pointer:fine){
+  .os-toggle-btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-hover)}
+}
+.os-toggle-btn[aria-pressed="true"]{
+  background:var(--ink);border-color:var(--ink);color:var(--on-ink);
+}
+[data-os-panel][hidden]{display:none}
 .install-steps{display:grid;gap:var(--s12)}
-.install-step{min-width:0;scroll-margin-top:96px}
-.install-head{display:flex;align-items:baseline;gap:var(--s3);margin-bottom:var(--s3)}
+/* scroll-padding do html já compensa o header; margem só de respiro
+   (os dois somam — 96px aqui empurraria o passo p/ longe da âncora) */
+.install-step{min-width:0;scroll-margin-top:var(--s2)}
+.install-head{display:flex;align-items:baseline;gap:var(--s3);margin-bottom:var(--s2)} /* H3→texto: s2 */
 .install-number{
   font-family:var(--font-display);font-weight:600;font-size:24px;
   line-height:1;color:var(--signal);
 }
-.install-title{font-size:17px}
+/* .install-title herda o degrau do h3 (18/20) */
 .install-step>p{color:var(--ink-2)}
 .install-step .code-block{margin-top:var(--s4)}
 .install-step .note-small{margin-top:var(--s3)}
 .first-request{margin-top:var(--s12)}
+.first-request-title{margin-bottom:var(--s2)}
+.first-request>p{color:var(--ink-2)}
+.first-request .code-block{margin-top:var(--s4)}
 .smoke-grid{display:grid;gap:var(--s4);margin-top:var(--s5)}
 .smoke-card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
   padding:var(--s5);box-shadow:var(--shadow-card);min-width:0;
+  transition:box-shadow var(--dur) ease-out;
 }
 .smoke-title{display:flex;align-items:center;gap:var(--s2);font-size:15px;margin-bottom:var(--s2)}
 .smoke-title svg{width:18px;height:18px}
@@ -608,7 +846,7 @@ html:not(.js) .copy-btn{display:none} /* sem JS, código segue legível */
   counter-increment:principio;
   display:grid;column-gap:var(--s5);row-gap:var(--s2);
   grid-template-columns:44px minmax(0,1fr);
-  grid-template-areas:"num titulo" "num texto";
+  grid-template-areas:"num titulo" "icone texto";
   padding:28px 4px;border-top:1px solid var(--line);
   min-width:0;
 }
@@ -618,77 +856,124 @@ html:not(.js) .copy-btn{display:none} /* sem JS, código segue legível */
   font-family:var(--font-mono);font-size:14px;font-weight:500;
   color:var(--signal);padding-top:4px;
 }
-.principle-icon{display:none} /* número + título carregam a linha */
+.principle-icon{grid-area:icone;display:block;width:22px;height:22px;color:var(--ink);align-self:start;margin-top:2px}
 .principle-title{grid-area:titulo}
 .principle-card p{grid-area:texto;font-size:15px;line-height:1.6;color:var(--ink-2)}
 .quality-block{margin-top:var(--s10);max-width:760px}
-.quality-title{margin-bottom:var(--s3)}
+.quality-title{margin-bottom:var(--s2)} /* H3→texto: s2 */
 .quality-block p{color:var(--ink-2)}
 .mono-line{
   margin-top:var(--s3);font-family:var(--font-mono);
   font-size:13px;line-height:1.5;color:var(--muted);
+}
+/* Links soltos em linha própria: alvo de 44px como os demais
+   clicáveis avulsos (link dentro de prosa segue o fluxo do texto) */
+.mono-line a{
+  display:inline-flex;align-items:center;min-height:44px;
+  padding-inline:6px;margin-inline:-6px;border-radius:6px;
 }
 
 /* ---------- 17. FAQ: trilho esquerdo + details nativo ---------- */
 .faq-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s8)}
 .faq-rail .btn--ghost{margin-top:var(--s4);min-height:44px}
 .faq{border-bottom:1px solid var(--line);min-width:0}
-.faq-item{border-top:1px solid var(--line);border-left:3px solid transparent}
+.faq-item{
+  border-top:1px solid var(--line);border-left:3px solid transparent;
+  transition:background-color var(--dur) ease-out,border-left-color var(--dur) ease-out;
+}
 .faq-item[open]{background:var(--surface);border-left-color:var(--signal)}
 .faq-summary{
   position:relative;display:flex;align-items:center;
-  min-height:56px;padding:20px 44px 20px 16px;
-  font-size:17px;font-weight:600;line-height:1.4;color:var(--ink);
+  min-height:56px;padding:20px 56px 20px 16px;
+  font-size:18px;font-weight:600;line-height:1.4;color:var(--ink); /* = degrau compacto do h3 */
   cursor:pointer;list-style:none;
   transition:color var(--dur) ease-out,background-color var(--dur) ease-out;
 }
-.faq-summary span{min-width:0}
+/* Pergunta é h3 dentro do summary (navegação por títulos);
+   herda a tipografia do summary, sem virar título de seção. */
+.faq-question{min-width:0;font:inherit;color:inherit;text-wrap:pretty}
 .faq-summary::-webkit-details-marker{display:none}
 .faq-summary::marker{content:""}
-.faq-summary:hover{color:var(--accent)}
+.faq-summary:hover{color:var(--accent-deep);background:rgba(30,64,216,.06)}
 .faq-summary:active{background:var(--surface-2)}
+.faq-summary:focus-visible{outline-offset:-3px}
+.faq-item[open] .faq-summary{color:var(--ink)}
+.faq-item[open] .faq-summary:hover{color:var(--accent-deep)}
+/* Plus em chip circular de 32px: alvo visual claro, gira p/ × ao abrir */
 .faq-icon{
-  position:absolute;right:8px;top:50%;width:20px;height:20px;
-  transform:translateY(-50%);color:var(--ink);
-  transition:transform 200ms ease-out;
+  position:absolute;right:12px;top:50%;width:32px;height:32px;padding:6px;
+  border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);
+  transform:translateY(-50%);color:var(--ink-2);
+  transition:transform var(--dur-icon) ease-out,background-color var(--dur) ease-out,
+    color var(--dur) ease-out,border-color var(--dur) ease-out;
 }
-.faq-item[open] .faq-icon{transform:translateY(-50%) rotate(45deg)}
-.faq-answer{padding:0 16px 24px;max-width:68ch}
-.faq-answer p{font-size:16px;line-height:1.65;color:var(--ink-2)}
+.faq-summary:hover .faq-icon{
+  border-color:var(--accent);color:var(--accent);background:rgba(30,64,216,.08);
+}
+.faq-item[open] .faq-icon{
+  transform:translateY(-50%) rotate(45deg);
+  background:var(--ink);border-color:var(--ink);color:var(--on-ink);
+}
+/* Respiro inferior no <p>, não no contêiner: padding no item do grid
+   impediria a linha 0fr de colapsar até zero (salto de 24px) */
+.faq-answer{padding:0 16px;max-width:68ch;min-height:0;overflow:hidden}
+.faq-answer p{font-size:16px;line-height:1.65;color:var(--ink-2);padding-bottom:24px}
+/* Abertura com altura animada, details nativo e sem JS:
+   ::details-content vira grid 0fr→1fr; content-visibility com
+   allow-discrete mantém o conteúdo renderizado durante o fecho.
+   Onde o pseudo não existe, a resposta ao menos surge com fade. */
+@supports selector(::details-content){
+  .faq-item::details-content{
+    display:grid;grid-template-rows:0fr;opacity:0;
+    transition:grid-template-rows var(--dur-icon) var(--ease),
+      opacity var(--dur-icon) var(--ease),
+      content-visibility var(--dur-icon) allow-discrete;
+  }
+  .faq-item[open]::details-content{grid-template-rows:1fr;opacity:1}
+}
+@supports not selector(::details-content){
+  @keyframes faq-in{from{opacity:0;transform:translateY(-4px)}}
+  .faq-item[open] .faq-answer{animation:faq-in var(--dur-icon) var(--ease)}
+}
 
 /* ---------- 18. CTA final + footer ---------- */
-.cta-section{padding-block:72px 0;border-top:1px solid var(--line)}
+/* CTA e footer formam um bloco ink só: sem vão de papel entre eles;
+   o respiro fica nos paddings internos (painel 48/72 + footer 72) */
+.cta-section{padding-block:clamp(4.5rem,3rem + 5vw,7rem) 0; /* = .section */border-top:1px solid var(--line)}
 .cta-panel{
   background-color:var(--ink);
   background-image:var(--pontos-escuros);background-size:28px 28px;
-  border-radius:var(--r-lg);box-shadow:var(--shadow-panel);
+  border-radius:var(--r-lg) var(--r-lg) 0 0;
   padding:48px 24px;color:var(--on-ink);
 }
-.eyebrow--light{color:#FFB59D}
+.eyebrow--light{color:var(--on-ink-signal)}
 .cta-title{color:var(--on-ink);max-width:22ch}
-.cta-title em{color:#FFB59D}
-.cta-text{margin-top:var(--s4);color:var(--on-ink);max-width:58ch;font-size:17px;line-height:1.6}
+.cta-title em{color:var(--on-ink-signal)}
+.cta-text{margin-top:var(--s4);color:var(--on-ink);max-width:58ch;font-size:18px;line-height:1.6}
 .cta-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s8)}
 .cta-actions .btn--inverted{flex:1 1 100%}
 .cta-actions .btn--ghost-light{min-height:52px}
 
 .site-footer{
-  margin-top:72px;
+  margin-top:0; /* contíguo ao CTA ink acima; respiro é o padding */
   background-color:var(--ink);
   background-image:var(--pontos-escuros);background-size:28px 28px;
   color:var(--on-ink);
-  padding-top:var(--s16);
+  padding-top:72px;
 }
 .footer-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s10);padding-bottom:var(--s12)}
 .footer-brand .brand{color:var(--on-ink);margin-right:0}
 .footer-brand .brand-mark{background:var(--on-ink);color:var(--ink)}
-.footer-brand .brand-version{color:#B9C8FF}
+.footer-brand .brand-version{color:var(--on-ink-blue)}
 .footer-desc{margin-top:var(--s4);font-size:15px;line-height:1.6;color:var(--on-ink);max-width:38ch}
-.footer-motto{margin-top:var(--s3);font-size:14px;line-height:1.55;color:#B9C8FF}
-.footer-meta{margin-top:var(--s3);font-family:var(--font-mono);font-size:13px;line-height:1.6;color:#B9C8FF}
+.footer-motto{
+  margin-top:var(--s3);font-family:var(--font-display);font-style:italic;
+  font-weight:600;font-size:15px;line-height:1.55;color:var(--on-ink-blue);
+}
+.footer-meta{margin-top:var(--s3);font-family:var(--font-mono);font-size:13px;line-height:1.6;color:var(--on-ink-blue)}
 .footer-title{
   font-family:var(--font-mono);font-size:12px;font-weight:500;line-height:1.4;
-  letter-spacing:.14em;text-transform:uppercase;color:#FFB59D;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--on-ink-signal);
   margin-bottom:var(--s3);
 }
 .footer-links{display:grid}
@@ -697,7 +982,8 @@ html:not(.js) .copy-btn{display:none} /* sem JS, código segue legível */
   font-size:15px;color:var(--on-ink);text-decoration:none;
   transition:color var(--dur) ease-out;
 }
-.footer-links a:hover{color:#B9C8FF;text-decoration:underline;text-underline-offset:4px}
+.footer-links a:visited{color:var(--code-blue)} /* 9,56:1 sobre ink */
+.footer-links a:hover{color:var(--on-ink-blue);text-decoration:underline;text-underline-offset:4px}
 .footer-links a:active{color:#fff}
 .footer-base{
   border-top:1px solid rgba(247,245,239,.18);
@@ -714,18 +1000,19 @@ html:not(.js) .copy-btn{display:none} /* sem JS, código segue legível */
   font-weight:600;font-size:15px;text-decoration:none;color:var(--accent);
 }
 .back-link svg{width:18px;height:18px}
+.back-link:visited{color:var(--accent-deep)}
 .back-link:hover{color:var(--accent-deep);text-decoration:underline;text-underline-offset:4px}
 .back-link:active{background:rgba(30,64,216,.08)}
-.privacy-title{font-size:38px}
-.privacy-head .lead{margin-top:var(--s5)}
+.privacy-title{font-size:clamp(2.375rem,1.9rem + 2.4vw,3.5rem)} /* 38→56 fluido */
+.privacy-head .lead{margin-top:var(--s4)}
 .privacy-updated{
   display:block;margin-top:var(--s4);
   font-family:var(--font-mono);font-size:13px;color:var(--muted);
 }
 .privacy-block{margin-top:var(--s12)}
 .privacy-subtitle{
-  font-family:var(--font-body);font-size:20px;font-weight:700;
-  letter-spacing:0;line-height:1.3;margin-bottom:var(--s3);
+  font-family:var(--font-body);font-size:18px;font-weight:700; /* degrau compacto; 20 ≥1024 */
+  letter-spacing:0;line-height:1.3;margin-bottom:var(--s2);
 }
 .privacy-block p{color:var(--ink-2);margin-bottom:var(--s4);max-width:68ch}
 .privacy-list{display:grid;gap:var(--s2);margin:0 0 var(--s4);max-width:68ch}
@@ -748,18 +1035,25 @@ html:not(.js) .copy-btn{display:none} /* sem JS, código segue legível */
    reduced-motion: nada fica escondido. Stagger máx. 4 (JS). */
 html.js-reveal [data-reveal]{
   opacity:0;transform:translateY(16px);
-  transition:opacity 480ms var(--ease),transform 480ms var(--ease);
+  transition:opacity var(--dur-reveal) var(--ease),
+    transform var(--dur-reveal) var(--ease);
 }
 html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
 
 /* ---------- 21. Breakpoints (640 / 768 / 1024 / 1280) ---------- */
 @media (min-width:640px){
-  .hero-actions .btn--primary,.cta-actions .btn--inverted{flex:0 1 auto}
+  .hero{padding-top:clamp(3.5rem,2.5rem + 4vw,5.5rem)} /* 56→88 */
+  .hero-grid{gap:var(--s10)}
+  .hero-visual{padding-right:56px}
+  .hero-canvas{inset:28px 0 48px 28px}
+  .diagram-caption{margin-right:-56px}
+  .hero-actions .btn--primary,.hero-actions .btn--secondary,.cta-actions .btn--inverted{flex:0 1 auto}
   .router-panel{padding:var(--s6)}
   .code-block{padding:20px}
   .smoke-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .facts-list{gap:var(--s8)}
+  .fact{padding-block:var(--s6)}
+  .fact-label{letter-spacing:.1em}
 }
 @media (min-width:640px) and (max-width:1023px){
   .router-modules{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -767,7 +1061,10 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
 
 @media (min-width:768px){
   body{font-size:17px}
-  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Tablet: 3 + 2 em grade de 6 — o 5º passo não fica órfão */
+  .steps{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:var(--s6)}
+  .step{grid-column:span 2}
+  .step:nth-child(n+4){grid-column:span 3}
   .note-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .module-row{
     grid-template-columns:40px 24px minmax(0,1fr) minmax(170px,auto) 20px;
@@ -775,42 +1072,40 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
     column-gap:var(--s4);padding:24px 4px;
   }
   .module-icon{grid-area:icone;display:block;width:24px;height:24px;color:var(--ink)}
-  .module-desc{
-    display:-webkit-box;-webkit-line-clamp:2;
-    -webkit-box-orient:vertical;overflow:hidden;
-  }
+  /* sem line-clamp: descrições curtas cabem em 2 linhas sem corte silencioso */
   .module-path{margin-top:0;text-align:right;overflow-wrap:break-word}
-  .privacy-title{font-size:48px}
 }
 
 @media (min-width:1024px){
-  h1{font-size:72px}
   .hero-title{letter-spacing:-.02em}
-  h2{font-size:48px}
-  h3{font-size:20px}
+  /* H3 padrão 20px; colunas compactas ficam no degrau de 18px */
+  h3,.privacy-subtitle{font-size:20px}
   .step-title,.install-title{font-size:18px}
-  .lead{font-size:20px}
-  .section{padding-block:112px}
-  .section-head{margin-bottom:56px}
-  .cta-section{padding-top:112px}
-  .fact-number{font-size:44px}
-  .privacy-title{font-size:56px}
 
-  /* Hero: texto 7 / painel 5; comando sob o texto; faixa em L 72px */
-  .hero{padding-top:88px;padding-bottom:48px}
-  .hero-grid{grid-template-columns:7fr 5fr;gap:48px}
+  /* Hero: texto 7 / painel 5; comando sob o texto; faixa em L 72px.
+     Linhas compactadas no topo (align-content:start) e row-gap curto:
+     a altura extra do painel cai abaixo do comando, não vira vão
+     entre os CTAs e o git clone. */
+  .hero{padding-bottom:48px}
+  .hero-grid{
+    grid-template-columns:7fr 5fr;column-gap:48px;row-gap:var(--s6);
+    align-content:start;
+  }
   .hero-copy{grid-column:1;grid-row:1}
   .hero-visual{grid-column:2;grid-row:1 / span 2;padding-right:72px}
-  .hero-canvas{inset:28px 0 72px 28px}
-  .diagram-caption{margin-top:88px}
-  .hero-install{grid-column:1;grid-row:2;margin-top:var(--s2)}
+  .hero-canvas{inset:28px 0 48px 28px}
+  .diagram-caption{margin-right:-72px}
+  .hero-install{grid-column:1;grid-row:2}
 
-  .facts-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
-  .fact{padding-inline:var(--s6);border-left:1px solid var(--line)}
+  .facts-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fact{padding:var(--s6);border-left:1px solid var(--line);border-top:0}
+  .fact:nth-child(odd){padding-left:var(--s6)}
+  .fact:nth-child(even){padding-right:var(--s6)}
   .fact:first-child{padding-left:0;border-left:0}
   .fact:last-child{padding-right:0}
 
   .steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s6);position:relative}
+  .step,.step:nth-child(n+4){grid-column:auto}
   .steps::before{
     content:"";position:absolute;top:14px;left:0;right:0;
     border-top:1px dashed var(--line-strong);
@@ -821,12 +1116,21 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
   }
   .section--band .step-number{background:var(--band)}
 
-  /* Instalação: trilho lateral 260px (índice + pré-requisitos) */
-  .install-layout{grid-template-columns:260px minmax(0,1fr);gap:48px}
-  .install-rail{position:sticky;top:96px;align-self:start}
+  /* Instalação: pré-requisitos fora do trilho sticky — bloco em
+     largura inteira acima dos passos (2 colunas), e só o índice
+     fica sticky no trilho de 260px. Trilho alto demais prendia o
+     fim dos pré-requisitos fora da tela em viewport baixa.
+     display:contents promove índice e pré-requisitos a itens da
+     grade (o aside não tem rótulo próprio; o nav mantém o dele). */
+  .install-layout{grid-template-columns:260px minmax(0,1fr);column-gap:48px;row-gap:0}
+  .install-rail{display:contents}
+  .prereq-block{grid-column:1 / -1;margin-top:0;margin-bottom:var(--s12)}
+  .prereq-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
+  .install-index{grid-column:1;position:sticky;top:96px;align-self:start}
+  .install-main{grid-column:2}
   .install-index ol{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0}
   .install-index a{
-    border:0;border-radius:0;background:transparent;padding:0 4px;
+    border:0;border-radius:0;background:transparent;padding:0 8px 0 4px;
     border-bottom:1px solid var(--line);width:100%;
   }
   .install-index li:first-child a{border-top:1px solid var(--line)}
@@ -848,7 +1152,14 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
     column-gap:48px;padding:32px 4px;
   }
   .principle-card p{max-width:68ch}
-  .quality-block{margin-left:112px}
+  /* Quality alinhado pela mesma grade dos princípios (número 64px +
+     gap 48px), sem número mágico de margem */
+  .quality-block{
+    display:grid;grid-template-columns:64px minmax(0,1fr);
+    column-gap:48px;max-width:none;
+  }
+  .quality-block>*{grid-column:2}
+  .quality-block p{max-width:68ch}
 
   /* FAQ: trilho esquerdo, sem vazio morto à direita */
   .faq-layout{grid-template-columns:260px minmax(0,1fr);gap:48px}
@@ -859,11 +1170,41 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
 }
 
 @media (min-width:1280px){
-  /* Hero 6/6: painel ganha largura, módulos seguem empilhados */
-  .hero-grid{grid-template-columns:6fr 6fr;gap:64px}
+  /* Hero 6/6: painel ganha largura e os módulos vão a 3 colunas */
+  .hero-grid{grid-template-columns:6fr 6fr;column-gap:64px}
+  .router-modules{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .router-modules .router-box{padding:12px 10px}
   .module-row{padding-inline:var(--s3)}
+
+  /* Sem vazio morto à direita: cada seção ocupa a grade inteira */
   .install-layout{grid-template-columns:280px minmax(0,1fr)}
+  .install-step>p{max-width:80ch}
+  .example-grid{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:64px;
+  }
+  .example-grid>li{display:grid}
+  .example-card{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"area" "citacao" "limite";
+    row-gap:var(--s2);align-content:start;
+  }
+  .example-area{padding-top:0}
+  .example-quote,.example-limit{max-width:none}
+  .principle-card{
+    grid-template-columns:64px 320px minmax(0,1fr);
+    grid-template-areas:"num titulo texto";
+  }
+  .principle-card p{max-width:78ch}
+  .quality-block{grid-template-columns:64px 320px minmax(0,1fr)}
+  .quality-block>*{grid-column:2 / -1}
+  .quality-block p{max-width:78ch}
   .faq-layout{grid-template-columns:280px minmax(0,1fr)}
+  .faq{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:48px;align-items:start;
+  }
+  .faq-answer{max-width:none}
 }
 
 /* ---------- 22. Movimento reduzido ---------- */
@@ -875,6 +1216,13 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
   }
   html.js-reveal [data-reveal]{opacity:1;transform:none}
   .btn:hover,.module-row:hover .module-arrow{transform:none}
+  /* FAQ abre/fecha seco e menu sem deslize, sem depender só do
+     encurtamento global de durações acima */
+  .faq-item::details-content{transition:none}
+  .faq-item[open] .faq-answer{animation:none}
+  .js .site-nav{transform:none}
+  .menu-toggle .icon-close,
+  .menu-toggle[aria-expanded="true"] .icon-menu{transform:none}
 }
 
 /* ---------- 23. Cores forçadas ---------- */
@@ -882,14 +1230,29 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
   .brand-mark{border:1px solid ButtonText}
   .hero-canvas{display:none}
   .cta-panel,.code-block,.site-footer{border:1px solid ButtonText}
+  /* Contornos que o fundo removido apagaria: botões, badge,
+     tabela, FAQ e bordas estruturais voltam em ButtonText */
+  .btn,.badge,.table-wrap,.install-index a,.os-toggle-btn,
+  .copy-btn,.faq-icon{border:1px solid ButtonText}
+  .badge--accent::before{background:Highlight;forced-color-adjust:none}
+  .table th{border-bottom:1.5px solid ButtonText}
+  .table td,.faq,.faq-item,.module-row{border-bottom-color:ButtonText}
+  .faq-item{border-top-color:ButtonText}
+  .faq-item[open]{border-left-color:Highlight}
+  .os-toggle-btn[aria-pressed="true"]{
+    background:Highlight;color:HighlightText;forced-color-adjust:none;
+  }
   :focus-visible{outline:3px solid Highlight}
 }
 
 /* ---------- 24. Impressão ---------- */
 @media print{
   body{background:#fff;font-size:12pt}
-  .site-header,.hero-canvas,.menu-toggle,
+  .site-header,.hero-canvas,.menu-toggle,.os-toggle,.faq-icon,
   .copy-btn,.skip-link,.hero-actions,.cta-actions{display:none!important}
+  .install-rail,.faq-rail{position:static}
+  /* Impressão mostra os dois SO, mesmo se o toggle escondeu um painel */
+  [data-os-panel]{display:block!important}
   .section,.hero,.cta-section{padding-block:24pt;border-top:1px solid #999}
   .section--band{background:#fff}
   .hero{background-image:none}
@@ -898,13 +1261,30 @@ html.js-reveal [data-reveal].is-visible{opacity:1;transform:none}
   }
   .cta-title,.cta-text,.footer-desc,.footer-base{color:#000}
   .cta-panel .eyebrow,.cta-title em{color:#000}
-  .code-block{background:#fff;color:#000;border:1px solid #999}
+  .code-block{background:#fff;color:#000;border:1px solid #999;break-inside:avoid}
+  .code-title,.tok-prompt,.tok-cmd,.tok-path{color:#000}
   .code-body{overflow:visible}
   .code-body code{white-space:pre-wrap;word-break:break-all}
+  .code-block--prose .code-body code{word-break:normal;overflow-wrap:break-word}
   html.js-reveal [data-reveal]{opacity:1;transform:none}
-  .faq-item{border-top:1px solid #999}
+  /* FAQ impresso aberto: resposta visível mesmo com details fechado */
+  .faq-item{border-top:1px solid #999;break-inside:avoid}
+  .faq-item::details-content{content-visibility:visible!important;height:auto!important}
+  .faq-answer{display:block!important}
+  /* URLs expandidas nas linhas principais (módulos) e nos links
+     externos do conteúdo e do rodapé — link interno (#passo-1) não. */
+  main a[href^="http"]::after,
   .site-footer a[href^="http"]::after{
     content:" (" attr(href) ")";font-size:10pt;word-break:break-all;
+  }
+  .module-row{
+    grid-template-columns:32px 24px minmax(0,1fr) minmax(150px,auto) 20px;
+    grid-template-areas:"num icone corpo caminho seta" "url url url url url";
+    column-gap:12px;padding:12px 4px;break-inside:avoid;
+  }
+  .module-path{text-align:right}
+  .module-row::after{
+    grid-area:url;font-family:var(--font-mono);font-size:9pt;
   }
   a{color:#000}
 }

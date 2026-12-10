@@ -3,47 +3,66 @@
    Conceito: "Prancheta de engenharia" (DESIGN.md). Mesma identidade da
    landing: papel pautado, tinta grafite-azulada, anotações em mono,
    numeração de prancha. Sem framework, mobile-first.
-   Rodada de correção 1: sticky mobile enxuta (header 64 + ferramentas
-   116 = 180px), cards sem redundância e clicáveis por inteiro, chips sem
-   pílula interna, movimento curto ao filtrar. Signal só em eyebrow,
-   numeração e destaques pontuais.
+   Rodadas de correção: sticky mobile enxuta (header 64 + ferramentas
+   106 = 170px; em 320px, 56 + 102 = 158px), cards sem redundância e
+   clicáveis por inteiro, chips sem
+   pílula interna, movimento curto ao filtrar. Signal só em eyebrow
+   e destaques pontuais (número de card é muted).
    ========================================================================== */
 
-/* ---------- Tokens (idênticos aos da landing — DESIGN.md §11) ---------- */
+/* Fallbacks locais dimensionados p/ aproximar a fonte web e reduzir
+   CLS na troca (display=swap) — mesmos valores da landing. */
+@font-face{font-family:"Fraunces Fallback";src:local("Georgia"),local("Times New Roman");size-adjust:94%}
+@font-face{font-family:"Archivo Fallback";src:local("Arial"),local("Helvetica Neue"),local("Roboto");size-adjust:97%}
+
+/* ---------- Tokens (valores idênticos aos da landing — DESIGN.md §11;
+   só os usados nesta página, mortos podados) ---------- */
 :root{
   color-scheme:light;
-  --paper:#F7F5EF; --surface:#FFFEFA; --surface-2:#ECE8DC; --band:#F1EEE3;
+  --paper:#F7F5EF; --surface:#FFFEFA; --surface-2:#ECE8DC;
   --ink:#17202B; --ink-2:#3E4A5A; --muted:#556274;
-  --accent:#1E40D8; --accent-deep:#17339E; --signal:#A9340D; --signal-deep:#8F2C0A;
-  --line:#D9D3C3; --line-strong:#8A8474; --success:#166534; --error:#B42318;
-  --code-bg:#14202E; --code-text:#F2F5F7; --code-amber:#FFC46B;
-  --code-green:#8FE3B0; --code-blue:#A8C7FA; --on-ink:#F7F5EF;
-  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
-  --font-body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --accent:#1E40D8; --accent-deep:#17339E; --signal:#A9340D;
+  --line:#D9D3C3; --line-strong:#8A8474;
+  --code-amber:#FFC46B; --code-blue:#A8C7FA; --on-ink:#F7F5EF;
+  /* Sobre ink: cobalto e signal clareados p/ AA (9,99:1 e 9,66:1) */
+  --on-ink-blue:#B9C8FF; --on-ink-signal:#FFB59D;
+  --font-display:"Fraunces","Fraunces Fallback",Georgia,"Times New Roman",serif;
+  --font-body:"Archivo","Archivo Fallback",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s8:2rem;
-  --s10:2.5rem;--s12:3rem;--s16:4rem;--s20:5rem;--s24:6rem;--s28:7rem;
-  --r-sm:8px;--r-md:14px;--r-lg:20px;--r-pill:999px;
+  --r-sm:8px;--r-md:14px;--r-pill:999px;
   --shadow-card:0 1px 2px rgba(23,32,43,.06);
   --shadow-hover:0 12px 28px -12px rgba(23,32,43,.22);
-  --shadow-panel:8px 8px 0 var(--surface-2),0 24px 48px -24px rgba(23,32,43,.28);
-  --ease:cubic-bezier(.22,1,.36,1); --dur:160ms; --header-h:64px;
-  --tools-h:116px; /* mobile: 6 + busca 52 + gap 8 + chips 44 + 6 */
+  --ease:cubic-bezier(.22,1,.36,1); --header-h:64px;
+  /* Altura das ferramentas sticky: fallback até o JS (agente 15) medir
+     header/ferramentas e sobrescrever --header-h/--tools-h em :root.
+     Mobile: 4 + busca 48 + gap 6 + chips 44 + 4 = 106px. */
+  --tools-h:106px;
+  /* Sistema fechado de durações (igual à landing): 160 estado,
+     200 ícone/abertura curta, 480 reveal. Nada fora. */
+  --dur:160ms; --dur-icon:200ms; --dur-reveal:480ms;
 }
 
 /* ---------- Base ---------- */
 *,*::before,*::after{box-sizing:border-box}
 html{
   scroll-behavior:smooth;
-  /* header (64) + ferramentas sticky (116) + respiro: âncora não some sob elas */
-  scroll-padding-top:192px;
+  /* Âncora não some sob o sticky: header + ferramentas (medidos por JS,
+     com fallback) + respiro. Desktop ≥1024 recalcula só com o header,
+     porque lá as ferramentas não são sticky. */
+  scroll-padding-top:calc(var(--header-h,64px) + var(--tools-h,106px) + 12px);
   -webkit-text-size-adjust:100%;
 }
 body{
   margin:0;
+  /* Sangrias (chips, grade) nunca geram rolagem horizontal da página.
+     clip, não hidden: não cria contêiner de rolagem, sticky segue vivo. */
+  overflow-x:clip;
   font-family:var(--font-body);
   font-size:16px;
   line-height:1.65;
+  font-optical-sizing:auto;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
   color:var(--ink);
   background-color:var(--paper);
   /* papel pautado: grade de 28px (DESIGN.md §5) */
@@ -53,8 +72,14 @@ body{
   background-size:28px 28px;
 }
 h1,h2,h3,p,ul,ol{margin:0}
+p{text-wrap:pretty} /* evita órfã de 1 palavra na última linha (= landing) */
+@media (max-width:480px){
+  /* 320px: hifeniza (lang=pt-BR) em vez de buracos/estouro (= landing) */
+  p,li{hyphens:auto}
+}
 ul,ol{padding:0;list-style:none}
 a{color:var(--accent);text-underline-offset:4px}
+a:visited{color:var(--accent-deep)} /* idem landing; regras específicas vencem */
 a:hover{color:var(--accent-deep)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
@@ -67,7 +92,7 @@ svg{flex:none}
   outline-offset:3px;
   border-radius:4px;
 }
-.site-footer :focus-visible{outline-color:var(--code-amber)}
+.site-footer :focus-visible,.skip-link:focus-visible{outline-color:var(--code-amber)}
 /* Alvos do skip-link não são interativos */
 main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 
@@ -77,16 +102,16 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
   overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);
   white-space:nowrap;border:0;
 }
+/* Skip-link idêntico ao da landing (mesma caixa, mesmo gesto) */
 .skip-link{
-  position:absolute;top:-100px;left:16px;z-index:200;
-  padding:12px 20px;min-height:44px;
-  display:inline-flex;align-items:center;
-  background:var(--ink);color:var(--on-ink);
+  position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:200;
+  padding:12px 20px;min-height:44px;display:inline-flex;align-items:center;
+  background:var(--ink);color:var(--on-ink);border-radius:var(--r-sm);
   font-weight:600;font-size:15px;text-decoration:none;
-  border-radius:0 0 var(--r-sm) var(--r-sm);
-  transition:top var(--dur) ease-out;
+  transform:translateY(-300%);
+  transition:transform var(--dur) ease-out;
 }
-.skip-link:focus-visible{top:0;color:var(--on-ink)}
+.skip-link:focus-visible{transform:none;color:var(--on-ink)}
 .is-hidden{display:none !important}
 [hidden]{display:none !important}
 
@@ -99,7 +124,7 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
   line-height:1.4;letter-spacing:.14em;text-transform:uppercase;
   color:var(--signal);
 }
-.lead{font-size:18px;line-height:1.55;color:var(--ink-2);max-width:58ch}
+.lead{font-size:clamp(1.125rem,1.05rem + .35vw,1.25rem); /* 18→20, = landing */line-height:1.55;color:var(--ink-2);max-width:58ch}
 
 /* ---------- Botões (só os usados nesta página — DESIGN.md §6) ---------- */
 .btn{
@@ -123,6 +148,9 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 /* ---------- Header (DESIGN.md §6; marca igual à da landing) ---------- */
 .site-header{
   position:sticky;top:0;z-index:100;
+  /* Landscape com notch: conteúdo fora da área do recorte */
+  padding-top:env(safe-area-inset-top);
+  padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
   background:rgba(247,245,239,.92);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   border-bottom:1px solid var(--line);
@@ -132,10 +160,11 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
   min-height:var(--header-h);
 }
 /* Marca: glifo + nome/versão empilhados (brand-text em coluna, como a
-   landing). Nome ≥15px no mobile, sem ellipsis: cabe inteiro em 320px
-   ao lado do botão de menu (36 + 8 + ~162 + 8 + 44 ≤ 280 do container). */
+   landing). Em 320px o nome cabe inteiro ao lado do botão de menu
+   (36 + 8 + ~162 + 8 + 44 ≤ 280 do container); com zoom de texto ou
+   nome maior, quem cede é a marca (ellipsis), nunca o botão de menu. */
 .brand{
-  display:inline-flex;align-items:center;gap:8px;
+  display:inline-flex;align-items:center;gap:8px;flex:0 1 auto;
   min-height:44px;min-width:0;margin-right:auto;
   color:var(--ink);text-decoration:none;
 }
@@ -150,10 +179,12 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 .brand-name{
   font-weight:700;font-size:clamp(15px,4.4vw,17px);line-height:1.15;
   letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
 }
 .brand-version{
-  font-family:var(--font-mono);font-size:11px;line-height:1.4;
+  font-family:var(--font-mono);font-size:12px;letter-spacing:-.01em;line-height:1.4; /* piso 12px */
   color:var(--muted);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
 }
 
 /* Nav: mobile sem JS = lista horizontal rolável sob a marca */
@@ -173,10 +204,10 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 }
 .site-nav a::after{
   content:"";position:absolute;left:14px;right:14px;bottom:6px;height:2px;
-  background:var(--signal);transform:scaleX(0);transform-origin:left;
-  transition:transform 200ms ease-out;
+  background:var(--accent);transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur-icon) ease-out;
 }
-.site-nav a:hover::after{transform:scaleX(1)}
+.site-nav a:hover::after,.site-nav a[aria-current]::after{transform:scaleX(1)}
 .site-nav .nav-cta{
   min-height:44px;padding:0 18px;margin-left:8px;
   background:var(--accent);color:#fff;border-radius:10px;
@@ -188,23 +219,48 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
   display:none;align-items:center;justify-content:center;
   width:44px;height:44px;flex:none;border-radius:var(--r-sm);color:var(--ink);
 }
-.menu-toggle svg{width:24px;height:24px}
-.menu-toggle .icon-close{display:none}
-.menu-toggle[aria-expanded="true"] .icon-close{display:block}
-.menu-toggle[aria-expanded="true"] .icon-menu{display:none}
+/* Ícones empilhados na mesma célula (toggle vira grid no mobile):
+   troca com fade/rotação, sem display:none matando a transição */
+.menu-toggle svg{
+  grid-area:1/1;width:24px;height:24px;
+  transition:opacity var(--dur-icon) ease-out,transform var(--dur-icon) ease-out,
+    visibility 0s linear var(--dur-icon);
+}
+.menu-toggle .icon-close{opacity:0;visibility:hidden;transform:rotate(-45deg) scale(.8)}
+.menu-toggle[aria-expanded="true"] .icon-close{
+  opacity:1;visibility:visible;transform:none;transition-delay:0s;
+}
+.menu-toggle[aria-expanded="true"] .icon-menu{
+  opacity:0;visibility:hidden;transform:rotate(45deg) scale(.8);
+}
 
 /* Mobile com JS: nav vira painel sob o header, acionado pelo botão menu */
 @media (max-width:1023px){
-  html.js .menu-toggle{display:inline-flex}
+  html.js .menu-toggle{display:inline-grid;place-items:center}
+  /* Fechado continua display:flex — quem esconde é visibility
+     (fora da tabulação e do clique), senão display:none mata a
+     transição e abrir/fechar vira corte seco. max-height +
+     rolagem interna: em landscape não passa da tela nem empurra
+     a página (absolute, sem layout shift). */
   html.js .site-nav{
-    display:none;flex:none;flex-direction:column;align-items:stretch;
-    overflow:visible;padding:8px 20px 16px;
+    display:flex;flex:none;flex-direction:column;align-items:stretch;
+    padding:8px max(20px,env(safe-area-inset-right)) 16px max(20px,env(safe-area-inset-left));
     position:absolute;top:100%;left:0;right:0;
+    max-height:calc(100dvh - var(--header-h));
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
     background:var(--surface);border-bottom:1px solid var(--line);
     box-shadow:0 16px 32px -16px rgba(23,32,43,.25);
+    opacity:0;visibility:hidden;transform:translateY(-6px);
+    transition:opacity var(--dur-icon) var(--ease),
+      transform var(--dur-icon) var(--ease),
+      visibility 0s linear var(--dur-icon);
   }
   html.js .site-header:has(.menu-toggle[aria-expanded="true"]) .site-nav,
-  html.js .site-nav.is-open{display:flex}
+  html.js .site-nav.is-open{
+    opacity:1;visibility:visible;transform:none;
+    transition:opacity var(--dur-icon) var(--ease),
+      transform var(--dur-icon) var(--ease);
+  }
   html.js .site-nav a{
     min-height:52px;padding:12px 8px;font-size:16px;
     border-bottom:1px solid var(--line);
@@ -220,7 +276,8 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 .portal-hero .eyebrow{margin-bottom:16px}
 .portal-hero h1{
   font-family:var(--font-display);font-weight:600;
-  font-size:36px;line-height:1.08;letter-spacing:-.01em;
+  font-size:clamp(2.25rem,1.8rem + 2.2vw,3.25rem);line-height:1.08;letter-spacing:-.01em; /* 36→52 fluido */
+  text-wrap:balance;
   max-width:18ch;margin-bottom:16px;
 }
 .portal-hero h1 em{font-style:italic;color:var(--signal)}
@@ -231,24 +288,41 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 }
 
 /* ---------- Busca e filtros sticky (DESIGN.md §6) ----------
-   Mobile: 6 + busca 52 + gap 8 + linha de chips 44 + 6 = 116px;
-   com o header de 64px, o bloco sticky inteiro fica em 180px.
-   O rótulo da busca é sr-only no mobile e a contagem divide a linha
-   dos chips (fora do fluxo vertical). A linha divisória é box-shadow
-   interno para não somar 1px à altura. */
+   Mobile compacto: 4 + busca 48 + gap 6 + linha de chips 44 + 4
+   = 106px (--tools-h); com o header de 64px, o sticky inteiro fica
+   em 170px e não devora a tela. Em ≤359px a contagem entra ao lado
+   da busca e o total cai p/ 158px (ver media no fim da seção).
+   Desktop ≥1024: ferramentas NÃO sticky (ver breakpoint).
+   O rótulo da busca é sr-only no mobile. A linha divisória é
+   box-shadow interno para não somar 1px à altura. */
 .portal-tools{
-  position:sticky;top:var(--header-h);z-index:90;
-  padding-block:6px;
-  background:rgba(247,245,239,.94);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  position:sticky;top:var(--header-h,64px);z-index:90;
+  padding-block:4px;
+  padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
+  /* Sem backdrop-filter: no mobile header+ferramentas sticky com blur
+     simultâneo custam repaint a cada frame de rolagem; o blur fica só
+     no header e aqui o fundo sobe p/ .97 (quase opaco, mesmo visual). */
+  background:rgba(247,245,239,.97);
   box-shadow:inset 0 -1px 0 var(--line);
 }
 .portal-tools>.container{
-  display:flex;flex-direction:column;gap:8px;
+  display:flex;flex-direction:column;gap:6px;
 }
 /* Sem JS: busca/filtros/contagem ocultos, catálogo inteiro visível;
-   a barra vira estática (header sem JS é mais alto que 64px) */
-html:not(.js) .portal-tools{position:static;padding-block:12px}
+   a barra vira estática, mas RESERVA a altura que terá com JS
+   (--tools-h) p/ o catálogo não pular quando o script ligar (CLS).
+   A nota fica centrada no espaço reservado. */
+html:not(.js) .portal-tools{
+  position:static;padding-block:12px;
+  min-height:var(--tools-h,106px);
+  display:flex;align-items:center;
+}
+html:not(.js) .portal-tools>.container{flex:1 1 auto}
+/* Sem JS <1024 o header carrega a nav inteira (bem mais que 64px):
+   sticky ali devoraria a tela, então ele rola junto com a página. */
+@media (max-width:1023px){
+  html:not(.js) .site-header{position:static}
+}
 html:not(.js) .search-field,
 html:not(.js) .tools-row{display:none}
 .no-js-note{font-size:15px;line-height:1.55;color:var(--ink-2);max-width:68ch}
@@ -267,7 +341,7 @@ html.js .no-js-note{display:none}
   width:20px;height:20px;color:var(--muted);pointer-events:none;
 }
 .search-input{
-  width:100%;height:52px;padding:0 52px 0 48px;
+  width:100%;height:48px;padding:0 52px 0 48px; /* 48 ≥ alvo de 44 */
   font-size:16px; /* >=16px: sem zoom automático no iOS ao focar */
   color:var(--ink);background:var(--surface);
   border:1.5px solid var(--line-strong);border-radius:10px;
@@ -301,8 +375,15 @@ html.js .no-js-note{display:none}
   /* sangra até a borda esquerda da tela; respiro vertical p/ o outline
      de foco (3px + offset 3px) não ser cortado, sem somar altura */
   margin-left:-20px;padding:6px 4px 6px 20px;margin-block:-6px;
+  /* Fade na borda direita = "tem mais chip, role". Só à direita: o
+     primeiro chip nunca nasce apagado. O último chip ganha margem p/
+     conseguir sair da zona do fade ao rolar até o fim. Desktop
+     (chips quebrando em linhas) desliga os dois. */
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
 }
 .filter-chips::-webkit-scrollbar{display:none}
+.filter-chip:last-child{margin-right:28px}
 .filter-chip{
   flex:none;scroll-snap-align:start;
   display:inline-flex;align-items:center;gap:6px;
@@ -321,18 +402,46 @@ html.js .no-js-note{display:none}
 .filter-chip[aria-pressed="true"]{
   background:var(--ink);color:var(--on-ink);border-color:var(--ink);
 }
-.filter-chip[aria-pressed="true"] .chip-count{color:#B9C8FF}
+.filter-chip[aria-pressed="true"] .chip-count{color:var(--on-ink-blue)}
 /* Toque visível no chip, ativo ou não */
 .filter-chip:active{transform:translateY(1px);background:var(--surface-2)}
 .filter-chip[aria-pressed="true"]:active{background:var(--accent-deep)}
 .results-count{
-  flex:0 1 auto;max-width:42%;
-  font-family:var(--font-mono);font-size:12.5px;line-height:1.35;color:var(--muted);
+  flex:0 1 auto;max-width:42%;min-width:0;
+  font-family:var(--font-mono);font-size:13px;line-height:1.35;color:var(--muted);
   text-align:right;
-  /* termo muito longo: corta visualmente em 2 linhas (a linha de chips
-     não cresce); o aria-live continua anunciando o texto inteiro */
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
-  line-clamp:2;overflow:hidden;
+  /* Uma linha só, com reticências: a contagem nunca empurra os chips
+     nem cresce a barra sticky. O aria-live anuncia o texto inteiro.
+     Em ≤359px ela entra ao lado da busca, em até 2 linhas (media abaixo). */
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+/* 320px é caso real: header desce p/ 56px (marca 36/menu 44 cabem) e
+   a contagem entra integrada ao lado da busca (grade com
+   display:contents na tools-row, div sem semântica própria), sem
+   linha extra. Busca em 44px = alvo mínimo, fonte segue 16px (sem
+   zoom no iOS). Ferramentas: 4 + busca 44 + gap 6 + chips 44 + 4
+   = 102px; sticky inteiro 56 + 102 = 158px (antes 184px). */
+@media (max-width:359px){
+  :root{--header-h:56px;--tools-h:102px}
+  .portal-tools>.container{
+    display:grid;align-items:center;gap:6px 10px;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"busca contagem" "chips chips";
+  }
+  /* Sem JS a nota ocupa a largura toda, não uma coluna da grade */
+  html:not(.js) .portal-tools>.container{display:block}
+  .search-field{grid-area:busca;min-width:0}
+  .search-input{height:44px}
+  .tools-row{display:contents}
+  .filter-chips{grid-area:chips}
+  .results-count{
+    grid-area:contagem;max-width:88px;text-align:left;
+    font-size:12px;white-space:normal;
+    /* No máximo 2 linhas: filtrar nunca cresce a barra sticky;
+       o texto inteiro segue no aria-live. */
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    line-clamp:2;
+  }
 }
 
 /* ---------- Grupos por área (DESIGN.md §9) ---------- */
@@ -342,7 +451,8 @@ html.js .no-js-note{display:none}
 .area-head .eyebrow{margin-bottom:0}
 .area-title{
   font-family:var(--font-display);font-weight:600;
-  font-size:26px;line-height:1.12;letter-spacing:-.01em;
+  font-size:clamp(1.625rem,1.45rem + .9vw,2rem);line-height:1.12;letter-spacing:-.01em; /* 26→32 fluido */
+  text-wrap:balance;
 }
 .area-desc{
   font-size:15px;line-height:1.55;color:var(--ink-2);max-width:68ch;
@@ -350,9 +460,11 @@ html.js .no-js-note{display:none}
 }
 /* Reveal leve do cabeçalho: só com JS (classe .js) e só até revelar;
    sem JS ou sem IntersectionObserver, tudo visível desde o início */
+/* Mesma duração/distância do reveal da landing: 480ms / 16px */
 html.js .area-head{
-  opacity:0;transform:translateY(12px);
-  transition:opacity 420ms var(--ease),transform 420ms var(--ease);
+  opacity:0;transform:translateY(16px);
+  transition:opacity var(--dur-reveal) var(--ease),
+    transform var(--dur-reveal) var(--ease);
 }
 html.js .area-head.is-revealed{opacity:1;transform:none}
 
@@ -375,7 +487,7 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   outline:3px solid var(--accent);outline-offset:3px;
 }
 /* Topo sem redundância: ícone da área à esquerda, número do card à
-   direita em mono signal (sem badge repetindo o nome da área) */
+   direita em mono muted (sem badge repetindo o nome da área) */
 .module-card__top{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
@@ -387,24 +499,57 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
 .module-card__icon svg{width:20px;height:20px}
 .module-card__num{
   font-family:var(--font-mono);font-size:12px;font-weight:500;
-  letter-spacing:.08em;color:var(--signal);
+  letter-spacing:.08em;color:var(--muted); /* 6,15:1 sobre surface */
+}
+/* Nome da área no card: anotação mono pequena,
+   sem badge. min-width:0 + ellipsis p/ nunca empurrar ícone/número
+   nem estourar o card em 320px, onde quer que ela entre no topo. */
+.module-card__area{
+  flex:0 1 auto;min-width:0;
+  font-family:var(--font-mono);font-size:12px;font-weight:500;
+  line-height:1.4;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+/* Destaque da busca: signal claro (18% sobre surface) + texto ink
+   = 12,23:1 (AA folgado em título, descrição e caminho); sublinhado
+   signal como pista além da cor, sem padding p/ não deslocar o texto */
+.module-card mark{
+  background:#F0DACF;color:var(--ink);border-radius:3px;
+  text-decoration:underline;text-decoration-color:var(--signal);
+  text-decoration-thickness:2px;text-underline-offset:2px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
 }
 .module-card__title{
   font-size:18px;font-weight:700;line-height:1.25;letter-spacing:-.01em;
 }
-.module-card__desc{font-size:15px;line-height:1.55;color:var(--ink-2)}
-/* Rodapé numa linha só: caminho (trunca com reticências, completo no
-   title e no nome acessível do link) + "Abrir arquivo" à direita */
+/* Descrição clampada em 3 linhas: card alto não estica a fileira.
+   A altura reservada (min-height) entra só na grade ≥640px, onde
+   há vizinho p/ alinhar; na coluna única seria só espaço vazio. */
+.module-card__desc{
+  font-size:15px;line-height:1.55;color:var(--ink-2);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  line-clamp:3;overflow:hidden;
+}
+/* Rodapé mobile em duas linhas: o caminho ocupa a largura inteira e
+   quebra em até 2 linhas (em 320px, numa linha só ao lado do link ele
+   viraria reticências ilegíveis); "Abrir arquivo" desce p/ a direita.
+   ≥640px volta p/ uma linha: caminho com reticências + link à direita
+   (completo no title e no nome acessível do link). */
 .module-card__footer{
   margin-top:auto;padding-top:2px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  font-family:var(--font-mono);font-size:12.5px;line-height:1.5;color:var(--muted);
+  display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:0 12px;
+  font-family:var(--font-mono);font-size:13px;line-height:1.5;color:var(--muted);
 }
 .module-card__path{
-  flex:1 1 auto;min-width:0;
+  flex:1 1 100%;min-width:0;
   font-family:inherit;color:var(--ink-2);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  line-clamp:2;overflow:hidden;
 }
+.module-card__footer .module-card__link{margin-left:auto}
 /* Link esticado: o card inteiro é clicável; o nome acessível continua
    sendo "Abrir arquivo: {título} ({caminho}) no GitHub (abre em nova guia)" */
 .module-card__link{
@@ -426,10 +571,14 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
 .module-card__link:hover{color:var(--accent-deep)}
 /* Fade curto ao filtrar: só opacidade, sem deslocar layout */
 @keyframes card-filter-fade{from{opacity:.45}to{opacity:1}}
-.module-card.is-filter-fading{animation:card-filter-fade 180ms ease-out}
+.module-card.is-filter-fading{animation:card-filter-fade var(--dur) ease-out}
 
 /* ---------- Estado vazio e nota de apoio ---------- */
+/* Surge com fade curto ao sair do [hidden] (troca de display
+   reinicia a animação); só opacity/transform, sem layout shift */
+@keyframes empty-in{from{opacity:0;transform:translateY(6px)}}
 .empty-state{
+  animation:empty-in var(--dur-icon) var(--ease);
   margin-block:48px;
   padding:40px 24px;
   border:1.5px dashed var(--line-strong);border-radius:var(--r-md);
@@ -440,10 +589,31 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   margin-bottom:8px;
 }
 .empty-state p{font-size:15px;line-height:1.55;color:var(--ink-2);max-width:52ch;margin-bottom:16px}
+/* A saída do estado vazio é a ação principal da tela: botão primário
+   cheio (mesmo se o HTML ainda trouxer btn--ghost), largura total no
+   mobile até um teto confortável no desktop. */
+.empty-state .btn{
+  width:100%;max-width:340px;min-height:52px;
+  background:var(--accent);color:#fff;border:1.5px solid var(--accent);
+  text-decoration:none;
+}
+.empty-state .btn:hover{
+  background:var(--accent-deep);border-color:var(--accent-deep);color:#fff;
+  text-decoration:none;
+}
 .catalog-note{
   margin-bottom:64px;max-width:68ch;
   font-size:15px;line-height:1.55;color:var(--ink-2);
 }
+/* Link inline CORE/ROUTER.md com alvo ≥44px de altura (e respiro
+   lateral), sem virar botão: a margem negativa devolve o alinhamento
+   do texto corrido. */
+.catalog-note a{
+  display:inline-flex;align-items:center;vertical-align:middle;
+  min-height:44px;padding-inline:6px;margin-inline:-6px;
+  border-radius:6px;
+}
+.catalog-note a code{overflow-wrap:anywhere}
 
 /* ---------- Footer (mesmo da landing — DESIGN.md §6) ---------- */
 .site-footer{
@@ -458,21 +628,21 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
 .site-footer .brand{color:var(--on-ink);margin-right:0}
 .site-footer .brand:hover{color:var(--on-ink)}
 .site-footer .brand-mark{background:var(--on-ink);color:var(--ink)}
-.site-footer .brand-version{color:#B9C8FF}
+.site-footer .brand-version{color:var(--on-ink-blue)}
 .footer-desc{
-  font-size:15px;line-height:1.55;color:rgba(247,245,239,.82);
-  max-width:42ch;margin-top:16px;
+  font-size:15px;line-height:1.6;color:var(--on-ink);
+  max-width:38ch;margin-top:16px;
 }
 .footer-motto{
-  font-family:var(--font-display);font-style:italic;font-size:15px;
-  color:rgba(247,245,239,.82);margin-top:12px;
+  font-family:var(--font-display);font-style:italic;font-weight:600;font-size:15px;
+  line-height:1.55;color:var(--on-ink-blue);margin-top:12px;
 }
 .footer-meta{
-  font-family:var(--font-mono);font-size:13px;color:#B9C8FF;margin-top:16px;
+  font-family:var(--font-mono);font-size:13px;color:var(--on-ink-blue);margin-top:16px;
 }
 .footer-title{
   font-family:var(--font-mono);font-size:12px;font-weight:500;
-  letter-spacing:.14em;text-transform:uppercase;color:#FFB59D;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--on-ink-signal);
   margin-bottom:12px;
 }
 .footer-links{display:flex;flex-direction:column;align-items:flex-start}
@@ -481,12 +651,41 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   min-height:44px;padding:8px 0;
   font-size:15px;color:var(--on-ink);text-decoration:none;
 }
-.footer-links a:hover{color:#B9C8FF;text-decoration:underline;text-underline-offset:4px}
+.footer-links a:hover{color:var(--on-ink-blue);text-decoration:underline;text-underline-offset:4px}
 .footer-base{
   margin-top:40px;padding-top:24px;
   border-top:1px solid rgba(247,245,239,.18);
   font-size:13px;line-height:1.6;color:rgba(247,245,239,.78);
 }
+
+/* ---------- Active / visited dos clicáveis do portal ----------
+   Toque sempre responde (chips já tinham o seu); visited marca o que
+   já foi aberto sem apagar o elemento. Marca/nav internos não mudam
+   de cor ao visitar: ali visited só confundiria. */
+.btn:active,.empty-state .btn:active{
+  background:var(--accent-deep);border-color:var(--accent-deep);color:#fff;
+  transform:translateY(1px);
+}
+.brand:active,.site-nav a:active{color:var(--accent-deep)}
+.site-nav .nav-cta:active{background:var(--accent-deep);color:#fff}
+.menu-toggle:active,.search-clear:active{
+  background:var(--surface-2);color:var(--ink);
+}
+.module-card:active{border-color:var(--ink);transform:translateY(1px)}
+.module-card:active .module-card__link{color:var(--accent-deep)}
+.catalog-note a:active,.footer-links a:active{color:var(--accent-deep)}
+.skip-link:active{background:var(--accent-deep)}
+.brand:visited{color:var(--ink)}
+.site-footer .brand:visited{color:var(--on-ink)}
+.site-nav a:visited{color:var(--ink)}
+.site-nav .nav-cta:visited{color:#fff}
+.module-card__link:visited{
+  color:var(--ink-2);
+  text-decoration:underline dotted;text-underline-offset:4px;
+}
+.module-card:has(.module-card__link:visited) .module-card__title{color:var(--ink-2)}
+.catalog-note a:visited{color:var(--signal)}
+.footer-links a:visited{color:var(--code-blue)}
 
 /* ---------- Hover só onde há ponteiro fino (DESIGN.md §8) ---------- */
 @media (hover:hover) and (pointer:fine){
@@ -507,27 +706,42 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
 @media (min-width:640px){
   .module-grid{grid-template-columns:repeat(2,1fr)}
   .module-card{padding:20px;gap:12px}
+  /* Alturas coerentes na fileira: descrição reserva sempre 3 linhas
+     e o rodapé (margin-top:auto) alinha entre vizinhos. */
+  .module-card__desc{min-height:calc(1.55em * 3)}
+  /* Rodapé volta a uma linha: caminho trunca, link à direita */
+  .module-card__footer{flex-wrap:nowrap;gap:12px}
+  .module-card__path{
+    flex:1 1 auto;
+    display:block;white-space:nowrap;text-overflow:ellipsis;
+    -webkit-line-clamp:none;line-clamp:none;
+  }
+  .module-card__footer .module-card__link{margin-left:0}
   .footer-grid{grid-template-columns:1fr 1fr}
 }
 @media (min-width:768px){
   body{font-size:17px}
   .container{width:min(1200px,100% - 64px)}
   .filter-chips{margin-left:-32px;padding-left:32px}
-  .lead{font-size:20px}
   .area-desc{font-size:15px} /* descrição da área não vira lead */
 }
 @media (min-width:1024px){
-  /* ferramentas mais altas (rótulo visível + chips em 2 linhas) */
-  html{scroll-padding-top:296px}
+  /* Ferramentas NÃO sticky no desktop: com rótulo visível + chips em
+     2 linhas elas passariam de 220px grudadas na tela. Só o header
+     (64px) fica sticky, e a âncora só precisa descontar ele.
+     --tools-h aqui é só a reserva sem-JS (anti-CLS): 32 de padding
+     + rótulo 29 + busca 52 + gap 12 + chips 2 linhas 96 = 221px. */
+  :root{--tools-h:221px}
+  html{scroll-padding-top:calc(var(--header-h,64px) + 12px)}
   .header-inner{flex-wrap:wrap} /* zoom de texto: nav quebra, não estoura */
   .site-nav{
     order:initial;flex:none;overflow:visible;padding-block:0;
     flex-wrap:wrap;justify-content:flex-end;
   }
   .portal-hero{padding-top:72px;padding-bottom:48px}
-  .portal-hero h1{font-size:52px}
-  .portal-tools{padding-block:16px}
+  .portal-tools{position:static;padding-block:16px}
   .portal-tools>.container{gap:12px}
+  .search-input{height:52px}
   .search-label{
     position:static;width:auto;height:auto;margin:0 0 8px;
     overflow:visible;clip:auto;clip-path:none;white-space:normal;
@@ -538,13 +752,15 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
   .filter-chips{
     flex-wrap:wrap;overflow:visible;
     margin:0;padding:2px 0;
+    /* sem rolagem horizontal, sem fade de borda */
+    -webkit-mask-image:none;mask-image:none;
   }
-  .results-count{padding-top:12px}
+  .filter-chip:last-child{margin-right:0}
+  .results-count{padding-top:12px;max-width:240px}
   .area-section{padding-block:72px}
-  .area-title{font-size:32px}
   .area-head{margin-bottom:36px}
   .module-grid{grid-template-columns:repeat(3,1fr);gap:20px}
-  .module-card__title{font-size:19px}
+  /* título de card fica no degrau compacto de 18px (sem 19 avulso) */
   .footer-grid{grid-template-columns:2fr 1fr 1fr}
 }
 @media (min-width:1280px){
@@ -558,16 +774,27 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
     animation-duration:.01ms !important;
     animation-iteration-count:1 !important;
     transition-duration:.01ms !important;
+    transition-delay:0ms !important; /* visibility do menu não espera */
   }
-  .module-card:hover,.btn:hover{transform:none}
-  .module-card.is-filter-fading{animation:none}
+  .module-card:hover,.btn:hover,
+  .module-card:active,.btn:active{transform:none}
+  .module-card.is-filter-fading,.empty-state{animation:none}
+  html.js .site-nav{transform:none}
+  .menu-toggle .icon-close,
+  .menu-toggle[aria-expanded="true"] .icon-menu{transform:none}
   html.js .area-head{opacity:1;transform:none}
 }
 
 /* ---------- Cores forçadas / impressão (DESIGN.md §9) ---------- */
 @media (forced-colors:active){
-  .brand-mark,.module-card,.filter-chip,.search-input,.empty-state{
+  .brand-mark,.module-card,.filter-chip,.search-input,.empty-state,
+  .btn,.module-card__icon,.search-box kbd{
     border:1px solid ButtonText;
+  }
+  .area-section,.site-footer{border-top:1px solid ButtonText}
+  .module-card mark{
+    background:Highlight;color:HighlightText;forced-color-adjust:none;
+    text-decoration-color:HighlightText;
   }
   .filter-chip[aria-pressed="true"]{
     background:Highlight;color:HighlightText;forced-color-adjust:none;
@@ -579,6 +806,13 @@ html.js .area-head.is-revealed{opacity:1;transform:none}
 @media print{
   body{background:#fff;font-size:12pt}
   .site-header,.portal-tools,.menu-toggle,.skip-link{display:none}
+  /* Imprime o catálogo inteiro mesmo com busca/filtro ativos: o
+     !important vence o [hidden], o .is-hidden e o display inline
+     que o JS põe nos cards/seções filtrados. O estado vazio some,
+     pois na impressão não há filtro valendo. */
+  .area-section[hidden]{display:block !important}
+  .module-card[hidden]{display:flex !important}
+  .empty-state{display:none !important}
   .portal-hero,.area-section{padding-block:24px}
   html.js .area-head{opacity:1;transform:none}
   .module-grid{grid-template-columns:repeat(2,1fr)}

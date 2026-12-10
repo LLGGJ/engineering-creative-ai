@@ -2,18 +2,17 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F7F5EF">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="Catálogo navegável dos 60 módulos do Engineering Creative AI (v3.2.0) em 10 áreas, com busca e filtros. Encontre o arquivo de entrada certo sem ler o repositório inteiro.">
-  <!-- Portal não publicado pelo GitHub Pages (que sobe só landing-page/):
-       sem URL pública confirmada, sem canonical/og:url; noindex evita
-       indexar cópias sem endereço canônico. -->
-  <meta name="robots" content="noindex, follow">
+  <meta name="description" content="Catálogo navegável dos 60 módulos do Engineering Creative AI (v3.2.0) em 10 áreas, com busca e filtros: ache o arquivo de entrada sem ler o repo inteiro.">
+  <!-- Topologia publicada: landing na raiz, portal em /portal/. -->
+  <link rel="canonical" href="https://llggj.github.io/engineering-creative-ai/portal/">
   <meta property="og:site_name" content="Engineering Creative AI">
   <meta property="og:title" content="Portal de módulos — Engineering Creative AI">
   <meta property="og:description" content="Catálogo navegável dos 60 módulos do Engineering Creative AI (v3.2.0) em 10 áreas, com busca e filtros.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://llggj.github.io/engineering-creative-ai/portal/">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Portal de módulos — Engineering Creative AI">
@@ -22,7 +21,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5.3' fill='%2317202B'/%3E%3Cg fill='none' stroke='%23F7F5EF' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M12 4v16'/%3E%3Cpath d='M5.07 8l13.86 8'/%3E%3Cpath d='M18.93 8L5.07 16'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&amp;family=Archivo:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght@0,14..72,600;1,14..72,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
   <script defer src="script.js"></script>
   <noscript>
@@ -39,13 +38,13 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="../landing-page/index.html" aria-label="Engineering Creative AI — voltar à página inicial">
+      <a class="brand" href="../" aria-label="Engineering Creative AI — voltar à página inicial">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16"/><path d="M5.07 8l13.86 8"/><path d="M18.93 8L5.07 16"/></svg></span>
         <span class="brand-text"><span class="brand-name">Engineering Creative AI</span><span class="brand-version">v3.2.0</span></span>
       </a>
       <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menu"><svg class="icon icon-menu" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><svg class="icon icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <nav id="primary-nav" class="site-nav" aria-label="Navegação principal">
-        <a href="../landing-page/index.html"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Voltar à página inicial</span></a>
+        <a href="../"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Voltar à página inicial</span></a>
         <a href="#catalogo">Catálogo</a>
         <a class="btn btn--primary btn--small nav-cta" href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noopener noreferrer" aria-label="Ver no GitHub (abre em nova guia)"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>Ver no GitHub</span></a>
       </nav>
@@ -57,8 +56,8 @@
       <div class="container">
         <p class="eyebrow">CATÁLOGO · V3.2.0</p>
         <h1 id="titulo-portal">Encontre o módulo <em>certo</em>.</h1>
-        <p class="lead">Sessenta arquivos de entrada em dez áreas. Busque pelo problema, filtre por área e abra o módulo — o agente carrega só o que a tarefa pede.</p>
-        <p class="portal-facts">60 módulos · 10 áreas · 129/129 roteados · 0 órfãos</p>
+        <p class="lead">Busque pelo problema, filtre por área e abra o módulo — o agente carrega só o que a tarefa pede. A página inicial apresenta os 12 módulos-pasta (com Referências e Documentação); aqui estão os 60 arquivos de entrada das 10 áreas de trabalho.</p>
+        <p class="portal-facts">129/129 roteados · 0 órfãos</p>
       </div>
     </section>
 
@@ -103,72 +102,78 @@
           <li class="module-card" data-module-card data-area="core" data-category="core" data-search="modelo operacional ciclo de trabalho modos de atuacao regra de evidencia e criterio de pronto. e a base de qualquer tarefa relevante. core/operating-model.md nucleo modelo operacional ciclo trabalho evidencia pronto severidade operating model">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
+              <span class="module-card__area">Núcleo</span>
               <span class="module-card__num" aria-hidden="true">01</span>
             </div>
             <h3 class="module-card__title">Modelo operacional</h3>
             <p class="module-card__desc">Ciclo de trabalho, modos de atuação, regra de evidência e critério de pronto. É a base de qualquer tarefa relevante.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CORE/OPERATING-MODEL.md</code>
+              <code class="module-card__path" title="CORE/OPERATING-MODEL.md">CORE/OPERATING-MODEL.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CORE/OPERATING-MODEL.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Modelo operacional (CORE/OPERATING-MODEL.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="core" data-category="core" data-search="roteador de modulos classifica o pedido e indica o menor conjunto de modulos a carregar em vez de ler a biblioteca inteira. core/router.md nucleo roteador router roteamento qual modulo carregar classificacao pedido">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
+              <span class="module-card__area">Núcleo</span>
               <span class="module-card__num" aria-hidden="true">02</span>
             </div>
             <h3 class="module-card__title">Roteador de módulos</h3>
             <p class="module-card__desc">Classifica o pedido e indica o menor conjunto de módulos a carregar, em vez de ler a biblioteca inteira.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CORE/ROUTER.md</code>
+              <code class="module-card__path" title="CORE/ROUTER.md">CORE/ROUTER.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CORE/ROUTER.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Roteador de módulos (CORE/ROUTER.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="core" data-category="core" data-search="ferramentas e conectores modulo canonico para escolher ferramenta ou conector por tarefa com portao para escrita externa e cuidado com credenciais. core/tool-and-connector-intelligence.md nucleo ferramentas conectores tool connector api servico externo credenciais github">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
+              <span class="module-card__area">Núcleo</span>
               <span class="module-card__num" aria-hidden="true">03</span>
             </div>
             <h3 class="module-card__title">Ferramentas e conectores</h3>
             <p class="module-card__desc">Módulo canônico para escolher ferramenta ou conector por tarefa, com portão para escrita externa e cuidado com credenciais.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md</code>
+              <code class="module-card__path" title="CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md">CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Ferramentas e conectores (CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="core" data-category="core" data-search="verificacao de terceiros como avaliar skills mcps plugins e agentes de terceiros origem licenca e permissoes antes de confiar ou instalar. core/skill-mcp-and-plugin-vetting.md nucleo vetting verificar skills mcp plugins terceiros seguranca origem licenca permissoes">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
+              <span class="module-card__area">Núcleo</span>
               <span class="module-card__num" aria-hidden="true">04</span>
             </div>
             <h3 class="module-card__title">Verificação de terceiros</h3>
             <p class="module-card__desc">Como avaliar skills, MCPs, plugins e agentes de terceiros — origem, licença e permissões — antes de confiar ou instalar.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CORE/SKILL-MCP-AND-PLUGIN-VETTING.md</code>
+              <code class="module-card__path" title="CORE/SKILL-MCP-AND-PLUGIN-VETTING.md">CORE/SKILL-MCP-AND-PLUGIN-VETTING.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CORE/SKILL-MCP-AND-PLUGIN-VETTING.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Verificação de terceiros (CORE/SKILL-MCP-AND-PLUGIN-VETTING.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="core" data-category="core" data-search="eficiencia de contexto economizar tokens e leitura em tarefas longas sem perder precisao seguranca ou validacao. core/token-intelligence.md nucleo tokens contexto eficiencia custo leitura token intelligence">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
+              <span class="module-card__area">Núcleo</span>
               <span class="module-card__num" aria-hidden="true">05</span>
             </div>
             <h3 class="module-card__title">Eficiência de contexto</h3>
             <p class="module-card__desc">Economizar tokens e leitura em tarefas longas sem perder precisão, segurança ou validação.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CORE/TOKEN-INTELLIGENCE.md</code>
+              <code class="module-card__path" title="CORE/TOKEN-INTELLIGENCE.md">CORE/TOKEN-INTELLIGENCE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CORE/TOKEN-INTELLIGENCE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Eficiência de contexto (CORE/TOKEN-INTELLIGENCE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="core" data-category="core" data-search="autoria de skills padrao para criar revisar ou aposentar skills e modulos gatilhos canonico historico e criterio de pronto. core/skill-authoring.md nucleo autoria skill authoring criar evoluir modulo gatilhos deprecacao">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
+              <span class="module-card__area">Núcleo</span>
               <span class="module-card__num" aria-hidden="true">06</span>
             </div>
             <h3 class="module-card__title">Autoria de skills</h3>
             <p class="module-card__desc">Padrão para criar, revisar ou aposentar skills e módulos: gatilhos, canônico × histórico e critério de pronto.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CORE/SKILL-AUTHORING.md</code>
+              <code class="module-card__path" title="CORE/SKILL-AUTHORING.md">CORE/SKILL-AUTHORING.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CORE/SKILL-AUTHORING.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Autoria de skills (CORE/SKILL-AUTHORING.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
@@ -186,120 +191,130 @@
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="engenharia de software criar corrigir refatorar ou revisar software em geral funcionalidade bug arquitetura e dados. specialists/software-engineering.md especialistas software engenharia codigo feature bug refatoracao arquitetura dados">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">07</span>
             </div>
             <h3 class="module-card__title">Engenharia de software</h3>
             <p class="module-card__desc">Criar, corrigir, refatorar ou revisar software em geral: funcionalidade, bug, arquitetura e dados.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/SOFTWARE-ENGINEERING.md</code>
+              <code class="module-card__path" title="SPECIALISTS/SOFTWARE-ENGINEERING.md">SPECIALISTS/SOFTWARE-ENGINEERING.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/SOFTWARE-ENGINEERING.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Engenharia de software (SPECIALISTS/SOFTWARE-ENGINEERING.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="apis e integracoes consumir integrar diagnosticar ou projetar apis http/rest graphql websocket autenticacao webhooks e idempotencia. specialists/api-intelligence.md especialistas api rest graphql websocket auth webhooks idempotencia integracao">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">08</span>
             </div>
             <h3 class="module-card__title">APIs e integrações</h3>
             <p class="module-card__desc">Consumir, integrar, diagnosticar ou projetar APIs — HTTP/REST, GraphQL, WebSocket, autenticação, webhooks e idempotência.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/API-INTELLIGENCE.md</code>
+              <code class="module-card__path" title="SPECIALISTS/API-INTELLIGENCE.md">SPECIALISTS/API-INTELLIGENCE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/API-INTELLIGENCE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: APIs e integrações (SPECIALISTS/API-INTELLIGENCE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="android desenvolver ou manter app android kotlin/java gradle compose permissoes e publicacao. specialists/android.md especialistas android kotlin java gradle compose permissoes release aplicativo">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">09</span>
             </div>
             <h3 class="module-card__title">Android</h3>
             <p class="module-card__desc">Desenvolver ou manter app Android: Kotlin/Java, Gradle, Compose, permissões e publicação.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/ANDROID.md</code>
+              <code class="module-card__path" title="SPECIALISTS/ANDROID.md">SPECIALISTS/ANDROID.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/ANDROID.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Android (SPECIALISTS/ANDROID.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="engenharia reversa analise autorizada de artefato ou software interoperabilidade migracao recuperacao e auditoria defensiva com portao de autorizacao. specialists/reverse-engineering.md especialistas engenharia reversa reverse engineering apk binario protocolo autorizada">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">10</span>
             </div>
-            <h3 class="module-card__title">Engenharia reversa</h3>
+            <h3 class="module-card__title">Engenharia reversa — especialista</h3>
             <p class="module-card__desc">Análise autorizada de artefato ou software — interoperabilidade, migração, recuperação e auditoria defensiva — com portão de autorização.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/REVERSE-ENGINEERING.md</code>
-              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/REVERSE-ENGINEERING.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Engenharia reversa (SPECIALISTS/REVERSE-ENGINEERING.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <code class="module-card__path" title="SPECIALISTS/REVERSE-ENGINEERING.md">SPECIALISTS/REVERSE-ENGINEERING.md</code>
+              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/REVERSE-ENGINEERING.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Engenharia reversa — especialista (SPECIALISTS/REVERSE-ENGINEERING.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="auditoria de seguranca auditoria defensiva autorizada modelagem de ameacas endurecimento e classificacao de achados. specialists/security-audit.md especialistas seguranca auditoria security audit threat model hardening vulnerabilidade">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">11</span>
             </div>
             <h3 class="module-card__title">Auditoria de segurança</h3>
             <p class="module-card__desc">Auditoria defensiva autorizada, modelagem de ameaças, endurecimento e classificação de achados.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/SECURITY-AUDIT.md</code>
+              <code class="module-card__path" title="SPECIALISTS/SECURITY-AUDIT.md">SPECIALISTS/SECURITY-AUDIT.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/SECURITY-AUDIT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Auditoria de segurança (SPECIALISTS/SECURITY-AUDIT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="privacidade e lgpd privacidade lgpd e cookies em sites brasileiros mapeamento de dados consentimento e politicas. specialists/privacy-lgpd-compliance.md especialistas privacidade lgpd cookies consentimento dados pessoais anpd">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">12</span>
             </div>
             <h3 class="module-card__title">Privacidade e LGPD</h3>
             <p class="module-card__desc">Privacidade, LGPD e cookies em sites brasileiros: mapeamento de dados, consentimento e políticas.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md</code>
+              <code class="module-card__path" title="SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md">SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Privacidade e LGPD (SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="qualidade e testes estrategia e execucao de testes desenho de casos relatorio de teste e criterio de pronto. specialists/quality-assurance.md especialistas qualidade qa testes quality assurance casos relatorio pronto">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">13</span>
             </div>
             <h3 class="module-card__title">Qualidade e testes</h3>
             <p class="module-card__desc">Estratégia e execução de testes, desenho de casos, relatório de teste e critério de pronto.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/QUALITY-ASSURANCE.md</code>
+              <code class="module-card__path" title="SPECIALISTS/QUALITY-ASSURANCE.md">SPECIALISTS/QUALITY-ASSURANCE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/QUALITY-ASSURANCE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Qualidade e testes (SPECIALISTS/QUALITY-ASSURANCE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="pesquisa tecnica pesquisa com fonte primaria pergunta verificavel estrategia de busca evidencia e tentativa de refutacao. specialists/research.md especialistas pesquisa research fonte primaria verificacao evidencia busca">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">14</span>
             </div>
             <h3 class="module-card__title">Pesquisa técnica</h3>
             <p class="module-card__desc">Pesquisa com fonte primária: pergunta verificável, estratégia de busca, evidência e tentativa de refutação.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/RESEARCH.md</code>
+              <code class="module-card__path" title="SPECIALISTS/RESEARCH.md">SPECIALISTS/RESEARCH.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/RESEARCH.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Pesquisa técnica (SPECIALISTS/RESEARCH.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="web cinematografica direcao visual cinematografica para sites normalmente entregue como prompt para o cliente com implementacao direta so em projeto proprio ou demo. specialists/cinematic-web-design.md especialistas web cinematografico cinematic design site 3d direcao visual">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">15</span>
             </div>
             <h3 class="module-card__title">Web cinematográfica</h3>
             <p class="module-card__desc">Direção visual cinematográfica para sites — normalmente entregue como prompt para o cliente, com implementação direta só em projeto próprio ou demo.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/CINEMATIC-WEB-DESIGN.md</code>
+              <code class="module-card__path" title="SPECIALISTS/CINEMATIC-WEB-DESIGN.md">SPECIALISTS/CINEMATIC-WEB-DESIGN.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/CINEMATIC-WEB-DESIGN.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Web cinematográfica (SPECIALISTS/CINEMATIC-WEB-DESIGN.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="specialists" data-category="specialists" data-search="direcao de video transforma briefing em plano audiovisual executavel roteiro storyboard planos audio e exportacao. specialists/video-director.md especialistas video diretor director briefing roteiro storyboard plano audiovisual">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span>
+              <span class="module-card__area">Especialistas</span>
               <span class="module-card__num" aria-hidden="true">16</span>
             </div>
             <h3 class="module-card__title">Direção de vídeo</h3>
             <p class="module-card__desc">Transforma briefing em plano audiovisual executável: roteiro, storyboard, planos, áudio e exportação.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">SPECIALISTS/VIDEO-DIRECTOR.md</code>
+              <code class="module-card__path" title="SPECIALISTS/VIDEO-DIRECTOR.md">SPECIALISTS/VIDEO-DIRECTOR.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SPECIALISTS/VIDEO-DIRECTOR.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Direção de vídeo (SPECIALISTS/VIDEO-DIRECTOR.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
@@ -317,96 +332,104 @@
           <li class="module-card" data-module-card data-area="workflows" data-category="workflows" data-search="desenvolvimento autonomo implementar corrigir ou refatorar codigo com autonomia em etapas verificaveis. workflows/autonomous-development.md fluxos desenvolvimento autonomo autonomous development implementar codigo refatorar">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span>
+              <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">17</span>
             </div>
             <h3 class="module-card__title">Desenvolvimento autônomo</h3>
             <p class="module-card__desc">Implementar, corrigir ou refatorar código com autonomia, em etapas verificáveis.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WORKFLOWS/AUTONOMOUS-DEVELOPMENT.md</code>
+              <code class="module-card__path" title="WORKFLOWS/AUTONOMOUS-DEVELOPMENT.md">WORKFLOWS/AUTONOMOUS-DEVELOPMENT.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/AUTONOMOUS-DEVELOPMENT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Desenvolvimento autônomo (WORKFLOWS/AUTONOMOUS-DEVELOPMENT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="workflows" data-category="workflows" data-search="imagem e documentos analisar extrair ou editar imagem pdf e documento com ocr e comparacao quando a tarefa pede. workflows/image-document-pipeline.md fluxos imagem documento pdf ocr pipeline extrair comparar">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span>
+              <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">18</span>
             </div>
             <h3 class="module-card__title">Imagem e documentos</h3>
             <p class="module-card__desc">Analisar, extrair ou editar imagem, PDF e documento, com OCR e comparação quando a tarefa pede.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WORKFLOWS/IMAGE-DOCUMENT-PIPELINE.md</code>
+              <code class="module-card__path" title="WORKFLOWS/IMAGE-DOCUMENT-PIPELINE.md">WORKFLOWS/IMAGE-DOCUMENT-PIPELINE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/IMAGE-DOCUMENT-PIPELINE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Imagem e documentos (WORKFLOWS/IMAGE-DOCUMENT-PIPELINE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="workflows" data-category="workflows" data-search="auditoria de privacidade auditar privacidade cookies e consentimento de um site empresarial com entradas passos e entregas definidos. workflows/privacy-and-cookie-audit.md fluxos auditoria privacidade cookies consentimento lgpd site empresarial">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span>
+              <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">19</span>
             </div>
             <h3 class="module-card__title">Auditoria de privacidade</h3>
             <p class="module-card__desc">Auditar privacidade, cookies e consentimento de um site empresarial, com entradas, passos e entregas definidos.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WORKFLOWS/PRIVACY-AND-COOKIE-AUDIT.md</code>
+              <code class="module-card__path" title="WORKFLOWS/PRIVACY-AND-COOKIE-AUDIT.md">WORKFLOWS/PRIVACY-AND-COOKIE-AUDIT.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/PRIVACY-AND-COOKIE-AUDIT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Auditoria de privacidade (WORKFLOWS/PRIVACY-AND-COOKIE-AUDIT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="workflows" data-category="workflows" data-search="verificacao de qualidade conferir se uma entrega pronta atende aos criterios antes de aprovar ou publicar. workflows/quality-verification.md fluxos verificacao qualidade quality verification aprovar publicar entrega criterios">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span>
+              <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">20</span>
             </div>
             <h3 class="module-card__title">Verificação de qualidade</h3>
             <p class="module-card__desc">Conferir se uma entrega pronta atende aos critérios antes de aprovar ou publicar.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WORKFLOWS/QUALITY-VERIFICATION.md</code>
+              <code class="module-card__path" title="WORKFLOWS/QUALITY-VERIFICATION.md">WORKFLOWS/QUALITY-VERIFICATION.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/QUALITY-VERIFICATION.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Verificação de qualidade (WORKFLOWS/QUALITY-VERIFICATION.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="workflows" data-category="workflows" data-search="pesquisa e fontes pesquisar e verificar fontes antes de afirmar um fato externo separando evidencia de inferencia. workflows/research-and-source-verification.md fluxos pesquisa fontes verificacao research source verification fato externo">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span>
+              <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">21</span>
             </div>
             <h3 class="module-card__title">Pesquisa e fontes</h3>
             <p class="module-card__desc">Pesquisar e verificar fontes antes de afirmar um fato externo, separando evidência de inferência.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md</code>
+              <code class="module-card__path" title="WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md">WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Pesquisa e fontes (WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="workflows" data-category="workflows" data-search="engenharia reversa fluxo para analisar artefato proprio ou autorizado do portao de autorizacao ao relatorio. workflows/reverse-engineering.md fluxos engenharia reversa reverse engineering artefato autorizado fluxo">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span>
+              <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">22</span>
             </div>
-            <h3 class="module-card__title">Engenharia reversa</h3>
+            <h3 class="module-card__title">Engenharia reversa — fluxo</h3>
             <p class="module-card__desc">Fluxo para analisar artefato próprio ou autorizado, do portão de autorização ao relatório.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WORKFLOWS/REVERSE-ENGINEERING.md</code>
-              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/REVERSE-ENGINEERING.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Engenharia reversa (WORKFLOWS/REVERSE-ENGINEERING.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <code class="module-card__path" title="WORKFLOWS/REVERSE-ENGINEERING.md">WORKFLOWS/REVERSE-ENGINEERING.md</code>
+              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/REVERSE-ENGINEERING.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Engenharia reversa — fluxo (WORKFLOWS/REVERSE-ENGINEERING.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="workflows" data-category="workflows" data-search="atualizacao segura do pacote atualizar este pacote ou repositorio aditivo sem quebrar caminhos ja publicados. workflows/safe-repository-update.md fluxos atualizar repositorio safe repository update aditivo caminhos publicados">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span>
+              <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">23</span>
             </div>
             <h3 class="module-card__title">Atualização segura do pacote</h3>
             <p class="module-card__desc">Atualizar este pacote ou repositório aditivo sem quebrar caminhos já publicados.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WORKFLOWS/SAFE-REPOSITORY-UPDATE.md</code>
+              <code class="module-card__path" title="WORKFLOWS/SAFE-REPOSITORY-UPDATE.md">WORKFLOWS/SAFE-REPOSITORY-UPDATE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/SAFE-REPOSITORY-UPDATE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Atualização segura do pacote (WORKFLOWS/SAFE-REPOSITORY-UPDATE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="workflows" data-category="workflows" data-search="producao de site produzir site como prompt para outra ia no caso de cliente externo ou por implementacao direta em projeto proprio. workflows/website-production.md fluxos producao site website production prompt cliente implementacao">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg></span>
+              <span class="module-card__area">Fluxos</span>
               <span class="module-card__num" aria-hidden="true">24</span>
             </div>
             <h3 class="module-card__title">Produção de site</h3>
             <p class="module-card__desc">Produzir site como prompt para outra IA, no caso de cliente externo, ou por implementação direta, em projeto próprio.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WORKFLOWS/WEBSITE-PRODUCTION.md</code>
+              <code class="module-card__path" title="WORKFLOWS/WEBSITE-PRODUCTION.md">WORKFLOWS/WEBSITE-PRODUCTION.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WORKFLOWS/WEBSITE-PRODUCTION.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Produção de site (WORKFLOWS/WEBSITE-PRODUCTION.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
@@ -424,72 +447,78 @@
           <li class="module-card" data-module-card data-area="prompts" data-category="prompts" data-search="prompt mestre de engenharia modelo geral para pedidos de engenharia com tabela de variaveis e saida esperada. prompts/master-engineering-prompt.md prompts master prompt mestre engenharia template geral">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></span>
+              <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">25</span>
             </div>
             <h3 class="module-card__title">Prompt mestre de engenharia</h3>
             <p class="module-card__desc">Modelo geral para pedidos de engenharia, com tabela de variáveis e saída esperada.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">PROMPTS/MASTER-ENGINEERING-PROMPT.md</code>
+              <code class="module-card__path" title="PROMPTS/MASTER-ENGINEERING-PROMPT.md">PROMPTS/MASTER-ENGINEERING-PROMPT.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/PROMPTS/MASTER-ENGINEERING-PROMPT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Prompt mestre de engenharia (PROMPTS/MASTER-ENGINEERING-PROMPT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="prompts" data-category="prompts" data-search="projeto de software modelo de prompt para encomendar um projeto de software com escopo e variaveis explicitos. prompts/software-project-prompt.md prompts projeto software prompt template aplicativo sistema">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></span>
+              <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">26</span>
             </div>
             <h3 class="module-card__title">Projeto de software</h3>
             <p class="module-card__desc">Modelo de prompt para encomendar um projeto de software com escopo e variáveis explícitos.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">PROMPTS/SOFTWARE-PROJECT-PROMPT.md</code>
+              <code class="module-card__path" title="PROMPTS/SOFTWARE-PROJECT-PROMPT.md">PROMPTS/SOFTWARE-PROJECT-PROMPT.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/PROMPTS/SOFTWARE-PROJECT-PROMPT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Projeto de software (PROMPTS/SOFTWARE-PROJECT-PROMPT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="prompts" data-category="prompts" data-search="site cinematografico prompt para site com direcao visual cinematografica combinavel com o preambulo de padroes web da mesma pasta. prompts/cinematic-website-prompt.md prompts site cinematografico cinematic website prompt 3d">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></span>
+              <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">27</span>
             </div>
             <h3 class="module-card__title">Site cinematográfico</h3>
             <p class="module-card__desc">Prompt para site com direção visual cinematográfica, combinável com o preâmbulo de padrões web da mesma pasta.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">PROMPTS/CINEMATIC-WEBSITE-PROMPT.md</code>
+              <code class="module-card__path" title="PROMPTS/CINEMATIC-WEBSITE-PROMPT.md">PROMPTS/CINEMATIC-WEBSITE-PROMPT.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/PROMPTS/CINEMATIC-WEBSITE-PROMPT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Site cinematográfico (PROMPTS/CINEMATIC-WEBSITE-PROMPT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="prompts" data-category="prompts" data-search="privacidade de site empresarial prompt de conformidade de privacidade para site de empresa sem inventar dados cadastrais o que falta vira lacuna declarada. prompts/business-website-privacy-compliance-prompt.md prompts privacidade lgpd site empresarial compliance prompt cookies">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></span>
+              <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">28</span>
             </div>
             <h3 class="module-card__title">Privacidade de site empresarial</h3>
             <p class="module-card__desc">Prompt de conformidade de privacidade para site de empresa, sem inventar dados cadastrais: o que falta vira lacuna declarada.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">PROMPTS/BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md</code>
+              <code class="module-card__path" title="PROMPTS/BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md">PROMPTS/BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/PROMPTS/BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Privacidade de site empresarial (PROMPTS/BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="prompts" data-category="prompts" data-search="engenharia reversa prompt estruturado em torno do portao de autorizacao sem autorizacao legitima a analise nao comeca. prompts/reverse-engineering-prompt.md prompts engenharia reversa reverse engineering prompt autorizacao">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></span>
+              <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">29</span>
             </div>
-            <h3 class="module-card__title">Engenharia reversa</h3>
+            <h3 class="module-card__title">Engenharia reversa — prompt</h3>
             <p class="module-card__desc">Prompt estruturado em torno do portão de autorização: sem autorização legítima, a análise não começa.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">PROMPTS/REVERSE-ENGINEERING-PROMPT.md</code>
-              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/PROMPTS/REVERSE-ENGINEERING-PROMPT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Engenharia reversa (PROMPTS/REVERSE-ENGINEERING-PROMPT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <code class="module-card__path" title="PROMPTS/REVERSE-ENGINEERING-PROMPT.md">PROMPTS/REVERSE-ENGINEERING-PROMPT.md</code>
+              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/PROMPTS/REVERSE-ENGINEERING-PROMPT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Engenharia reversa — prompt (PROMPTS/REVERSE-ENGINEERING-PROMPT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="prompts" data-category="prompts" data-search="video do briefing a entrega prompt mestre para produzir video do zero a partir de um briefing com variaveis e criterio de qualidade. prompts/video-brief-to-final-prompt.md prompts video briefing brief final prompt produzir zero">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></span>
+              <span class="module-card__area">Prompts</span>
               <span class="module-card__num" aria-hidden="true">30</span>
             </div>
             <h3 class="module-card__title">Vídeo do briefing à entrega</h3>
             <p class="module-card__desc">Prompt mestre para produzir vídeo do zero a partir de um briefing, com variáveis e critério de qualidade.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">PROMPTS/VIDEO-BRIEF-TO-FINAL-PROMPT.md</code>
+              <code class="module-card__path" title="PROMPTS/VIDEO-BRIEF-TO-FINAL-PROMPT.md">PROMPTS/VIDEO-BRIEF-TO-FINAL-PROMPT.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/PROMPTS/VIDEO-BRIEF-TO-FINAL-PROMPT.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Vídeo do briefing à entrega (PROMPTS/VIDEO-BRIEF-TO-FINAL-PROMPT.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
@@ -507,72 +536,78 @@
           <li class="module-card" data-module-card data-area="checklists" data-category="checklists" data-search="qualidade de software avaliar se uma mudanca de software esta pronta para entregar requisitos escopo revisao e documentacao. checklists/software-quality.md conferencias qualidade software entrega requisitos escopo revisao documentacao">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+              <span class="module-card__area">Conferências</span>
               <span class="module-card__num" aria-hidden="true">31</span>
             </div>
-            <h3 class="module-card__title">Qualidade de software</h3>
+            <h3 class="module-card__title">Qualidade de software — conferência</h3>
             <p class="module-card__desc">Avaliar se uma mudança de software está pronta para entregar: requisitos, escopo, revisão e documentação.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CHECKLISTS/SOFTWARE-QUALITY.md</code>
-              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHECKLISTS/SOFTWARE-QUALITY.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Qualidade de software (CHECKLISTS/SOFTWARE-QUALITY.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <code class="module-card__path" title="CHECKLISTS/SOFTWARE-QUALITY.md">CHECKLISTS/SOFTWARE-QUALITY.md</code>
+              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHECKLISTS/SOFTWARE-QUALITY.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Qualidade de software — conferência (CHECKLISTS/SOFTWARE-QUALITY.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="checklists" data-category="checklists" data-search="testes de software planejar e executar testes de uma mudanca niveis casos ambiente regressao e registro do resultado. checklists/software-testing.md conferencias testes software testing niveis casos ambiente regressao">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+              <span class="module-card__area">Conferências</span>
               <span class="module-card__num" aria-hidden="true">32</span>
             </div>
             <h3 class="module-card__title">Testes de software</h3>
             <p class="module-card__desc">Planejar e executar testes de uma mudança: níveis, casos, ambiente, regressão e registro do resultado.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CHECKLISTS/SOFTWARE-TESTING.md</code>
+              <code class="module-card__path" title="CHECKLISTS/SOFTWARE-TESTING.md">CHECKLISTS/SOFTWARE-TESTING.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHECKLISTS/SOFTWARE-TESTING.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Testes de software (CHECKLISTS/SOFTWARE-TESTING.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="checklists" data-category="checklists" data-search="seguranca revisao defensiva autorizacao segredos entradas autenticacao autorizacao e dependencias. checklists/security.md conferencias seguranca security revisao defensiva segredos autenticacao dependencias">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+              <span class="module-card__area">Conferências</span>
               <span class="module-card__num" aria-hidden="true">33</span>
             </div>
             <h3 class="module-card__title">Segurança</h3>
             <p class="module-card__desc">Revisão defensiva: autorização, segredos, entradas, autenticação, autorização e dependências.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CHECKLISTS/SECURITY.md</code>
+              <code class="module-card__path" title="CHECKLISTS/SECURITY.md">CHECKLISTS/SECURITY.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHECKLISTS/SECURITY.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Segurança (CHECKLISTS/SECURITY.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="checklists" data-category="checklists" data-search="site empresarial entregar ou auditar site de empresa conteudo design acessibilidade lgpd e cookies e parte tecnica. checklists/website-quality.md conferencias site empresarial website quality acessibilidade lgpd cookies conteudo">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+              <span class="module-card__area">Conferências</span>
               <span class="module-card__num" aria-hidden="true">34</span>
             </div>
             <h3 class="module-card__title">Site empresarial</h3>
             <p class="module-card__desc">Entregar ou auditar site de empresa: conteúdo, design, acessibilidade, LGPD e cookies, e parte técnica.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CHECKLISTS/WEBSITE-QUALITY.md</code>
+              <code class="module-card__path" title="CHECKLISTS/WEBSITE-QUALITY.md">CHECKLISTS/WEBSITE-QUALITY.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHECKLISTS/WEBSITE-QUALITY.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Site empresarial (CHECKLISTS/WEBSITE-QUALITY.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="checklists" data-category="checklists" data-search="producao de video conferencia de fechamento de uma producao de video antes de considerar a entrega pronta. checklists/video-production.md conferencias producao video checklist entrega render audio legenda">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+              <span class="module-card__area">Conferências</span>
               <span class="module-card__num" aria-hidden="true">35</span>
             </div>
             <h3 class="module-card__title">Produção de vídeo</h3>
             <p class="module-card__desc">Conferência de fechamento de uma produção de vídeo, antes de considerar a entrega pronta.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CHECKLISTS/VIDEO-PRODUCTION.md</code>
+              <code class="module-card__path" title="CHECKLISTS/VIDEO-PRODUCTION.md">CHECKLISTS/VIDEO-PRODUCTION.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHECKLISTS/VIDEO-PRODUCTION.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Produção de vídeo (CHECKLISTS/VIDEO-PRODUCTION.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="checklists" data-category="checklists" data-search="entrega de agente de ia conferencia de fechamento do trabalho de um agente com o que foi verificado separado do que nao foi. checklists/ai-agent-delivery.md conferencias entrega agente ia ai agent delivery fechamento evidencia">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+              <span class="module-card__area">Conferências</span>
               <span class="module-card__num" aria-hidden="true">36</span>
             </div>
             <h3 class="module-card__title">Entrega de agente de IA</h3>
             <p class="module-card__desc">Conferência de fechamento do trabalho de um agente, com o que foi verificado separado do que não foi.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">CHECKLISTS/AI-AGENT-DELIVERY.md</code>
+              <code class="module-card__path" title="CHECKLISTS/AI-AGENT-DELIVERY.md">CHECKLISTS/AI-AGENT-DELIVERY.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHECKLISTS/AI-AGENT-DELIVERY.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Entrega de agente de IA (CHECKLISTS/AI-AGENT-DELIVERY.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
@@ -590,60 +625,65 @@
           <li class="module-card" data-module-card data-area="web" data-category="web" data-search="padroes de construcao web requisitos obrigatorios ao criar reformular ou revisar qualquer site acessibilidade desempenho seo e seguranca. web/web-build-standards.md web padroes construcao site web build standards wcag acessibilidade performance seo">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+              <span class="module-card__area">Web</span>
               <span class="module-card__num" aria-hidden="true">37</span>
             </div>
             <h3 class="module-card__title">Padrões de construção web</h3>
             <p class="module-card__desc">Requisitos obrigatórios ao criar, reformular ou revisar qualquer site: acessibilidade, desempenho, SEO e segurança.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WEB/WEB-BUILD-STANDARDS.md</code>
+              <code class="module-card__path" title="WEB/WEB-BUILD-STANDARDS.md">WEB/WEB-BUILD-STANDARDS.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WEB/WEB-BUILD-STANDARDS.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Padrões de construção web (WEB/WEB-BUILD-STANDARDS.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="web" data-category="web" data-search="icones lucide lucide como biblioteca unica de icones do site importando so os usados sem misturar bibliotecas nem usar emoji como icone. web/icons-lucide.md web icones lucide svg interface biblioteca">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+              <span class="module-card__area">Web</span>
               <span class="module-card__num" aria-hidden="true">38</span>
             </div>
             <h3 class="module-card__title">Ícones Lucide</h3>
             <p class="module-card__desc">Lucide como biblioteca única de ícones do site, importando só os usados — sem misturar bibliotecas nem usar emoji como ícone.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WEB/ICONS-LUCIDE.md</code>
+              <code class="module-card__path" title="WEB/ICONS-LUCIDE.md">WEB/ICONS-LUCIDE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WEB/ICONS-LUCIDE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Ícones Lucide (WEB/ICONS-LUCIDE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="web" data-category="web" data-search="conformidade legal indice de privacidade lgpd cookies politicas e termos com modelos e checklists de mapeamento de dados. web/legal-compliance/readme.md web legal compliance lgpd privacidade cookies politicas termos modelos">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+              <span class="module-card__area">Web</span>
               <span class="module-card__num" aria-hidden="true">39</span>
             </div>
             <h3 class="module-card__title">Conformidade legal</h3>
             <p class="module-card__desc">Índice de privacidade, LGPD, cookies, políticas e termos, com modelos e checklists de mapeamento de dados.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WEB/LEGAL-COMPLIANCE/README.md</code>
+              <code class="module-card__path" title="WEB/LEGAL-COMPLIANCE/README.md">WEB/LEGAL-COMPLIANCE/README.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WEB/LEGAL-COMPLIANCE/README.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Conformidade legal (WEB/LEGAL-COMPLIANCE/README.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="web" data-category="web" data-search="banner de cookies anpd especificacao para implementar ou auditar o banner de cookies em duas camadas com rejeitar e configurar no mesmo destaque que aceitar. web/legal-compliance/cookie-banner-anpd-spec.md web banner cookies anpd consentimento especificacao rejeitar configurar aceitar">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+              <span class="module-card__area">Web</span>
               <span class="module-card__num" aria-hidden="true">40</span>
             </div>
             <h3 class="module-card__title">Banner de cookies (ANPD)</h3>
             <p class="module-card__desc">Especificação para implementar ou auditar o banner de cookies em duas camadas, com rejeitar e configurar no mesmo destaque que aceitar.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md</code>
+              <code class="module-card__path" title="WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md">WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Banner de cookies (ANPD) (WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="web" data-category="web" data-search="eca digital e menores cuidados quando o publico do site pode incluir menores de 18 anos com recomendacao de revisao juridica. web/legal-compliance/eca-digital-minors.md web eca digital menores criancas adolescentes publico infantil">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+              <span class="module-card__area">Web</span>
               <span class="module-card__num" aria-hidden="true">41</span>
             </div>
             <h3 class="module-card__title">ECA Digital e menores</h3>
             <p class="module-card__desc">Cuidados quando o público do site pode incluir menores de 18 anos, com recomendação de revisão jurídica.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md</code>
+              <code class="module-card__path" title="WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md">WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: ECA Digital e menores (WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
@@ -661,73 +701,79 @@
           <li class="module-card" data-module-card data-area="video" data-category="video" data-search="video do zero entrada geral para video completo sem filmagem do briefing a entrega escolhendo um pipeline por vez. video/video-from-zero.md video video zero briefing entrega pipeline sem filmagem">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+              <span class="module-card__area">Vídeo</span>
               <span class="module-card__num" aria-hidden="true">42</span>
             </div>
             <h3 class="module-card__title">Vídeo do zero</h3>
             <p class="module-card__desc">Entrada geral para vídeo completo sem filmagem, do briefing à entrega, escolhendo um pipeline por vez.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">VIDEO/VIDEO-FROM-ZERO.md</code>
+              <code class="module-card__path" title="VIDEO/VIDEO-FROM-ZERO.md">VIDEO/VIDEO-FROM-ZERO.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/VIDEO/VIDEO-FROM-ZERO.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Vídeo do zero (VIDEO/VIDEO-FROM-ZERO.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="video" data-category="video" data-search="playbook remotion video programatico e repetivel com dados e propriedades para modelos que renderizam muitas variantes. video/remotion-playbook.md video remotion playbook template dados props react render">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+              <span class="module-card__area">Vídeo</span>
               <span class="module-card__num" aria-hidden="true">43</span>
             </div>
             <h3 class="module-card__title">Playbook Remotion</h3>
             <p class="module-card__desc">Vídeo programático e repetível com dados e propriedades, para modelos que renderizam muitas variantes.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">VIDEO/REMOTION-PLAYBOOK.md</code>
+              <code class="module-card__path" title="VIDEO/REMOTION-PLAYBOOK.md">VIDEO/REMOTION-PLAYBOOK.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/VIDEO/REMOTION-PLAYBOOK.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Playbook Remotion (VIDEO/REMOTION-PLAYBOOK.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="video" data-category="video" data-search="principios de motion movimento legivel e profissional ritmo suavizacao e tipografia em movimento em paralelo a producao. video/motion-design-principles.md video motion design principios movimento ritmo easing tipografia animacao">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+              <span class="module-card__area">Vídeo</span>
               <span class="module-card__num" aria-hidden="true">44</span>
             </div>
             <h3 class="module-card__title">Princípios de motion</h3>
             <p class="module-card__desc">Movimento legível e profissional: ritmo, suavização e tipografia em movimento, em paralelo à produção.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">VIDEO/MOTION-DESIGN-PRINCIPLES.md</code>
+              <code class="module-card__path" title="VIDEO/MOTION-DESIGN-PRINCIPLES.md">VIDEO/MOTION-DESIGN-PRINCIPLES.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/VIDEO/MOTION-DESIGN-PRINCIPLES.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Princípios de motion (VIDEO/MOTION-DESIGN-PRINCIPLES.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="video" data-category="video" data-search="video gerado por ia cenas geradas por modelo de ia com montagem e controle de qualidade nas etapas seguintes. video/ai-video-generation.md video ia geracao video ai generation cenas modelo generativo">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+              <span class="module-card__area">Vídeo</span>
               <span class="module-card__num" aria-hidden="true">45</span>
             </div>
             <h3 class="module-card__title">Vídeo gerado por IA</h3>
             <p class="module-card__desc">Cenas geradas por modelo de IA, com montagem e controle de qualidade nas etapas seguintes.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">VIDEO/AI-VIDEO-GENERATION.md</code>
+              <code class="module-card__path" title="VIDEO/AI-VIDEO-GENERATION.md">VIDEO/AI-VIDEO-GENERATION.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/VIDEO/AI-VIDEO-GENERATION.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Vídeo gerado por IA (VIDEO/AI-VIDEO-GENERATION.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="video" data-category="video" data-search="receitas ffmpeg inspecionar antes de converter cortar converter extrair audio e gerar copias de trabalho com ffmpeg e ffprobe. video/ffmpeg-cookbook.md video ffmpeg ffprobe cookbook cortar converter audio proxy receitas">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+              <span class="module-card__area">Vídeo</span>
               <span class="module-card__num" aria-hidden="true">46</span>
             </div>
             <h3 class="module-card__title">Receitas FFmpeg</h3>
             <p class="module-card__desc">Inspecionar antes de converter: cortar, converter, extrair áudio e gerar cópias de trabalho com FFmpeg e FFprobe.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">VIDEO/FFMPEG-COOKBOOK.md</code>
+              <code class="module-card__path" title="VIDEO/FFMPEG-COOKBOOK.md">VIDEO/FFMPEG-COOKBOOK.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/VIDEO/FFMPEG-COOKBOOK.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Receitas FFmpeg (VIDEO/FFMPEG-COOKBOOK.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="video" data-category="video" data-search="qualidade de video revisar e aprovar video pronto com passa ou reprova mensuravel item bloqueante volta a etapa de origem. video/video-qa.md video qa qualidade video revisar aprovar limiares mensuravel">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+              <span class="module-card__area">Vídeo</span>
               <span class="module-card__num" aria-hidden="true">47</span>
             </div>
-            <h3 class="module-card__title">Qualidade de vídeo</h3>
+            <h3 class="module-card__title">Qualidade de vídeo — revisão (QA)</h3>
             <p class="module-card__desc">Revisar e aprovar vídeo pronto com passa ou reprova mensurável; item bloqueante volta à etapa de origem.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">VIDEO/VIDEO-QA.md</code>
-              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/VIDEO/VIDEO-QA.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Qualidade de vídeo (VIDEO/VIDEO-QA.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+              <code class="module-card__path" title="VIDEO/VIDEO-QA.md">VIDEO/VIDEO-QA.md</code>
+              <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/VIDEO/VIDEO-QA.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Qualidade de vídeo — revisão (QA) (VIDEO/VIDEO-QA.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           </ul>
@@ -744,60 +790,65 @@
           <li class="module-card" data-module-card data-area="knowledge" data-category="knowledge" data-search="fundamentos essenciais conceitos acionaveis para escopo confuso decisao dificil de desfazer e teste que nao prova nada. knowledge/fundamentals.md conhecimento fundamentos essenciais conceitos decisao escopo teste">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+              <span class="module-card__area">Conhecimento</span>
               <span class="module-card__num" aria-hidden="true">48</span>
             </div>
             <h3 class="module-card__title">Fundamentos essenciais</h3>
             <p class="module-card__desc">Conceitos acionáveis para escopo confuso, decisão difícil de desfazer e teste que não prova nada.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">KNOWLEDGE/FUNDAMENTALS.md</code>
+              <code class="module-card__path" title="KNOWLEDGE/FUNDAMENTALS.md">KNOWLEDGE/FUNDAMENTALS.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/KNOWLEDGE/FUNDAMENTALS.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Fundamentos essenciais (KNOWLEDGE/FUNDAMENTALS.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="knowledge" data-category="knowledge" data-search="fundamentos web site lento imagem pesada cache e fonte travando a renderizacao os conceitos por tras dos core web vitals. knowledge/web-fundamentals.md conhecimento web fundamentos performance core web vitals cache imagem fonte">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+              <span class="module-card__area">Conhecimento</span>
               <span class="module-card__num" aria-hidden="true">49</span>
             </div>
             <h3 class="module-card__title">Fundamentos web</h3>
             <p class="module-card__desc">Site lento, imagem pesada, cache e fonte travando a renderização: os conceitos por trás dos Core Web Vitals.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">KNOWLEDGE/WEB-FUNDAMENTALS.md</code>
+              <code class="module-card__path" title="KNOWLEDGE/WEB-FUNDAMENTALS.md">KNOWLEDGE/WEB-FUNDAMENTALS.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/KNOWLEDGE/WEB-FUNDAMENTALS.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Fundamentos web (KNOWLEDGE/WEB-FUNDAMENTALS.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="knowledge" data-category="knowledge" data-search="playbook web 3d cena 3d no site modelo glb e taxa de quadros inclusive quando imagem ou video resolve melhor que 3d. knowledge/web-3d-playbook.md conhecimento web 3d playbook glb fps cena tridimensional">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+              <span class="module-card__area">Conhecimento</span>
               <span class="module-card__num" aria-hidden="true">50</span>
             </div>
             <h3 class="module-card__title">Playbook Web 3D</h3>
             <p class="module-card__desc">Cena 3D no site, modelo GLB e taxa de quadros — inclusive quando imagem ou vídeo resolve melhor que 3D.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">KNOWLEDGE/WEB-3D-PLAYBOOK.md</code>
+              <code class="module-card__path" title="KNOWLEDGE/WEB-3D-PLAYBOOK.md">KNOWLEDGE/WEB-3D-PLAYBOOK.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/KNOWLEDGE/WEB-3D-PLAYBOOK.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Playbook Web 3D (KNOWLEDGE/WEB-3D-PLAYBOOK.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="knowledge" data-category="knowledge" data-search="fundamentos de api erro http webhook paginacao limite de requisicoes e nova tentativa a ficha de apoio a integracao. knowledge/api-fundamentals.md conhecimento api fundamentos http webhook paginacao retry limite requisicoes">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+              <span class="module-card__area">Conhecimento</span>
               <span class="module-card__num" aria-hidden="true">51</span>
             </div>
             <h3 class="module-card__title">Fundamentos de API</h3>
             <p class="module-card__desc">Erro HTTP, webhook, paginação, limite de requisições e nova tentativa: a ficha de apoio à integração.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">KNOWLEDGE/API-FUNDAMENTALS.md</code>
+              <code class="module-card__path" title="KNOWLEDGE/API-FUNDAMENTALS.md">KNOWLEDGE/API-FUNDAMENTALS.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/KNOWLEDGE/API-FUNDAMENTALS.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Fundamentos de API (KNOWLEDGE/API-FUNDAMENTALS.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="knowledge" data-category="knowledge" data-search="seguranca basica login permissao segredo vazado entrada do usuario e cabecalhos de seguranca em ficha curta e verificavel. knowledge/security-basics.md conhecimento seguranca basico login permissao segredo entrada usuario headers">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+              <span class="module-card__area">Conhecimento</span>
               <span class="module-card__num" aria-hidden="true">52</span>
             </div>
             <h3 class="module-card__title">Segurança básica</h3>
             <p class="module-card__desc">Login, permissão, segredo vazado, entrada do usuário e cabeçalhos de segurança, em ficha curta e verificável.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">KNOWLEDGE/SECURITY-BASICS.md</code>
+              <code class="module-card__path" title="KNOWLEDGE/SECURITY-BASICS.md">KNOWLEDGE/SECURITY-BASICS.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/KNOWLEDGE/SECURITY-BASICS.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Segurança básica (KNOWLEDGE/SECURITY-BASICS.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
@@ -815,48 +866,52 @@
           <li class="module-card" data-module-card data-area="evaluations" data-category="evaluations" data-search="como avaliar a skill procedimento manual de avaliacao e o estado atual sem maquiagem o que existe o que falta e o que nao se pode afirmar. evaluations/readme.md avaliacoes avaliar skill estado manual baseline linha base honesto">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+              <span class="module-card__area">Avaliações</span>
               <span class="module-card__num" aria-hidden="true">53</span>
             </div>
             <h3 class="module-card__title">Como avaliar a Skill</h3>
             <p class="module-card__desc">Procedimento manual de avaliação e o estado atual, sem maquiagem: o que existe, o que falta e o que não se pode afirmar.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">EVALUATIONS/README.md</code>
+              <code class="module-card__path" title="EVALUATIONS/README.md">EVALUATIONS/README.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/EVALUATIONS/README.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Como avaliar a Skill (EVALUATIONS/README.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="evaluations" data-category="evaluations" data-search="conjunto de casos fonte canonica dos casos de avaliacao um por linha em jsonl os arquivos de casos em markdown sao visoes legiveis dele. evaluations/cases.jsonl avaliacoes casos dataset jsonl testes comportamento entrada esperado">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+              <span class="module-card__area">Avaliações</span>
               <span class="module-card__num" aria-hidden="true">54</span>
             </div>
             <h3 class="module-card__title">Conjunto de casos</h3>
             <p class="module-card__desc">Fonte canônica dos casos de avaliação, um por linha em JSONL; os arquivos de casos em Markdown são visões legíveis dele.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">EVALUATIONS/cases.jsonl</code>
+              <code class="module-card__path" title="EVALUATIONS/cases.jsonl">EVALUATIONS/cases.jsonl</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/EVALUATIONS/cases.jsonl" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Conjunto de casos (EVALUATIONS/cases.jsonl) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="evaluations" data-category="evaluations" data-search="rubrica de qualidade nota de 0 a 100 com criterios pesos e ancoras em 0 50 e 100 mais a regra para item nao aplicavel. evaluations/quality-score.md avaliacoes rubrica quality score nota 0 100 ancoras criterios pesos">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+              <span class="module-card__area">Avaliações</span>
               <span class="module-card__num" aria-hidden="true">55</span>
             </div>
             <h3 class="module-card__title">Rubrica de qualidade</h3>
             <p class="module-card__desc">Nota de 0 a 100 com critérios, pesos e âncoras em 0, 50 e 100, mais a regra para item não aplicável.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">EVALUATIONS/QUALITY-SCORE.md</code>
+              <code class="module-card__path" title="EVALUATIONS/QUALITY-SCORE.md">EVALUATIONS/QUALITY-SCORE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/EVALUATIONS/QUALITY-SCORE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Rubrica de qualidade (EVALUATIONS/QUALITY-SCORE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="evaluations" data-category="evaluations" data-search="suite de regressao casos para rodar depois de mudar roteador ou especialistas antes de declarar que nada quebrou. evaluations/regression-suite.md avaliacoes regressao regression suite casos roteador especialistas mudanca">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+              <span class="module-card__area">Avaliações</span>
               <span class="module-card__num" aria-hidden="true">56</span>
             </div>
             <h3 class="module-card__title">Suíte de regressão</h3>
             <p class="module-card__desc">Casos para rodar depois de mudar roteador ou especialistas, antes de declarar que nada quebrou.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">EVALUATIONS/REGRESSION-SUITE.md</code>
+              <code class="module-card__path" title="EVALUATIONS/REGRESSION-SUITE.md">EVALUATIONS/REGRESSION-SUITE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/EVALUATIONS/REGRESSION-SUITE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Suíte de regressão (EVALUATIONS/REGRESSION-SUITE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
@@ -874,48 +929,52 @@
           <li class="module-card" data-module-card data-area="tools" data-category="tools" data-search="catalogo de ferramentas ferramentas por categoria quando usar comando tipico alternativa se faltar risco e como verificar. tools/tool-catalog.md ferramentas catalogo ferramentas tool catalog escolher comando fallback risco">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+              <span class="module-card__area">Ferramentas</span>
               <span class="module-card__num" aria-hidden="true">57</span>
             </div>
             <h3 class="module-card__title">Catálogo de ferramentas</h3>
             <p class="module-card__desc">Ferramentas por categoria: quando usar, comando típico, alternativa se faltar, risco e como verificar.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">TOOLS/TOOL-CATALOG.md</code>
+              <code class="module-card__path" title="TOOLS/TOOL-CATALOG.md">TOOLS/TOOL-CATALOG.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/TOOLS/TOOL-CATALOG.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Catálogo de ferramentas (TOOLS/TOOL-CATALOG.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="tools" data-category="tools" data-search="receitas de automacao automacoes passo a passo com pre-condicoes verificacao reversao e criterio de parada. tools/automation-recipes.md ferramentas receitas automacao automation recipes passos verificacao reversao">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+              <span class="module-card__area">Ferramentas</span>
               <span class="module-card__num" aria-hidden="true">58</span>
             </div>
             <h3 class="module-card__title">Receitas de automação</h3>
             <p class="module-card__desc">Automações passo a passo com pré-condições, verificação, reversão e critério de parada.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">TOOLS/AUTOMATION-RECIPES.md</code>
+              <code class="module-card__path" title="TOOLS/AUTOMATION-RECIPES.md">TOOLS/AUTOMATION-RECIPES.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/TOOLS/AUTOMATION-RECIPES.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Receitas de automação (TOOLS/AUTOMATION-RECIPES.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="tools" data-category="tools" data-search="limites de automacao antes de qualquer comando que escreva apague publique ou toque segredo impacto simulacao copia de seguranca e registro. tools/automation-guardrails.md ferramentas limites automacao guardrails impacto dry run backup segredos">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+              <span class="module-card__area">Ferramentas</span>
               <span class="module-card__num" aria-hidden="true">59</span>
             </div>
             <h3 class="module-card__title">Limites de automação</h3>
             <p class="module-card__desc">Antes de qualquer comando que escreva, apague, publique ou toque segredo: impacto, simulação, cópia de segurança e registro.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">TOOLS/AUTOMATION-GUARDRAILS.md</code>
+              <code class="module-card__path" title="TOOLS/AUTOMATION-GUARDRAILS.md">TOOLS/AUTOMATION-GUARDRAILS.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/TOOLS/AUTOMATION-GUARDRAILS.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Limites de automação (TOOLS/AUTOMATION-GUARDRAILS.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
           <li class="module-card" data-module-card data-area="tools" data-category="tools" data-search="guia dos scripts do repo para quem mantem este repositorio uso entradas saidas codigos de saida e riscos dos scripts existentes. tools/repo-scripts-guide.md ferramentas scripts repositorio guia repo scripts manifesto validacao manutencao">
             <div class="module-card__top">
               <span class="module-card__icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+              <span class="module-card__area">Ferramentas</span>
               <span class="module-card__num" aria-hidden="true">60</span>
             </div>
             <h3 class="module-card__title">Guia dos scripts do repo</h3>
             <p class="module-card__desc">Para quem mantém este repositório: uso, entradas, saídas, códigos de saída e riscos dos scripts existentes.</p>
             <div class="module-card__footer">
-              <code class="module-card__path">TOOLS/REPO-SCRIPTS-GUIDE.md</code>
+              <code class="module-card__path" title="TOOLS/REPO-SCRIPTS-GUIDE.md">TOOLS/REPO-SCRIPTS-GUIDE.md</code>
               <a class="module-card__link" href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/TOOLS/REPO-SCRIPTS-GUIDE.md" target="_blank" rel="noopener noreferrer" ><span>Abrir arquivo</span><span class="sr-only">: Guia dos scripts do repo (TOOLS/REPO-SCRIPTS-GUIDE.md) no GitHub (abre em nova guia)</span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
             </div>
           </li>
@@ -936,7 +995,7 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="../landing-page/index.html" aria-label="Engineering Creative AI — voltar à página inicial">
+        <a class="brand" href="../" aria-label="Engineering Creative AI — voltar à página inicial">
           <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 4v16"/><path d="M5.07 8l13.86 8"/><path d="M18.93 8L5.07 16"/></svg></span>
           <span class="brand-text"><span class="brand-name">Engineering Creative AI</span><span class="brand-version">v3.2.0</span></span>
         </a>
@@ -947,7 +1006,7 @@
       <nav class="footer-col" aria-label="Navegação do rodapé">
         <h2 class="footer-title">Navegação</h2>
         <ul class="footer-links">
-          <li><a href="../landing-page/index.html">Voltar à página inicial</a></li>
+          <li><a href="../">Voltar à página inicial</a></li>
           <li><a href="#catalogo">Catálogo de módulos</a></li>
           <li><a href="#core">Núcleo</a></li>
           <li><a href="#specialists">Especialistas</a></li>
@@ -959,7 +1018,7 @@
         <ul class="footer-links">
           <li><a href="https://github.com/LLGGJ/engineering-creative-ai" target="_blank" rel="noopener noreferrer" aria-label="GitHub (abre em nova guia)">GitHub</a></li>
           <li><a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" aria-label="Licença MIT (abre em nova guia)">Licença MIT</a></li>
-          <li><a href="../landing-page/privacidade.html">Privacidade</a></li>
+          <li><a href="../privacidade.html">Privacidade</a></li>
           <li><a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-label="Changelog (abre em nova guia)">Changelog</a></li>
           <li><a href="https://github.com/LLGGJ/engineering-creative-ai/blob/main/SUPPORT.md" target="_blank" rel="noopener noreferrer" aria-label="Suporte (abre em nova guia)">Suporte</a></li>
         </ul>

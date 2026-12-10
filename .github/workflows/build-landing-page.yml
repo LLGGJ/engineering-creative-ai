@@ -3,10 +3,16 @@ on:
   push:
     paths:
       - "landing-page/**"
+      - "portal/index.html"
+      - "portal/styles.css"
+      - "portal/script.js"
       - ".github/workflows/build-landing-page.yml"
   pull_request:
     paths:
       - "landing-page/**"
+      - "portal/index.html"
+      - "portal/styles.css"
+      - "portal/script.js"
       - ".github/workflows/build-landing-page.yml"
   workflow_dispatch:
 permissions:
@@ -16,25 +22,64 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble static site
-        # Todos os arquivos locais referenciados por index.html/privacidade.html
-        # (href/src) e pelos scripts: sem extras.css, logo.svg e
-        # privacidade.html o artifact abria sem estilos complementares,
-        # sem logotipo/favicon e com o link de privacidade quebrado.
+      - name: Validate site files
+        # Todos os arquivos publicados: landing na raiz + portal em portal/.
+        # Falhar aqui é melhor que montar um dist sem logo.svg, og.svg,
+        # sitemap.xml, robots.txt ou um arquivo do portal.
         run: |
-          mkdir -p landing-page/dist
+          test -f landing-page/index.html
+          test -f landing-page/privacidade.html
+          test -f landing-page/styles.css
+          test -f landing-page/app.js
+          test -f landing-page/scene.js
+          test -f landing-page/logo.svg
+          test -f landing-page/og.svg
+          test -f landing-page/llms.txt
+          test -f landing-page/sitemap.xml
+          test -f landing-page/robots.txt
+          test -f portal/index.html
+          test -f portal/styles.css
+          test -f portal/script.js
+      - name: Assemble static site
+        # dist = landing na raiz + portal em dist/portal/.
+        # Lista explícita de arquivos: README.md (landing-page/ e portal/)
+        # e qualquer outro arquivo da pasta ficam fora do artifact.
+        run: |
+          mkdir -p landing-page/dist/portal
           cp \
             landing-page/index.html \
             landing-page/privacidade.html \
             landing-page/styles.css \
-            landing-page/extras.css \
             landing-page/app.js \
             landing-page/scene.js \
             landing-page/logo.svg \
+            landing-page/og.svg \
             landing-page/llms.txt \
             landing-page/sitemap.xml \
             landing-page/robots.txt \
             landing-page/dist/
+          cp \
+            portal/index.html \
+            portal/styles.css \
+            portal/script.js \
+            landing-page/dist/portal/
+      - name: Validate assembled dist
+        run: |
+          test -f landing-page/dist/index.html
+          test -f landing-page/dist/privacidade.html
+          test -f landing-page/dist/styles.css
+          test -f landing-page/dist/app.js
+          test -f landing-page/dist/scene.js
+          test -f landing-page/dist/logo.svg
+          test -f landing-page/dist/og.svg
+          test -f landing-page/dist/llms.txt
+          test -f landing-page/dist/sitemap.xml
+          test -f landing-page/dist/robots.txt
+          test -f landing-page/dist/portal/index.html
+          test -f landing-page/dist/portal/styles.css
+          test -f landing-page/dist/portal/script.js
+          test ! -e landing-page/dist/README.md
+          test ! -e landing-page/dist/portal/README.md
       - name: Upload site artifact
         uses: actions/upload-artifact@v4
         with:

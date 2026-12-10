@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "landing-page/**"
+      - "portal/index.html"
+      - "portal/styles.css"
+      - "portal/script.js"
       - ".github/workflows/deploy-github-pages.yml"
   workflow_dispatch:
 
@@ -27,24 +30,74 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Validate landing page files
-        # Todos os arquivos locais referenciados por index.html/privacidade.html
-        # (href/src) e pelos scripts; falhar aqui é melhor que publicar a
-        # página sem extras.css, logo.svg ou privacidade.html.
+      - name: Validate site files
+        # Todos os arquivos publicados: landing na raiz + portal em portal/.
+        # Falhar aqui é melhor que publicar sem logo.svg, og.svg,
+        # sitemap.xml, robots.txt ou um arquivo do portal.
         run: |
           test -f landing-page/index.html
           test -f landing-page/privacidade.html
           test -f landing-page/styles.css
-          test -f landing-page/extras.css
           test -f landing-page/app.js
           test -f landing-page/scene.js
           test -f landing-page/logo.svg
+          test -f landing-page/og.svg
           test -f landing-page/llms.txt
+          test -f landing-page/sitemap.xml
+          test -f landing-page/robots.txt
+          test -f portal/index.html
+          test -f portal/styles.css
+          test -f portal/script.js
+
+      - name: Assemble static site
+        # Mesmo dist do build-landing-page.yml: landing na raiz do site
+        # e portal em dist/portal/ (publicado em /portal/).
+        # Lista explícita de arquivos: README.md (landing-page/ e portal/)
+        # e qualquer outro arquivo da pasta ficam fora da publicação.
+        run: |
+          mkdir -p landing-page/dist/portal
+          cp \
+            landing-page/index.html \
+            landing-page/privacidade.html \
+            landing-page/styles.css \
+            landing-page/app.js \
+            landing-page/scene.js \
+            landing-page/logo.svg \
+            landing-page/og.svg \
+            landing-page/llms.txt \
+            landing-page/sitemap.xml \
+            landing-page/robots.txt \
+            landing-page/dist/
+          cp \
+            portal/index.html \
+            portal/styles.css \
+            portal/script.js \
+            landing-page/dist/portal/
+
+      - name: Validate assembled dist
+        run: |
+          test -f landing-page/dist/index.html
+          test -f landing-page/dist/privacidade.html
+          test -f landing-page/dist/styles.css
+          test -f landing-page/dist/app.js
+          test -f landing-page/dist/scene.js
+          test -f landing-page/dist/logo.svg
+          test -f landing-page/dist/og.svg
+          test -f landing-page/dist/llms.txt
+          test -f landing-page/dist/sitemap.xml
+          test -f landing-page/dist/robots.txt
+          test -f landing-page/dist/portal/index.html
+          test -f landing-page/dist/portal/styles.css
+          test -f landing-page/dist/portal/script.js
+          test ! -e landing-page/dist/README.md
+          test ! -e landing-page/dist/portal/README.md
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: landing-page
+          # Publica o dist montado, nunca a pasta landing-page/ inteira
+          # (que levaria README.md junto e deixaria o portal de fora).
+          path: landing-page/dist
 
   deploy:
     environment:

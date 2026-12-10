@@ -92,6 +92,17 @@ a:hover{color:var(--accent-deep)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 svg{flex:none}
+/* Teto defensivo de ícone (correção 2026-12-10): mesmo com CSS
+   velho/parcial em cache, nenhum svg de ícone (viewBox 24) estica —
+   o HTML também traz width/height explícitos em todos os 128 svg.
+   20px: marca, card, busca, limpar, menu. 18px: link do card,
+   botões e nav. max-* em px trava qualquer regra futura distraída. */
+svg.icon,.brand-mark svg{max-width:20px;max-height:20px}
+.brand-mark svg,.module-card__icon svg,.search-clear svg,
+.search-icon,.menu-toggle svg{width:20px;height:20px}
+.module-card__link svg,.btn svg,.site-nav a svg{
+  width:18px;height:18px;max-width:18px;max-height:18px;
+}
 ::selection{background:var(--accent);color:#fff}
 
 /* Foco visível global (inegociável — DESIGN.md §6) */
@@ -230,7 +241,7 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 /* Ícones empilhados na mesma célula (toggle vira grid no mobile):
    troca com fade/rotação, sem display:none matando a transição */
 .menu-toggle svg{
-  grid-area:1/1;width:24px;height:24px;
+  grid-area:1/1;width:20px;height:20px;
   transition:opacity var(--dur-icon) ease-out,transform var(--dur-icon) ease-out,
     visibility 0s linear var(--dur-icon);
 }
@@ -281,6 +292,21 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
 
 /* ---------- Título compacto do portal (DESIGN.md §9) ---------- */
 .portal-hero{padding-top:48px;padding-bottom:40px}
+/* Entrada óbvia na carga, CSS puro (correção 2026-12-10): hero em
+   cascata 0/90/180/270ms e ferramentas a 360ms, 650ms cada, fill
+   backwards — estado final é o natural, sem JS/IO segurando nada.
+   A marca gira devagar sem parar (14s/volta): movimento contínuo
+   perceptível nos primeiros 2s, desligado em reduced-motion. */
+@keyframes rise-in{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes brand-spin{to{transform:rotate(360deg)}}
+.brand-mark svg{animation:brand-spin 14s linear infinite}
+.portal-hero .eyebrow{animation:rise-in 650ms var(--ease) backwards}
+.portal-hero h1{animation:rise-in 650ms var(--ease) 90ms backwards}
+.portal-hero .lead{animation:rise-in 650ms var(--ease) 180ms backwards}
+.portal-hero .portal-facts{animation:rise-in 650ms var(--ease) 270ms backwards}
 .portal-hero .eyebrow{margin-bottom:16px}
 .portal-hero h1{
   font-family:var(--font-display);font-weight:600;
@@ -306,6 +332,7 @@ main[tabindex="-1"]:focus,.portal-tools[tabindex="-1"]:focus{outline:none}
    O rótulo da busca é sr-only no mobile. A linha divisória é
    box-shadow interno para não somar 1px à altura. */
 .portal-tools{
+  animation:rise-in 650ms var(--ease) 360ms backwards;
   position:sticky;top:var(--header-h,64px);z-index:90;min-width:0;max-width:100%;
   padding-block:4px;
   padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
@@ -351,6 +378,10 @@ html.js .no-js-note{display:none}
 .search-icon{
   position:absolute;left:16px;top:50%;transform:translateY(-50%);
   width:20px;height:20px;color:var(--muted);pointer-events:none;
+  transition:color 180ms ease-out,transform 180ms var(--ease);
+}
+.search-box:focus-within .search-icon{
+  color:var(--accent);transform:translateY(-50%) scale(1.18);
 }
 .search-input{
   width:100%;min-width:0;max-width:100%;height:48px;padding:0 52px 0 48px; /* 48 ≥ alvo de 44 */
@@ -358,15 +389,20 @@ html.js .no-js-note{display:none}
   color:var(--ink);background:var(--surface);
   border:1.5px solid var(--line-strong);border-radius:10px;
   appearance:none;-webkit-appearance:none;
+  transition:border-color 180ms ease-out,box-shadow 180ms ease-out;
 }
 .search-input::placeholder{color:var(--muted);opacity:1}
-/* Foco da busca: anel simples de 2px. A borda NÃO vira cobalto no
-   foco — borda cobalto + outline grosso com offset desenhava um
-   anel duplo. Campo de texto recebe :focus-visible também no
-   clique, então o anel aparece em qualquer entrada. */
-.search-input:focus{border-color:var(--line-strong)}
+/* Foco da busca bem visível (correção 2026-12-10): borda cobalto +
+   anel de 3px + halo suave; o ícone da lupa cresce e acende junto
+   (regra .search-box:focus-within acima). Campo de texto recebe
+   :focus-visible também no clique: o destaque aparece em qualquer
+   entrada, teclado ou toque. */
+.search-input:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 5px rgba(30,64,216,.16);
+}
 .search-input:focus-visible{
-  outline:2px solid var(--accent);
+  outline:3px solid var(--accent);
   outline-offset:2px;
 }
 .search-input::-webkit-search-cancel-button{display:none}
@@ -476,8 +512,10 @@ html.js .no-js-note{display:none}
   background:var(--accent);
   box-shadow:0 6px 16px -8px rgba(30,64,216,.65);
   pointer-events:none;
-  transition:transform 340ms var(--ease),width 340ms var(--ease),
-    height 340ms var(--ease);
+  /* 440ms com leve overshoot: o deslize entre chips se percebe */
+  transition:transform 440ms cubic-bezier(.22,1.15,.36,1),
+    width 440ms cubic-bezier(.22,1.15,.36,1),
+    height 440ms cubic-bezier(.22,1.15,.36,1);
 }
 /* Traço laranja-sinal sob o texto, como risco de caneta na ficha */
 .chip-indicator::after{
@@ -496,7 +534,7 @@ html.js .no-js-note{display:none}
   background:transparent;
 }
 /* Toque visível no chip, ativo ou não */
-.filter-chip:active{transform:translateY(1px);background:var(--surface-2)}
+.filter-chip:active{transform:scale(.96);background:var(--surface-2)}
 .filter-chip[aria-pressed="true"]:active{background:var(--accent-deep)}
 .results-count{
   /* Linha própria acima dos chips (order:-1 na coluna), alinhada à
@@ -534,19 +572,12 @@ html.js .no-js-note{display:none}
   font-size:15px;line-height:1.55;color:var(--ink-2);max-width:68ch;
   margin-top:4px;
 }
-/* Reveal do cabeçalho sem nunca esconder: o texto nasce visível e
-   opaco em qualquer cenário (sem JS, sem IntersectionObserver,
-   reduced-motion, captura de página inteira, impressão). Quando o
-   JS marca .is-revealed — uma única vez, nunca removido — entra só
-   um deslocamento curto de subida, sem fade: mesmo capturado no
-   meio da animação, o cabeçalho está inteiro na tela. */
-@keyframes area-head-in{
-  from{transform:translateY(12px)}
-  to{transform:translateY(0)}
-}
-html.js .area-head.is-revealed{
-  animation:area-head-in var(--dur-reveal) var(--ease);
-}
+/* Cabeçalho de área entra na carga em CSS puro (correção
+   2026-12-10): sem IntersectionObserver — nada espera JS p/ se
+   mexer nem nasce invisível esperando gatilho. Fill backwards:
+   durante o atraso vale o from, ao terminar vale o estado natural
+   (opaco, sem deslocamento), com ou sem JS. */
+.area-head{animation:rise-in 650ms var(--ease) 120ms backwards}
 
 /* ---------- Grade e card de módulo (DESIGN.md §6) ---------- */
 .module-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;max-width:100%}
@@ -561,7 +592,32 @@ html.js .area-head.is-revealed{
   transition:border-color var(--dur) ease-out,box-shadow var(--dur) ease-out,
     transform var(--dur-icon) var(--ease);
 }
-.module-card:focus-within{border-color:var(--ink);box-shadow:var(--shadow-hover)}
+.module-card:focus-within{
+  border-color:var(--ink);box-shadow:var(--shadow-hover);
+  transform:translateY(-4px);
+}
+/* Cascata de entrada na carga, CSS puro (correção 2026-12-10):
+   650ms por card, atraso de 80ms por posição na grade (teto no
+   9º), subida de 26px + fade + leve giro de papel. Fill backwards:
+   o estado final é o natural — sem JS o card termina visível e o
+   hover volta a mandar no transform. Com JS, o script marca
+   .is-load-anim-done em <html> (~1,5s, ou na 1ª filtragem) e a
+   regra abaixo desliga esta animação p/ ela nunca reiniciar
+   quando a cascata de filtragem (.is-entering) sai do card. */
+@keyframes card-load{
+  from{opacity:0;transform:translateY(26px) rotate(-.6deg) scale(.985)}
+  to{opacity:1;transform:translateY(0) rotate(0deg) scale(1)}
+}
+.module-card{animation:card-load 650ms var(--ease) backwards}
+.module-grid>.module-card:nth-child(2){animation-delay:80ms}
+.module-grid>.module-card:nth-child(3){animation-delay:160ms}
+.module-grid>.module-card:nth-child(4){animation-delay:240ms}
+.module-grid>.module-card:nth-child(5){animation-delay:320ms}
+.module-grid>.module-card:nth-child(6){animation-delay:400ms}
+.module-grid>.module-card:nth-child(7){animation-delay:480ms}
+.module-grid>.module-card:nth-child(8){animation-delay:560ms}
+.module-grid>.module-card:nth-child(n+9){animation-delay:640ms}
+html.is-load-anim-done .module-card:not(.is-entering){animation:none}
 /* Guias de construção: marcas de registro (cantos em L) em cobalto
    translúcido, como mira de prancheta sobre a ficha. */
 .module-card::before{
@@ -612,7 +668,15 @@ html.js .area-head.is-revealed{
   width:40px;height:40px;flex:none;
   background:var(--surface-2);border-radius:10px;color:var(--ink);
 }
-.module-card__icon svg{width:20px;height:20px}
+.module-card__icon svg{
+  width:20px;height:20px;
+  transition:transform 220ms var(--ease);
+}
+.module-card:hover .module-card__icon svg,
+.module-card:focus-within .module-card__icon svg{
+  transform:rotate(-8deg) scale(1.15);
+}
+.module-card:active .module-card__icon svg{transform:scale(.92)}
 .module-card__num{
   font-family:var(--font-mono);font-size:12px;font-weight:500;
   letter-spacing:.08em;color:var(--muted); /* 6,15:1 sobre surface */
@@ -692,18 +756,22 @@ html.js .area-head.is-revealed{
   /* sem :has, o foco volta a desenhar no próprio link */
   .module-card__link:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 }
-.module-card__link svg{width:18px;height:18px;transition:transform var(--dur) ease-out}
+.module-card__link svg{width:18px;height:18px;transition:transform 220ms var(--ease)}
+.module-card:focus-within .module-card__link svg,
+.module-card:active .module-card__link svg{transform:translate(4px,-4px) scale(1.12)}
 .module-card__link:hover{color:var(--accent-deep)}
-/* Entrada em cascata curta ao filtrar/buscar: fade + sobe poucos px
-   com leve giro de papel; atraso por --enter-i (JS, teto de 14).
-   Só transform/opacity — nenhum reflow por card. */
+/* Entrada em cascata ao filtrar/buscar (JS marca .is-entering):
+   fade + subida de 18px com leve giro; 480ms por card, atraso de
+   45ms por --enter-i (teto de 14 no JS). Só transform/opacity. */
 @keyframes card-enter{
-  from{opacity:0;transform:translateY(10px) rotate(-.35deg)}
-  to{opacity:1;transform:translateY(0) rotate(0deg)}
+  from{opacity:0;transform:translateY(18px) rotate(-.5deg) scale(.99)}
+  to{opacity:1;transform:translateY(0) rotate(0deg) scale(1)}
 }
-.module-card.is-entering{
-  animation:card-enter 340ms var(--ease) both;
-  animation-delay:calc(var(--enter-i,0) * 26ms);
+/* Seletor com a grade p/ empatar/vencer a especificidade dos
+   atrasos nth-child da cascata de carga (mesma força, vem depois) */
+.module-grid>.module-card.is-entering{
+  animation:card-enter 480ms var(--ease) both;
+  animation-delay:calc(var(--enter-i,0) * 45ms);
 }
 
 /* ---------- Estado vazio e nota de apoio ---------- */
@@ -797,14 +865,18 @@ html.js .area-head.is-revealed{
    de cor ao visitar: ali visited só confundiria. */
 .btn:active,.empty-state .btn:active{
   background:var(--accent-deep);border-color:var(--accent-deep);color:#fff;
-  transform:translateY(1px);
+  transform:translateY(1px) scale(.98);
 }
 .brand:active,.site-nav a:active{color:var(--accent-deep)}
 .site-nav .nav-cta:active{background:var(--accent-deep);color:#fff}
 .menu-toggle:active,.search-clear:active{
   background:var(--surface-2);color:var(--ink);
 }
-.module-card:active{border-color:var(--ink);transform:translateY(1px)}
+.module-card:active{
+  border-color:var(--ink);
+  transform:translateY(1px) scale(.985);
+  transition:transform 90ms ease-out,border-color 90ms ease-out;
+}
 .module-card:active .module-card__link{color:var(--accent-deep)}
 .catalog-note a:active,.footer-links a:active{color:var(--accent-deep)}
 .skip-link:active{background:var(--accent-deep)}
@@ -827,10 +899,13 @@ html.js .area-head.is-revealed{
   .filter-chip:hover{border-color:var(--ink);color:var(--ink)}
   .filter-chip[aria-pressed="true"]:hover{color:var(--on-ink)}
   .module-card:hover{
-    border-color:var(--ink);box-shadow:var(--shadow-hover);
-    /* Ficha de papel levantada da prancheta: sobe e gira -0,5° */
-    transform:translateY(-4px) rotate(-.5deg);
+    border-color:var(--ink);
+    box-shadow:0 18px 36px -14px rgba(23,32,43,.3);
+    /* Ficha de papel levantada da prancheta: sobe 6px e gira -0,5° */
+    transform:translateY(-6px) rotate(-.5deg);
   }
+  /* Pressionar com o mouse por cima também afunda (vence o hover) */
+  .module-card:active{transform:translateY(1px) scale(.985)}
   .module-card:hover::before{opacity:1}
   .module-card:hover::after{
     opacity:1;transform:translateY(0) rotate(4deg) scale(1);
@@ -838,7 +913,7 @@ html.js .area-head.is-revealed{
   .module-card:hover .module-card__title{background-size:100% 3px}
   .module-card:hover .module-card__title{color:var(--accent)}
   .module-card:hover .module-card__link{color:var(--accent-deep)}
-  .module-card:hover .module-card__link svg{transform:translate(2px,-2px)}
+  .module-card:hover .module-card__link svg{transform:translate(4px,-4px) scale(1.12)}
 }
 
 /* ---------- Breakpoints: 640 / 768 / 1024 / 1280 (DESIGN.md §4) ---------- */
@@ -920,6 +995,104 @@ html.js .area-head.is-revealed{
   .container{width:min(1200px,100% - 96px)}
 }
 
+/* ---------- Microinterações de toque (correção 2026-12-10) ----------
+   Sem hover no celular: pressão (:active) em 90ms p/ o estado
+   afundado chegar inteiro antes de o dedo sair; volta ao repouso
+   nos 160/200ms de sempre. Hover só realça (elevação, fita
+   decorativa do card) — nenhum conteúdo nasce escondido atrás
+   dele; o mesmo realce existe em :focus-within/:active.
+   Alvos principais ≥44px: menu/busca-limpar 44×44, chips 44,
+   nav mobile 52 (desktop 44), card inteiro clicável com link
+   de 44, limpar tudo 52, nota do catálogo e footer 44. */
+a,button,input{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation; /* sem espera de double-tap zoom */
+}
+.btn:active,.filter-chip:active,.menu-toggle:active,
+.search-clear:active,.site-nav a:active,.brand:active .brand-mark,
+.footer-links a:active,.catalog-note a:active{
+  transition-duration:90ms;
+}
+a:active{color:var(--accent-deep);text-decoration-thickness:2px}
+/* Menu e limpar ganham transição própria (não tinham): fundo +
+   encolhida do dedo, sem depender do flash azul do Android */
+.menu-toggle{
+  transition:background-color var(--dur) ease-out,
+    transform var(--dur) ease-out;
+}
+.menu-toggle:active{transform:scale(.94)}
+.search-clear{
+  transition:background-color var(--dur) ease-out,
+    color var(--dur) ease-out,transform var(--dur) ease-out;
+}
+.search-clear:active{transform:translateY(-50%) scale(.9)}
+.brand-mark{
+  transition:background-color var(--dur) ease-out,
+    transform var(--dur-icon) ease-out;
+}
+.brand:active .brand-mark{transform:scale(.94)}
+.site-nav a{
+  transition:color var(--dur) ease-out,
+    background-color var(--dur) ease-out;
+}
+.site-nav a:active{background:var(--surface-2)}
+.site-nav a:active::after{transform:scaleX(1)}
+.site-nav .nav-cta:active{background:var(--accent-deep)}
+.filter-chip:active{border-color:var(--ink)}
+.filter-chip[aria-pressed="true"]:active{border-color:var(--accent-deep)}
+/* Footer é escuro: o :active cobalto-escuro anterior sumia sobre
+   o ink; pressionar clareia e desloca, como na landing */
+.footer-links a{
+  transition:color var(--dur) ease-out,transform var(--dur) ease-out;
+}
+.footer-links a:active{color:#fff;transform:translateX(2px)}
+.site-footer .brand:active{color:var(--on-ink)}
+.catalog-note a{
+  transition:color var(--dur) ease-out,
+    background-color var(--dur) ease-out;
+}
+.catalog-note a:active{background:rgba(30,64,216,.08)}
+
+/* Menu mobile abre/fechando de verdade: painel desce 260ms e os
+   links entram em cascata curta (35ms por posição; cor/fundo do
+   :active não esperam a cascata) */
+@media (max-width:1023px){
+  html.js .site-nav{
+    transform:translateY(-10px);
+    transition:opacity 260ms var(--ease),transform 260ms var(--ease),
+      visibility 0s linear 260ms;
+  }
+  html.js .site-header:has(.menu-toggle[aria-expanded="true"]) .site-nav,
+  html.js .site-nav.is-open{
+    transform:none;
+    transition:opacity 260ms var(--ease),transform 260ms var(--ease);
+  }
+  html.js .site-nav a{
+    opacity:0;transform:translateX(-10px);
+    transition:opacity 240ms var(--ease),transform 240ms var(--ease),
+      color var(--dur) ease-out,background-color var(--dur) ease-out;
+  }
+  html.js .site-header:has(.menu-toggle[aria-expanded="true"]) .site-nav a,
+  html.js .site-nav.is-open a{
+    opacity:1;transform:none;
+    transition-delay:calc(var(--menu-i,0)*35ms),calc(var(--menu-i,0)*35ms),0s,0s;
+  }
+  html.js .site-nav a:nth-child(2){--menu-i:1}
+  html.js .site-nav a:nth-child(3){--menu-i:2}
+  html.js .site-nav a:nth-child(4){--menu-i:3}
+  html.js .site-nav a:nth-child(5){--menu-i:4}
+  html.js .site-nav a:nth-child(6){--menu-i:5}
+}
+
+/* Limpar busca/filtros: pulso curto no anel da caixa (classe do
+   script.js) confirma a ação além do catálogo voltando */
+@keyframes search-cleared{
+  0%{box-shadow:0 0 0 0 rgba(30,64,216,.45)}
+  100%{box-shadow:0 0 0 12px rgba(30,64,216,0)}
+}
+.search-box{border-radius:10px}
+.search-box.is-cleared{animation:search-cleared 600ms ease-out}
+
 /* ---------- Movimento reduzido (DESIGN.md §8) ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -928,17 +1101,27 @@ html.js .area-head.is-revealed{
     animation-iteration-count:1 !important;
     transition-duration:.01ms !important;
     transition-delay:0ms !important; /* visibility do menu não espera */
+    animation-delay:0ms !important; /* fill backwards não segura invisível */
   }
   .module-card:hover,.btn:hover,
   .module-card:active,.btn:active{transform:none}
-  .module-card.is-entering,.empty-state{animation:none}
+  .module-card,.module-card.is-entering,.empty-state,.area-head,
+  .portal-hero .eyebrow,.portal-hero h1,.portal-hero .lead,
+  .portal-hero .portal-facts,.portal-tools,.brand-mark svg{animation:none}
   .chip-indicator{transition:none}
   .module-card::after{transition:none}
   html.js .site-nav{transform:none}
   .menu-toggle .icon-close,
   .menu-toggle[aria-expanded="true"] .icon-menu{transform:none}
-  /* Cabeçalho já nasce visível; aqui só desliga o deslocamento */
-  html.js .area-head.is-revealed{animation:none}
+  .filter-chip:active{transform:none}
+  /* Microinterações de toque sem movimento: pressão só muda
+     cor/fundo; menu sem cascata (links já no lugar), limpar
+     sem pulso. search-clear mantém o translateY de centragem. */
+  .menu-toggle:active,.brand:active .brand-mark,
+  .footer-links a:active{transform:none}
+  .search-clear:active{transform:translateY(-50%)}
+  html.js .site-nav a{opacity:1;transform:none;transition:none}
+  .search-box.is-cleared{animation:none}
 }
 
 /* ---------- Cores forçadas / impressão (DESIGN.md §9) ---------- */
@@ -972,7 +1155,8 @@ html.js .area-head.is-revealed{
   .module-card[hidden]{display:flex !important}
   .empty-state{display:none !important}
   .portal-hero,.area-section{padding-block:24px}
-  html.js .area-head.is-revealed{animation:none}
+  .area-head,.portal-hero .eyebrow,.portal-hero h1,.portal-hero .lead,
+  .portal-hero .portal-facts,.portal-tools,.brand-mark svg{animation:none}
   .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .module-card{box-shadow:none;break-inside:avoid;animation:none}
   .module-card::after{display:none}

@@ -12,7 +12,10 @@
    "scroll/reveal avançado" abaixo): títulos .split-ready com
    .word/.line + --i, .is-inview em seções/itens, --draw 0..1 no
    workflow, contadores .is-counting/.is-counted e sublinhado
-   .is-drawn. Sem JS/IO ou com reduced-motion: estado final. */
+   .is-drawn. Sem JS ou com reduced-motion: estado final.
+   Sem IO (mas com movimento): contadores contam já na carga e
+   o resto nasce no estado final — nada espera um observer que
+   não existe. Marquee é só CSS: nenhum JS pausa a faixa. */
 (function () {
   'use strict';
 
@@ -84,15 +87,16 @@
     var doLayout = pendingLayout;
     pendingScroll = pendingResize = pendingLayout = false;
     var tasks = frameTasks.slice();
-    if (doLayout) {
-      tasks.forEach(function (task) { if (task.layout) task.layout(); });
+    /* Erro numa tarefa não mata as outras do mesmo frame. */
+    function run(kind) {
+      tasks.forEach(function (task) {
+        if (!task[kind]) return;
+        try { task[kind](); } catch (e) { /* tarefa isolada */ }
+      });
     }
-    if (doResize) {
-      tasks.forEach(function (task) { if (task.resize) task.resize(); });
-    }
-    if (doScroll) {
-      tasks.forEach(function (task) { if (task.scroll) task.scroll(); });
-    }
+    if (doLayout) run('layout');
+    if (doResize) run('resize');
+    if (doScroll) run('scroll');
   }
 
   function scheduleFrame() {
@@ -406,7 +410,7 @@
      Contrato: data-copy quando existe; sem ele, o texto do
      <code> do mesmo .code-block (botões Windows/prosa não
      duplicam o comando num atributo). navigator.clipboard
-     com fallback execCommand; feedback visual "Copiado" por 2s no botão e
+     com fallback execCommand; feedback visual "Copiado" por ~1,5s no botão e
      anúncio numa região de status sr-only separada (aria-live
      no próprio botão anunciaria a troca de rótulo de forma
      inconsistente entre leitores de tela). */
@@ -468,22 +472,41 @@
 
         function feedback(ok) {
           window.clearTimeout(btn._copyTimer);
+          btn.classList.remove('is-copying');
           btn.classList.toggle('is-copied', ok);
+          btn.classList.toggle('is-failed', !ok);
           if (label) label.textContent = ok ? 'Copiado' : 'Falhou — copie à mão';
           announce(ok
             ? 'Copiado para a área de transferência.'
             : 'Não foi possível copiar automaticamente. ' +
               'Selecione o código e copie manualmente.');
+          /* ~1,5s de confirmação visível (texto + cor + check),
+             depois volta ao rótulo original. */
           btn._copyTimer = window.setTimeout(function () {
             btn.classList.remove('is-copied');
+            btn.classList.remove('is-failed');
             if (label) label.textContent = original;
-          }, 2000);
+          }, 1500);
         }
+
+        /* Resposta imediata ao toque, antes de a promessa do
+           clipboard resolver (permissão lenta não deixa o botão
+           mudo): .is-copying acende o fundo já no clique. */
+        window.clearTimeout(btn._copyTimer);
+        btn.classList.remove('is-copied');
+        btn.classList.remove('is-failed');
+        btn.classList.add('is-copying');
 
         if (!text) { feedback(false); return; }
 
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(
+        var clipboardPromise = null;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            clipboardPromise = navigator.clipboard.writeText(text);
+          }
+        } catch (e) { clipboardPromise = null; }
+        if (clipboardPromise && clipboardPromise.then) {
+          clipboardPromise.then(
             function () { feedback(true); },
             function () { feedback(fallbackCopy(text, btn)); }
           );
@@ -600,11 +623,21 @@
       } catch (e) { return null; } /* storage bloqueado: sem persistência */
     }
 
+    var currentOsKey = null;
+
     function apply(key, persist) {
       if (persist) {
         try { window.localStorage.setItem(STORAGE_KEY, key); }
         catch (e) { /* idem: a troca vale só nesta visita */ }
       }
+      /* Troca feita pela pessoa (clique/tecla, persist=true) com
+         sistema diferente: os painéis que entram ganham
+         .is-os-entering e sobem com fade (CSS 22.27) — a troca
+         deixa de ser corte seco. Na carga inicial e em
+         reduced-motion, nada anima. */
+      var animatePanels = !!persist && !reducedMotion &&
+        currentOsKey !== null && currentOsKey !== key;
+      currentOsKey = key;
       var active = doc.activeElement;
       var focusWasHidden = panels.some(function (p) {
         return p.key !== key && active && p.el.contains(active);
@@ -618,6 +651,18 @@
         p.el.style.display = show ? '' : 'none';
         if (show) p.el.removeAttribute('aria-hidden');
         else p.el.setAttribute('aria-hidden', 'true');
+        if (!show) {
+          p.el.classList.remove('is-os-entering');
+        } else if (animatePanels) {
+          /* Reinicia a animação mesmo em troca rápida de volta. */
+          p.el.classList.remove('is-os-entering');
+          void p.el.offsetWidth;
+          p.el.classList.add('is-os-entering');
+          window.clearTimeout(p.el._osEnterTimer);
+          p.el._osEnterTimer = window.setTimeout(function () {
+            p.el.classList.remove('is-os-entering');
+          }, 450);
+        }
       });
 
       var selected = null;
@@ -694,10 +739,12 @@
      CONTRATO P/ O CSS (agente de CSS consome daqui):
      - Gate único: html.js-reveal só existe com JS + IO +
        movimento permitido. Fora dele (sem JS, sem IO,
-       prefers-reduced-motion) TUDO já está no estado final:
-       palavras visíveis, --draw valendo 1, sublinhado traçado,
-       contador com o número real do HTML. O CSS deve esconder
-       SÓ sob html.js-reveal e usar var(--draw, 1) como padrão.
+       prefers-reduced-motion) nada fica escondido esperando:
+       palavras visíveis, --draw valendo 1, sublinhado traçado.
+       Contador é a exceção deliberada: sem IO ele CONTA na
+       carga (não fica parado); com reduced-motion vai direto
+       ao valor final. O CSS deve esconder SÓ sob html.js-reveal
+       e usar var(--draw, 1) como padrão.
      - Título: .hero-title/.section-title/.cta-title/
        [data-split-title] ganham .split-ready (+ data-split=
        "words"|"lines") e .is-inview uma vez. Unidades .word
@@ -729,13 +776,16 @@
        (draw=1) no trilho; cada .step ganha .is-passed quando a
        linha passa do meio dele e --step-i ordinal (0..n-1).
        Reversível ao rolar p/ cima; reduced-motion/sem IO: 1.
-     - Contador: .fact-number anima só os fatos da lista
-       (129/129, 12, 60, 0, com sufixo opcional tipo
-       "60 arquivos"/"0 órfãos"); [data-count]/[data-counter]
-       é o opt-in p/ qualquer outro número real do texto.
-       Conta uma vez até o valor EXATO já escrito no HTML —
-       a fonte da verdade é o texto, não o atributo. Versão
-       tipo 3.2.0 (3 números) nunca anima. Classes
+     - Contador: todo .fact-number anima as partes numéricas
+       do texto (3.2.0, 12, 129/129, 57 — separadores e formato
+       final exatos, restaurados do HTML ao terminar);
+       [data-count]/[data-counter] é o opt-in p/ qualquer
+       outro número real do texto. Conta uma vez, ~1,2–1,6s,
+       quando entra na tela ou já na carga se estiver visível;
+       sem IO conta na carga mesmo abaixo da dobra. NUNCA é
+       pré-armado em 0 abaixo da dobra: até disparar mostra o
+       valor real do HTML, então trigger que falha deixa o
+       número certo parado, nunca um 0 errado. Classes
        .is-counting/.is-counted e --count-progress 0..1 p/ o
        CSS (ex.: sublinhado cobalto em scaleX). Recomenda-se
        font-variant-numeric:tabular-nums p/ não tremer largura.
@@ -871,12 +921,15 @@
     if (el.querySelector('a, button, input, select, textarea')) return null;
     var text = el.textContent.replace(/\s+/g, ' ').trim();
     if (!text || text.length > 40) return null;
-    /* Sem opt-in explícito, só os fatos combinados animam —
-       "57 casos" e afins ficam parados como estão. */
+    /* .fact-number e opt-in explícito animam qualquer formato
+       numérico do texto (3.2.0, 129/129, 57); os demais só
+       número puro/fração ou os fatos legados com sufixo —
+       prosa com número solto não vira contador por acidente. */
     var explicit = el.hasAttribute('data-count') ||
-      el.hasAttribute('data-counter');
+      el.hasAttribute('data-counter') ||
+      (el.classList && el.classList.contains('fact-number'));
     if (!explicit &&
-        !/^(129\/129|12(\s+módulos)?|60(\s+arquivos)?|0(\s+órfãos)?)$/i
+        !/^(\d+(\/\d+)?|12(\s+módulos)?|60(\s+arquivos)?|0(\s+órfãos)?)$/i
           .test(text)) {
       return null;
     }
@@ -894,8 +947,9 @@
         decimals: decimals,
         grouped: raw.indexOf('.') !== -1
       });
-      /* 3+ números = versão/data (3.2.0), não contador. */
-      if (tokens.length > 2) return null;
+      /* 3+ números só em fato/opt-in (versão 3.2.0 conta as
+         partes); fora disso é data/versão em prosa, não conta. */
+      if (tokens.length > (explicit ? 4 : 2)) return null;
     }
     if (!tokens.length) return null;
     return {
@@ -911,6 +965,10 @@
     var intPart = parts[0];
     if (token.grouped) {
       intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+    if (!token.grouped && token.raw.length > 1 &&
+        token.raw.charAt(0) === '0') {
+      while (intPart.length < token.raw.length) intPart = '0' + intPart;
     }
     return token.decimals ? intPart + ',' + parts[1] : intPart;
   }
@@ -934,20 +992,45 @@
       progress.toFixed(3));
   }
 
-  /* Um único rAF p/ todos os contadores (antes: um por número).
-     O tempo avança por delta de frame com teto de 100ms: aba
-     oculta pausa o rAF e, na volta, a contagem continua de onde
-     parou em vez de saltar p/ o fim. */
+  /* Um único ticker p/ todos os contadores. rAF quando existe;
+     sem rAF, setTimeout de ~16ms — contador nunca depende de
+     uma API só. O tempo avança por delta com teto de 100ms:
+     aba oculta pausa e, na volta, continua de onde parou.
+     Watchdog por contador: se o ticker travar com a aba
+     visível, crava o valor final exato em vez de deixar um
+     número intermediário (ou 0) parado na tela. */
   var counterQueue = [];
   var counterRaf = 0;
+  var counterTimer = 0;
   var counterLast = 0;
+
+  function nowMs() {
+    return (window.performance && performance.now)
+      ? performance.now() : Date.now();
+  }
+
+  function scheduleCounterFrame() {
+    if (counterRaf || counterTimer) return;
+    if (window.requestAnimationFrame) {
+      counterRaf = window.requestAnimationFrame(counterFrame);
+    } else {
+      counterTimer = window.setTimeout(function () {
+        counterTimer = 0;
+        counterFrame(nowMs());
+      }, 16);
+    }
+  }
 
   function removeCounter(state) {
     var index = counterQueue.indexOf(state);
     if (index !== -1) counterQueue.splice(index, 1);
-    if (!counterQueue.length && counterRaf) {
-      window.cancelAnimationFrame(counterRaf);
+    if (!counterQueue.length) {
+      if (counterRaf && window.cancelAnimationFrame) {
+        window.cancelAnimationFrame(counterRaf);
+      }
+      if (counterTimer) window.clearTimeout(counterTimer);
       counterRaf = 0;
+      counterTimer = 0;
       counterLast = 0;
     }
   }
@@ -958,21 +1041,31 @@
     counterLast = now;
     counterQueue.slice().forEach(function (state) {
       if (state.done) return;
-      state.elapsed += dt;
-      var p = Math.min(state.elapsed / state.duration, 1);
-      renderCounter(state, 1 - Math.pow(1 - p, 3));
-      if (p >= 1) finalizeCounter(state);
+      try {
+        state.elapsed += dt;
+        var p = Math.min(state.elapsed / state.duration, 1);
+        /* easeOutQuad: sai rápido do 0, intermediários bem
+           perceptíveis no meio, pousa suave no valor exato. */
+        renderCounter(state, 1 - Math.pow(1 - p, 2));
+        if (p >= 1) finalizeCounter(state);
+      } catch (e) { finalizeCounter(state); }
     });
-    if (counterQueue.length) {
-      counterRaf = window.requestAnimationFrame(counterFrame);
-    } else {
-      counterLast = 0;
-    }
+    if (counterQueue.length) scheduleCounterFrame();
+    else counterLast = 0;
   }
 
   function finalizeCounter(state) {
     if (state.done) return;
     state.done = true;
+    state.started = true;
+    if (state.watchdog) {
+      window.clearTimeout(state.watchdog);
+      state.watchdog = null;
+    }
+    if (state.delayTimer) {
+      window.clearTimeout(state.delayTimer);
+      state.delayTimer = null;
+    }
     removeCounter(state);
     state.lastText = state.original;
     state.el.textContent = state.original;
@@ -981,8 +1074,26 @@
     state.el.classList.add('is-counted');
   }
 
-  function startCounter(state) {
+  function armCounterWatchdog(state) {
+    window.clearTimeout(state.watchdog);
+    state.watchdog = window.setTimeout(function () {
+      state.watchdog = null;
+      if (state.done) return;
+      /* Oculta: o ticker está pausado de propósito; espera a
+         volta em vez de finalizar sem ninguém ver. */
+      if (doc.hidden) { armCounterWatchdog(state); return; }
+      finalizeCounter(state);
+    }, state.duration + 900);
+  }
+
+  /* delayMs só p/ fato já visível na carga: sincroniza com a
+     entrada rise-in da faixa (CSS atrasa 720–960ms) p/ a
+     contagem acontecer com o número já na tela, não durante
+     o fade. Nesse caso o 0 é armado já (a faixa nasce
+     transparente no rise-in, sem flash do valor final). */
+  function startCounter(state, delayMs) {
     if (state.started || state.done) return;
+    if (reducedMotion) { finalizeCounter(state); return; }
     state.started = true;
     var maxValue = 0;
     state.tokens.forEach(function (token) {
@@ -990,15 +1101,30 @@
     });
     /* 0 órfãos: já está no destino, nada a contar. */
     if (maxValue <= 0) { finalizeCounter(state); return; }
-    state.duration = maxValue >= 100 ? 1050 :
-      maxValue >= 20 ? 850 : 650;
+    state.duration = maxValue >= 100 ? 1600 :
+      maxValue >= 20 ? 1400 : 1200;
     state.elapsed = 0;
     state.el.classList.add('is-counting');
     renderCounter(state, 0);
-    counterQueue.push(state);
-    if (!counterRaf) {
+    function begin() {
+      state.delayTimer = null;
+      if (state.done) return;
+      counterQueue.push(state);
       counterLast = 0;
-      counterRaf = window.requestAnimationFrame(counterFrame);
+      armCounterWatchdog(state);
+      scheduleCounterFrame();
+    }
+    if (delayMs > 0) {
+      state.delayTimer = window.setTimeout(begin, delayMs);
+      /* Watchdog cobre também o atraso: timer que nunca
+         dispara não deixa o 0 armado parado. */
+      state.watchdog = window.setTimeout(function () {
+        state.watchdog = null;
+        if (!state.done && !doc.hidden) finalizeCounter(state);
+        else if (!state.done) armCounterWatchdog(state);
+      }, delayMs + state.duration + 900);
+    } else {
+      begin();
     }
   }
 
@@ -1094,19 +1220,27 @@
     /* Só participa do frame de scroll perto do workflow
        (margem generosa p/ já estar desenhando ao entrar);
        longe, um cálculo final crava 0 ou 1 e a tarefa sai. */
-    var gate = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        setListening(entry.isIntersecting);
-        refreshCache();
-        compute();
-      });
-    }, { rootMargin: '70% 0px 70% 0px', threshold: 0 });
-    refreshCache();
-    gate.observe(track);
-    compute();
+    var gate = null;
+    try {
+      gate = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          setListening(entry.isIntersecting);
+          refreshCache();
+          compute();
+        });
+      }, { rootMargin: '70% 0px 70% 0px', threshold: 0 });
+      refreshCache();
+      gate.observe(track);
+      compute();
+    } catch (e) {
+      /* IO quebrado: linha completa, nunca meio-desenhada. */
+      setListening(false);
+      setDraw(1, true);
+      return function () {};
+    }
 
     return function finalizeWorkflow() {
-      gate.disconnect();
+      if (gate) gate.disconnect();
       setListening(false);
       setDraw(1, true);
     };
@@ -1156,28 +1290,82 @@
       drawUnderlinesIn(title);
     }
 
-    function finalizeAll() {
+    function finalizeAll(finalizeCounters) {
       if (finalized) return;
       finalized = true;
       stopSweep();
-      observers.forEach(function (observer) { observer.disconnect(); });
+      /* Gate fora: CSS volta ao estado natural final mesmo se
+         alguma classe .is-* tiver ficado para trás. */
+      root.classList.remove('js-reveal');
+      observers.forEach(function (observer) {
+        try { observer.disconnect(); } catch (e) { /* já fora */ }
+      });
       sections.forEach(markInview);
       titles.forEach(markTitle);
       underlines.forEach(drawUnderline);
-      counters.forEach(finalizeCounter);
-      finalizeWorkflow();
+      if (finalizeCounters !== false) counters.forEach(finalizeCounter);
+      try { finalizeWorkflow(); } catch (e) { /* estado final já cravado */ }
+    }
+
+    function prepareCounter(state) {
+      state.el._counterState = state;
+      if (!state.el.getAttribute('aria-label')) {
+        state.el.setAttribute('aria-label', state.original);
+      }
+    }
+
+    /* Fato visível na carga espera a entrada rise-in da faixa
+       (delays de 720–960ms no CSS) p/ contar já na tela. */
+    function factLoadDelay(state, index) {
+      var inFacts = state.el.closest
+        ? state.el.closest('.facts') : null;
+      return inFacts ? Math.min(550 + index * 90, 900) : 0;
+    }
+
+    /* Sem IO utilizável: tudo no estado final, mas contador
+       CONTA na carga (visível ou não) em vez de ficar parado. */
+    function startCountersWithoutObserver() {
+      var rects = counters.map(function (state) {
+        try { return state.el.getBoundingClientRect(); }
+        catch (e) { return null; }
+      });
+      counters.forEach(function (state, index) {
+        prepareCounter(state);
+        var rect = rects[index];
+        if (rect && rect.bottom < 0) {
+          finalizeCounter(state); /* já passou: sem replay */
+        } else if (rect && rect.top < (window.innerHeight || 0) * 0.94) {
+          startCounter(state, factLoadDelay(state, index));
+        } else {
+          startCounter(state);
+        }
+      });
+      if (motionQuery && motionQuery.addEventListener) {
+        motionQuery.addEventListener('change', function () {
+          if (!motionQuery.matches) return;
+          reducedMotion = true;
+          counters.forEach(finalizeCounter);
+        });
+      }
     }
 
     if (!canAnimate) {
-      /* Reduced-motion/sem IO: não quebra título, não zera
-         contador — só crava as classes do estado final. */
-      finalizeWorkflow = initWorkflowDraw(false);
-      finalizeAll();
+      try { finalizeWorkflow = initWorkflowDraw(false); }
+      catch (e) { finalizeWorkflow = function () {}; }
+      if (reducedMotion) {
+        /* Direto ao valor final, sem loop nem contagem. */
+        finalizeAll();
+      } else {
+        finalizeAll(false);
+        startCountersWithoutObserver();
+      }
       return;
     }
 
     titles.forEach(function (title) {
-      var units = splitTitleWords(title);
+      var units = 0;
+      try { units = splitTitleWords(title); }
+      catch (e) { units = 0; /* título inteiro visível, sem split */ }
       if (units) {
         /* Título quebrado não usa mais o reveal de bloco:
            quem anima é a palavra, via .is-inview do título. */
@@ -1187,7 +1375,11 @@
       }
     });
 
-    var sectionObserver = new IntersectionObserver(function (entries) {
+    var sectionObserver;
+    var titleObserver;
+    var counterObserver;
+    try {
+    sectionObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         sectionObserver.unobserve(entry.target);
@@ -1195,7 +1387,7 @@
       });
     }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
 
-    var titleObserver = new IntersectionObserver(function (entries) {
+    titleObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         titleObserver.unobserve(entry.target);
@@ -1207,7 +1399,7 @@
       });
     }, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
 
-    var counterObserver = new IntersectionObserver(function (entries) {
+    counterObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         counterObserver.unobserve(entry.target);
@@ -1215,7 +1407,7 @@
           startCounter(entry.target._counterState);
         }
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px 20% 0px' });
 
     observers = [sectionObserver, titleObserver, counterObserver];
     sections.forEach(function (section) {
@@ -1229,6 +1421,15 @@
       el._motionKind = 'underline';
       titleObserver.observe(el);
     });
+    } catch (e) {
+      /* IO existe mas quebra ao construir/observar: mesmo
+         caminho de "sem IO" — nada escondido, contador conta. */
+      try { finalizeWorkflow = initWorkflowDraw(false); }
+      catch (err) { finalizeWorkflow = function () {}; }
+      finalizeAll(false);
+      startCountersWithoutObserver();
+      return;
+    }
 
     /* Leituras todas antes das escritas: intercalar rect com
        classe/texto forçaria um reflow por contador. */
@@ -1237,26 +1438,25 @@
     });
     counters.forEach(function (state, index) {
       var rect = counterRects[index];
-      state.el._counterState = state;
-      if (!state.el.getAttribute('aria-label')) {
-        state.el.setAttribute('aria-label', state.original);
-      }
-      state.el.style.setProperty('--count-progress', '0');
+      prepareCounter(state);
       if (rect.bottom < 0) {
         /* Já passou (scroll restaurado/âncora): valor final,
            sem replay. */
         finalizeCounter(state);
-      } else if (rect.top < window.innerHeight) {
-        startCounter(state);
+      } else if (rect.top < (window.innerHeight || 0) * 0.94) {
+        /* Visível (ou quase) na carga: conta já, sincronizado
+           com a entrada da faixa de fatos. */
+        startCounter(state, factLoadDelay(state, index));
       } else {
-        /* Abaixo da dobra: pré-arma em 0 p/ não piscar o valor
-           final antes de contar. */
-        renderCounter(state, 0);
+        /* Abaixo da dobra: NÃO pré-arma em 0. O texto continua
+           o valor real do HTML até o IO/varredura disparar;
+           se nenhum disparar, fica o número certo, nunca 0. */
         counterObserver.observe(state.el);
       }
     });
 
-    finalizeWorkflow = initWorkflowDraw(true);
+    try { finalizeWorkflow = initWorkflowDraw(true); }
+    catch (e) { finalizeWorkflow = function () {}; }
 
     /* Varredura do que já passou: o IO só enxerga o elemento
        nas posições amostradas — salto direto ao fim (ou rolagem
@@ -1409,22 +1609,29 @@
 
     root.classList.add('js-reveal');
 
-    var observer = new IntersectionObserver(function (entries) {
-      var batch = entries.filter(function (entry) {
-        return entry.isIntersecting;
-      });
-      batch.forEach(function (entry, index) {
-        var el = entry.target;
-        observer.unobserve(el);
-        if (el.classList.contains('is-visible')) return;
-        /* --i antes da classe: o CSS lê o atraso já no
-           primeiro frame da transição. */
-        el.style.setProperty('--i', String(Math.min(index, 4)));
-        markVisible(el);
-      });
-    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
-
-    items.forEach(function (el) { observer.observe(el); });
+    var observer;
+    try {
+      observer = new IntersectionObserver(function (entries) {
+        var batch = entries.filter(function (entry) {
+          return entry.isIntersecting;
+        });
+        batch.forEach(function (entry, index) {
+          var el = entry.target;
+          observer.unobserve(el);
+          if (el.classList.contains('is-visible')) return;
+          /* --i antes da classe: o CSS lê o atraso já no
+             primeiro frame da transição. */
+          el.style.setProperty('--i', String(Math.min(index, 4)));
+          markVisible(el);
+        });
+      }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+      items.forEach(function (el) { observer.observe(el); });
+    } catch (e) {
+      /* IO quebrado: gate fora e tudo visível, sem esperar. */
+      root.classList.remove('js-reveal');
+      showAll();
+      return;
+    }
 
     /* Varredura do que já passou (mesmo motivo do bloco
        avançado): salto ao fim não pode deixar item deslocado
@@ -1483,9 +1690,15 @@
           node.style.transition = 'none';
           markVisible(node);
           (function (el) {
-            window.requestAnimationFrame(function () {
-              el.style.transition = '';
-            });
+            if (window.requestAnimationFrame) {
+              window.requestAnimationFrame(function () {
+                el.style.transition = '';
+              });
+            } else {
+              window.setTimeout(function () {
+                el.style.transition = '';
+              }, 16);
+            }
           })(node);
         }
         node = node.parentElement;
@@ -1562,14 +1775,21 @@
   }
 
   onReady(function () {
-    initHeader();
-    initMenu();
-    initScrollspy();
-    initCopy();
-    initOsToggle();
+    /* Cada módulo isolado: erro num não mata menu, copiar,
+       toggle Unix/Windows nem os contadores. Acordeão/FAQ são
+       <details> nativos — nenhum JS fecha nem anima a altura,
+       resposta imediata ao toque mesmo se tudo aqui falhar. */
+    function safe(fn) {
+      try { fn(); } catch (e) { /* módulo isolado */ }
+    }
+    safe(initHeader);
+    safe(initMenu);
+    safe(initScrollspy);
+    safe(initCopy);
+    safe(initOsToggle);
     /* Avançado antes do reveal: quebra os títulos (tirando o
-       data-reveal deles) e pré-arma os contadores. */
-    initAdvancedMotion();
-    initReveal();
+       data-reveal deles) e dispara/observa os contadores. */
+    safe(initAdvancedMotion);
+    safe(initReveal);
   });
 })();

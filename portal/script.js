@@ -866,12 +866,14 @@
         });
       });
 
-      /* Cascata curta de entrada (fade + translate, atraso por
+      /* Cascata de entrada ao filtrar (480ms, atraso de 45ms por
          --enter-i com teto): na busca, só quem entrou agora; na troca
          de área/limpar tudo, os visíveis em ordem (máx. 18 animados,
          resto aparece direto). Sem reflow por card — no máximo uma
          leitura p/ reiniciar a animação de quem já estava animando.
-         Não roda na carga inicial nem com reduced-motion. */
+         Na carga inicial quem anima é o CSS puro (cascata nth-child);
+         aqui só marcamos .is-load-anim-done p/ ela nunca reiniciar
+         quando .is-entering sair. Reduced-motion: nada anima. */
       var toAnimate = staggerAll ? visibleCards : entered;
       if (prefersReducedMotion()) {
         $$('.module-card.is-entering').forEach(function (card) {
@@ -879,6 +881,7 @@
           card.style.removeProperty('--enter-i');
         });
       } else if (!firstApply && toAnimate.length) {
+        document.documentElement.classList.add('is-load-anim-done');
         window.clearTimeout(enterTimer);
         var previous = $$('.module-card.is-entering');
         previous.forEach(function (card) {
@@ -891,12 +894,13 @@
           card.style.setProperty('--enter-i', String(Math.min(i, 14)));
           card.classList.add('is-entering');
         });
+        /* 480ms + atraso máximo (14 × 45ms) + folga */
         enterTimer = window.setTimeout(function () {
           batch.forEach(function (card) {
             card.classList.remove('is-entering');
             card.style.removeProperty('--enter-i');
           });
-        }, 900);
+        }, 1250);
       }
       firstApply = false;
 
@@ -923,10 +927,29 @@
       restoreAnchor(anchor);
     }
 
+    /* Confirmação visível de "limpei": pulso curto no anel da
+       caixa de busca (CSS .search-box.is-cleared), além do
+       catálogo voltando e do contador mudando. Reduced-motion:
+       sem pulso — o estado final já conta a história. */
+    var searchBox = input && input.closest
+      ? input.closest('.search-box') : null;
+    var clearedTimer = null;
+    function pulseSearchBox() {
+      if (!searchBox || prefersReducedMotion()) return;
+      searchBox.classList.remove('is-cleared');
+      void searchBox.offsetWidth; /* reinicia em limpezas seguidas */
+      searchBox.classList.add('is-cleared');
+      window.clearTimeout(clearedTimer);
+      clearedTimer = window.setTimeout(function () {
+        searchBox.classList.remove('is-cleared');
+      }, 700);
+    }
+
     function clearSearch(refocus) {
       if (!input) return;
       input.value = '';
       apply();
+      pulseSearchBox();
       if (refocus) input.focus();
     }
 
@@ -935,6 +958,7 @@
       if (input) input.value = '';
       syncChips({ animate: true });
       apply(true);
+      pulseSearchBox();
       if (refocus && input) input.focus();
     }
 
@@ -959,6 +983,14 @@
       /* Debounce leve: filtra enquanto digita, sem travar no celular. */
       var timer = null;
       input.addEventListener('input', function () {
+        /* O × de limpar responde já na tecla, sem esperar o
+           debounce da filtragem: digitou, aparece; apagou tudo,
+           some. O apply() confirma o mesmo estado em seguida. */
+        var hasTerm = input.value.trim() !== '';
+        clearInputBtns.forEach(function (btn) {
+          if (hasTerm) show(btn);
+          else hide(btn);
+        });
         window.clearTimeout(timer);
         timer = window.setTimeout(apply, 120);
       });
@@ -1041,41 +1073,12 @@
     apply();
   }
 
-  /* ---------- reveal dos cabeçalhos de área ----------
-     O cabeçalho nasce visível no CSS e continua visível sempre:
-     .is-revealed só dispara um deslocamento curto de subida (sem
-     fade), é adicionado uma única vez e nunca é removido — filtrar,
-     rolar de volta ou capturar a página inteira não apaga título
-     nenhum. Sem IntersectionObserver ou com reduced-motion, marca
-     tudo de uma vez (o CSS desliga a animação no reduced-motion). */
-
-  function initReveal() {
-    var heads = $$('.area-head');
-    if (!heads.length) return;
-    function reveal(head) {
-      head.classList.add('is-revealed');
-    }
-    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
-      heads.forEach(reveal);
-      return;
-    }
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            reveal(entry.target);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      /* Começa um pouco antes de entrar na tela p/ o deslocamento
-         terminar quando o cabeçalho estiver de fato à vista. */
-      { rootMargin: '0px 0px 12% 0px' }
-    );
-    heads.forEach(function (head) {
-      observer.observe(head);
-    });
-  }
+  /* Entrada de hero/ferramentas/cabeçalhos/cards é CSS puro na
+     carga (rise-in/card-load em styles.css) — nenhum
+     IntersectionObserver segurando animação aqui. O JS só aposenta
+     a cascata de carga dos cards depois que ela termina, p/ ela
+     não reiniciar ao filtrar (ver apply). Sem JS, ela roda uma vez
+     e o estado final é o natural: tudo visível. */
 
   /* ---------- arranque ---------- */
 
@@ -1083,7 +1086,12 @@
     initMeasure();
     initMenu();
     initCatalog();
-    initReveal();
+    /* Cascata de carga dos cards: 650ms + atraso máximo de 640ms.
+       Aos 1,5s ela já acabou; marcar o fim impede reinício quando
+       a cascata de filtragem (.is-entering) entrar e sair. */
+    window.setTimeout(function () {
+      document.documentElement.classList.add('is-load-anim-done');
+    }, 1500);
   }
 
   if (document.readyState === 'loading') {

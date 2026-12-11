@@ -4,155 +4,229 @@
 >
 > Skill modular para agentes de IA (Claude e similares). Organiza especialistas, workflows, checklists e avaliações para o agente executar tarefas técnicas e criativas reais — engenharia reversa autorizada, software, Android, APIs, segurança defensiva, sites (Lucide, LGPD/cookies, acessibilidade, SEO, 3D), privacidade/LGPD, vídeo, imagem, documentos, pesquisa e QA — carregando só o contexto que a tarefa pede e separando resultado verificado de hipótese. Não treina pesos, não instala programas e não concede permissões ou ferramentas que o ambiente não tenha. Versão 3.2.0. Licença MIT. Autor: LLGGJ. Idioma principal: português brasileiro.
 
-Este arquivo lista o conteúdo do repositório em texto puro, para leitura direta por modelos. Todos os links apontam para a branch `main` no GitHub, que é a versão mais atual. Arquivos legados de pares duplicados e a pasta ARCHIVE/ são histórico/ponteiros: não os carregue como instrução vigente.
+Este arquivo lista o conteúdo do repositório em texto puro, para leitura direta por modelos. Todos os links apontam para a branch `main` do repositório publicado hoje como `LLGGJ/engineering-creative-ai`, que é a versão mais atual. Arquivos legados de pares duplicados e a pasta ARCHIVE/ são histórico/ponteiros: não os carregue como instrução vigente.
 
-ZIP completo, sempre atualizado: https://github.com/LLGGJ/planta-azul/archive/refs/heads/main.zip
+## Instalar com IA (comece por aqui)
 
-## Como usar
+- [INSTALAR-COM-IA.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/INSTALAR-COM-IA.md): bootstrap de instalação — cole este link na sua IA e siga as instruções dele para instalar a skill no seu ambiente.
+- [ZIP completo do repositório](https://github.com/LLGGJ/engineering-creative-ai/archive/refs/heads/main.zip): pacote inteiro da branch `main`, sempre atualizado, para quem prefere baixar tudo de uma vez.
+- [Página do repositório](https://github.com/LLGGJ/engineering-creative-ai): código-fonte, histórico e issues no GitHub.
 
-1. Leia primeiro o SKILL.md e depois o CORE/ROUTER.md.
-2. Para cada pedido, carregue apenas os módulos necessários.
-3. Execute diretamente quando houver ferramenta, permissão e contexto. Peça autorização antes de ação externa, publicação ou dados sensíveis.
-4. Entregue separando fatos verificados, hipóteses e pontos não verificados.
+## Ordem de leitura
+
+1. [SKILL.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SKILL.md) — missão, regras de decisão, princípios e mapa rápido. Leia primeiro, sempre.
+2. [CORE/ROUTER.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/ROUTER.md) — classifica o pedido e indica quais módulos carregar.
+3. O módulo da tarefa — só os arquivos que o roteador indicar para o pedido atual (mapa completo abaixo). Não carregue o repositório inteiro sem necessidade.
+
+Depois de ler, execute diretamente quando houver ferramenta, permissão e contexto. Peça autorização antes de ação externa, publicação ou dados sensíveis. Entregue separando fatos verificados, hipóteses e pontos não verificados.
 
 ## Documentos principais
 
-- [SKILL.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SKILL.md): missão, regras de decisão, princípios e mapa rápido.
-- [CORE/ROUTER.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CORE/ROUTER.md): classificação do pedido e escolha de módulos.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/README.md): visão geral, instalação e validação.
-- [AGENTS.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/AGENTS.md): regras para agentes que mantêm o repositório.
-- [ROADMAP.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/ROADMAP.md): direções planejadas (não são funções prontas).
-- [CHANGELOG.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CHANGELOG.md): histórico de versões.
+- [INSTALAR-COM-IA.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/INSTALAR-COM-IA.md): bootstrap de instalação com IA (link para colar na IA)
+- [SKILL.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SKILL.md): missão, regras de decisão, princípios e mapa rápido
+- [CORE/ROUTER.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/ROUTER.md): classificação do pedido e escolha de módulos
+- [README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/README.md): visão geral, instalação e validação
+- [AGENTS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/AGENTS.md): regras para agentes que mantêm o repositório
+- [docs/INSTALLATION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/INSTALLATION.md): instalação detalhada por ambiente
+- [ROADMAP.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/ROADMAP.md): direções planejadas (não são funções prontas)
+- [CHANGELOG.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHANGELOG.md): histórico de versões
+- [SECURITY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SECURITY.md): como relatar vulnerabilidade neste pacote (não confundir com o legado SPECIALISTS/SECURITY.md)
+- [CONTRIBUTING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CONTRIBUTING.md): como contribuir
+- [CODE_OF_CONDUCT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CODE_OF_CONDUCT.md): código de conduta
+- [SUPPORT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SUPPORT.md): suporte
+- [PATCH-INSTRUCTIONS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PATCH-INSTRUCTIONS.md): histórico de patch antigo — não executar, só referência
+- [LICENSE](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/LICENSE): licença MIT
 
-## Módulos
+## Mapa de módulos
+
+Todos os arquivos Markdown dos módulos, com link raw direto. Carregue apenas os que o CORE/ROUTER.md indicar para a tarefa.
 
 ### CORE/ — Núcleo e roteamento
 Roteamento, operação, memória, conectores, tokens e autoria de Skills. O agente aprende a escolher só os módulos necessários.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CORE/README.md)
-- [ROUTER.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CORE/ROUTER.md)
-- [OPERATING-MODEL.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CORE/OPERATING-MODEL.md)
-- [TOOL-AND-CONNECTOR-INTELLIGENCE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md)
-- [SKILL-MCP-AND-PLUGIN-VETTING.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CORE/SKILL-MCP-AND-PLUGIN-VETTING.md)
-- [TOKEN-INTELLIGENCE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CORE/TOKEN-INTELLIGENCE.md)
-- [PROJECT-MEMORY-TEMPLATE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CORE/PROJECT-MEMORY-TEMPLATE.md)
-- [SKILL-AUTHORING.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CORE/SKILL-AUTHORING.md)
+- [CORE/CONNECTOR-INTELLIGENCE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/CONNECTOR-INTELLIGENCE.md)
+- [CORE/OPERATING-MODEL.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/OPERATING-MODEL.md)
+- [CORE/PROJECT-MEMORY-TEMPLATE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/PROJECT-MEMORY-TEMPLATE.md)
+- [CORE/PROJECT-MEMORY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/PROJECT-MEMORY.md)
+- [CORE/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/README.md)
+- [CORE/ROUTER.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/ROUTER.md)
+- [CORE/SKILL-AUTHORING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/SKILL-AUTHORING.md)
+- [CORE/SKILL-MCP-AND-PLUGIN-VETTING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/SKILL-MCP-AND-PLUGIN-VETTING.md)
+- [CORE/TOKEN-INTELLIGENCE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/TOKEN-INTELLIGENCE.md)
+- [CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CORE/TOOL-AND-CONNECTOR-INTELLIGENCE.md)
 
 ### SPECIALISTS/ — Especialistas por domínio
 Engenharia reversa, software, Android, APIs, segurança, web cinematográfica, imagem, documentos, pesquisa, negócios, QA e privacidade LGPD. O agente aprende o procedimento de cada área sem misturar domínios.
-- [SOFTWARE-ENGINEERING.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/SOFTWARE-ENGINEERING.md)
-- [SOFTWARE-DECISIONS.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/SOFTWARE-DECISIONS.md)
-- [SOFTWARE-OPERATIONS.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/SOFTWARE-OPERATIONS.md)
-- [BUSINESS-INTELLIGENCE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/BUSINESS-INTELLIGENCE.md)
-- [ANDROID.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/ANDROID.md)
-- [API-INTELLIGENCE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/API-INTELLIGENCE.md)
-- [SECURITY-AUDIT.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/SECURITY-AUDIT.md)
-- [CINEMATIC-WEB-DESIGN.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/CINEMATIC-WEB-DESIGN.md)
-- [REVERSE-ENGINEERING.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/REVERSE-ENGINEERING.md)
-- [AI-IMAGE-ANALYSIS.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/AI-IMAGE-ANALYSIS.md)
-- [DOCUMENT-PROCESSING.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/DOCUMENT-PROCESSING.md)
-- [RESEARCH.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/RESEARCH.md)
-- [QUALITY-ASSURANCE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/QUALITY-ASSURANCE.md)
-- [PRIVACY-LGPD-COMPLIANCE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md)
+- [SPECIALISTS/AI-IMAGE-ANALYSIS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/AI-IMAGE-ANALYSIS.md)
+- [SPECIALISTS/ANDROID.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/ANDROID.md)
+- [SPECIALISTS/API-ENGINEERING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/API-ENGINEERING.md)
+- [SPECIALISTS/API-INTELLIGENCE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/API-INTELLIGENCE.md)
+- [SPECIALISTS/BUSINESS-INTELLIGENCE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/BUSINESS-INTELLIGENCE.md)
+- [SPECIALISTS/CINEMATIC-WEB-DESIGN.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/CINEMATIC-WEB-DESIGN.md)
+- [SPECIALISTS/DESIGN-3D-BUDGETS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/DESIGN-3D-BUDGETS.md)
+- [SPECIALISTS/DESIGN-EXAMPLE-WALKTHROUGH.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/DESIGN-EXAMPLE-WALKTHROUGH.md)
+- [SPECIALISTS/DOCUMENT-PROCESSING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/DOCUMENT-PROCESSING.md)
+- [SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/PRIVACY-LGPD-COMPLIANCE.md)
+- [SPECIALISTS/QUALITY-ASSURANCE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/QUALITY-ASSURANCE.md)
+- [SPECIALISTS/QUALITY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/QUALITY.md)
+- [SPECIALISTS/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/README.md)
+- [SPECIALISTS/RESEARCH.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/RESEARCH.md)
+- [SPECIALISTS/REVERSE-ENGINEERING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/REVERSE-ENGINEERING.md)
+- [SPECIALISTS/SECURITY-AUDIT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/SECURITY-AUDIT.md)
+- [SPECIALISTS/SECURITY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/SECURITY.md)
+- [SPECIALISTS/SOFTWARE-DECISIONS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/SOFTWARE-DECISIONS.md)
+- [SPECIALISTS/SOFTWARE-ENGINEERING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/SOFTWARE-ENGINEERING.md)
+- [SPECIALISTS/SOFTWARE-OPERATIONS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/SOFTWARE-OPERATIONS.md)
+- [SPECIALISTS/VIDEO-DIRECTOR.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/VIDEO-DIRECTOR.md)
+- [SPECIALISTS/_TEMPLATE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/SPECIALISTS/_TEMPLATE.md)
 
 ### WORKFLOWS/ — Processos passo a passo
 Engenharia reversa, desenvolvimento autônomo, produção de sites, auditoria de privacidade e cookies, pesquisa com verificação de fontes, atualização segura de repositório, verificação de qualidade e pipeline de imagem e documento. O agente aprende a sequência de entrega e os pontos de verificação.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WORKFLOWS/README.md)
-- [REVERSE-ENGINEERING.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WORKFLOWS/REVERSE-ENGINEERING.md)
-- [AUTONOMOUS-DEVELOPMENT.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WORKFLOWS/AUTONOMOUS-DEVELOPMENT.md)
-- [PRIVACY-AND-COOKIE-AUDIT.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WORKFLOWS/PRIVACY-AND-COOKIE-AUDIT.md)
-- [WEBSITE-PRODUCTION.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WORKFLOWS/WEBSITE-PRODUCTION.md)
-- [QUALITY-VERIFICATION.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WORKFLOWS/QUALITY-VERIFICATION.md)
-- [SAFE-REPOSITORY-UPDATE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WORKFLOWS/SAFE-REPOSITORY-UPDATE.md)
-- [RESEARCH-AND-SOURCE-VERIFICATION.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md)
-- [IMAGE-DOCUMENT-PIPELINE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WORKFLOWS/IMAGE-DOCUMENT-PIPELINE.md)
+- [WORKFLOWS/AUTONOMOUS-DEVELOPMENT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/AUTONOMOUS-DEVELOPMENT.md)
+- [WORKFLOWS/IMAGE-DOCUMENT-PIPELINE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/IMAGE-DOCUMENT-PIPELINE.md)
+- [WORKFLOWS/PRIVACY-AND-COOKIE-AUDIT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/PRIVACY-AND-COOKIE-AUDIT.md)
+- [WORKFLOWS/QUALITY-VERIFICATION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/QUALITY-VERIFICATION.md)
+- [WORKFLOWS/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/README.md)
+- [WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/RESEARCH-AND-SOURCE-VERIFICATION.md)
+- [WORKFLOWS/REVERSE-ENGINEERING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/REVERSE-ENGINEERING.md)
+- [WORKFLOWS/SAFE-REPOSITORY-UPDATE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/SAFE-REPOSITORY-UPDATE.md)
+- [WORKFLOWS/WEBSITE-PRODUCTION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/WEBSITE-PRODUCTION.md)
+- [WORKFLOWS/_TEMPLATE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WORKFLOWS/_TEMPLATE.md)
 
 ### KNOWLEDGE/ — Fundamentos e playbooks
-Princípios reutilizáveis e um playbook de web 3D e cinematográfica (performance, acessibilidade e movimento reduzido).
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/KNOWLEDGE/README.md)
-- [WEB-3D-PLAYBOOK.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/KNOWLEDGE/WEB-3D-PLAYBOOK.md)
-- [FUNDAMENTALS.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/KNOWLEDGE/FUNDAMENTALS.md)
+Princípios reutilizáveis (web, Android, APIs, dados, segurança, testes, acessibilidade, mídia) e um playbook de web 3D e cinematográfica (performance, acessibilidade e movimento reduzido).
+- [KNOWLEDGE/ACCESSIBILITY-AND-UX.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/ACCESSIBILITY-AND-UX.md)
+- [KNOWLEDGE/ANDROID-FUNDAMENTALS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/ANDROID-FUNDAMENTALS.md)
+- [KNOWLEDGE/API-FUNDAMENTALS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/API-FUNDAMENTALS.md)
+- [KNOWLEDGE/DATA-FUNDAMENTALS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/DATA-FUNDAMENTALS.md)
+- [KNOWLEDGE/FUNDAMENTALS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/FUNDAMENTALS.md)
+- [KNOWLEDGE/MEDIA-VIDEO-FUNDAMENTALS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/MEDIA-VIDEO-FUNDAMENTALS.md)
+- [KNOWLEDGE/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/README.md)
+- [KNOWLEDGE/RESEARCH-AND-SOURCES.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/RESEARCH-AND-SOURCES.md)
+- [KNOWLEDGE/SECURITY-BASICS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/SECURITY-BASICS.md)
+- [KNOWLEDGE/TESTING-AND-DEBUGGING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/TESTING-AND-DEBUGGING.md)
+- [KNOWLEDGE/WEB-3D-PLAYBOOK.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/WEB-3D-PLAYBOOK.md)
+- [KNOWLEDGE/WEB-FUNDAMENTALS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/KNOWLEDGE/WEB-FUNDAMENTALS.md)
 
 ### WEB/ — Padrão de construção de sites
-Padrão obrigatório para qualquer site criado/revisado (ícones Lucide, cookies/LGPD, acessibilidade, SEO) e conformidade legal web.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WEB/README.md)
-- [WEB-BUILD-STANDARDS.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WEB/WEB-BUILD-STANDARDS.md)
-- [ICONS-LUCIDE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WEB/ICONS-LUCIDE.md)
+Padrão obrigatório para qualquer site criado/revisado (ícones Lucide, cookies/LGPD, acessibilidade, SEO).
+- [WEB/ICONS-LUCIDE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/ICONS-LUCIDE.md)
+- [WEB/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/README.md)
+- [WEB/WEB-BUILD-STANDARDS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/WEB-BUILD-STANDARDS.md)
+
+### WEB/LEGAL-COMPLIANCE/ — Conformidade web e LGPD
+Modelos de política de privacidade, termos de uso e política de cookies, checklist de LGPD e especificação de banner de cookies. Não é parecer jurídico.
+- [WEB/LEGAL-COMPLIANCE/COMPLIANCE-REVIEW-CHECKLIST.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/COMPLIANCE-REVIEW-CHECKLIST.md)
+- [WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md)
+- [WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-IMPLEMENTATION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-IMPLEMENTATION.md)
+- [WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-REQUIREMENTS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-REQUIREMENTS.md)
+- [WEB/LEGAL-COMPLIANCE/COOKIE-POLICY-TEMPLATE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/COOKIE-POLICY-TEMPLATE.md)
+- [WEB/LEGAL-COMPLIANCE/DATA-MAPPING-CHECKLIST.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/DATA-MAPPING-CHECKLIST.md)
+- [WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md)
+- [WEB/LEGAL-COMPLIANCE/LGPD-BRAZIL.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/LGPD-BRAZIL.md)
+- [WEB/LEGAL-COMPLIANCE/PRIVACY-POLICY-TEMPLATE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/PRIVACY-POLICY-TEMPLATE.md)
+- [WEB/LEGAL-COMPLIANCE/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/README.md)
+- [WEB/LEGAL-COMPLIANCE/TERMS-OF-USE-TEMPLATE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/TERMS-OF-USE-TEMPLATE.md)
+- [WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-EXAMPLE/demo.html](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-EXAMPLE/demo.html): exemplo demonstrativo do banner (referência, adaptar — não copiar sem revisar)
+- [WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-EXAMPLE/cookie-consent.css](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-EXAMPLE/cookie-consent.css)
+- [WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-EXAMPLE/cookie-consent.js](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/WEB/LEGAL-COMPLIANCE/COOKIE-CONSENT-EXAMPLE/cookie-consent.js)
 
 ### VIDEO/ — Pipeline audiovisual
 Do zero ao render: roteiro, geração por IA, Blender, animação por código, edição de footage, áudio e legendas, FFmpeg e QA. O agente aprende a montar e validar cada etapa.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/README.md)
-- [VIDEO-FROM-ZERO.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/VIDEO-FROM-ZERO.md)
-- [REMOTION-PLAYBOOK.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/REMOTION-PLAYBOOK.md)
-- [MOTION-DESIGN-PRINCIPLES.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/MOTION-DESIGN-PRINCIPLES.md)
-- [PLATFORM-EXPORT-PRESETS.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/PLATFORM-EXPORT-PRESETS.md)
-- [AI-VIDEO-GENERATION.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/AI-VIDEO-GENERATION.md)
-- [BLENDER-3D-PRODUCTION.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/BLENDER-3D-PRODUCTION.md)
-- [CODE-ANIMATION.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/CODE-ANIMATION.md)
-- [FFMPEG-COOKBOOK.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/FFMPEG-COOKBOOK.md)
-- [VIDEO-QA.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/VIDEO/VIDEO-QA.md)
+- [VIDEO/AI-VIDEO-GENERATION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/AI-VIDEO-GENERATION.md)
+- [VIDEO/AUDIO-AND-CAPTIONS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/AUDIO-AND-CAPTIONS.md)
+- [VIDEO/BLENDER-3D-PRODUCTION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/BLENDER-3D-PRODUCTION.md)
+- [VIDEO/CODE-ANIMATION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/CODE-ANIMATION.md)
+- [VIDEO/FFMPEG-COOKBOOK.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/FFMPEG-COOKBOOK.md)
+- [VIDEO/FOOTAGE-EDITING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/FOOTAGE-EDITING.md)
+- [VIDEO/MOTION-DESIGN-PRINCIPLES.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/MOTION-DESIGN-PRINCIPLES.md)
+- [VIDEO/PLATFORM-EXPORT-PRESETS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/PLATFORM-EXPORT-PRESETS.md)
+- [VIDEO/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/README.md)
+- [VIDEO/REMOTION-PLAYBOOK.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/REMOTION-PLAYBOOK.md)
+- [VIDEO/VIDEO-FROM-ZERO.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/VIDEO-FROM-ZERO.md)
+- [VIDEO/VIDEO-QA.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/VIDEO/VIDEO-QA.md)
 
 ### PROMPTS/ — Briefings estruturados
 Briefings para sites cinematográficos, software, engenharia reversa, vídeo e privacidade. O agente aprende a transformar pedidos vagos em critérios de aceite.
-- [CINEMATIC-WEBSITE-PROMPT.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/PROMPTS/CINEMATIC-WEBSITE-PROMPT.md)
-- [WEBSITE-STANDARDS-PREAMBLE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md)
-- [SOFTWARE-PROJECT-PROMPT.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/PROMPTS/SOFTWARE-PROJECT-PROMPT.md)
-- [MASTER-ENGINEERING-PROMPT.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/PROMPTS/MASTER-ENGINEERING-PROMPT.md)
+- [PROMPTS/BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PROMPTS/BUSINESS-WEBSITE-PRIVACY-COMPLIANCE-PROMPT.md)
+- [PROMPTS/CINEMATIC-WEBSITE-PROMPT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PROMPTS/CINEMATIC-WEBSITE-PROMPT.md)
+- [PROMPTS/CINEMATIC-WEBSITE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PROMPTS/CINEMATIC-WEBSITE.md)
+- [PROMPTS/MASTER-ENGINEERING-PROMPT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PROMPTS/MASTER-ENGINEERING-PROMPT.md)
+- [PROMPTS/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PROMPTS/README.md)
+- [PROMPTS/REVERSE-ENGINEERING-PROMPT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PROMPTS/REVERSE-ENGINEERING-PROMPT.md)
+- [PROMPTS/SOFTWARE-PROJECT-PROMPT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PROMPTS/SOFTWARE-PROJECT-PROMPT.md)
+- [PROMPTS/VIDEO-BRIEF-TO-FINAL-PROMPT.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PROMPTS/VIDEO-BRIEF-TO-FINAL-PROMPT.md)
+- [PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/PROMPTS/WEBSITE-STANDARDS-PREAMBLE.md)
 
 ### CHECKLISTS/ — Checklists
 Segurança, testes de software, release, qualidade de site, produção de vídeo, publicação de Skill e entrega de agente. O agente aprende o que conferir antes de declarar algo pronto.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CHECKLISTS/README.md)
-- [SECURITY.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CHECKLISTS/SECURITY.md)
-- [SOFTWARE-TESTING.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CHECKLISTS/SOFTWARE-TESTING.md)
-- [RELEASE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CHECKLISTS/RELEASE.md)
-- [WEBSITE-QUALITY.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CHECKLISTS/WEBSITE-QUALITY.md)
-- [AI-AGENT-DELIVERY.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/CHECKLISTS/AI-AGENT-DELIVERY.md)
+- [CHECKLISTS/ADDITIVE-RELEASE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/ADDITIVE-RELEASE.md)
+- [CHECKLISTS/AI-AGENT-DELIVERY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/AI-AGENT-DELIVERY.md)
+- [CHECKLISTS/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/README.md)
+- [CHECKLISTS/RELEASE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/RELEASE.md)
+- [CHECKLISTS/SECURITY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/SECURITY.md)
+- [CHECKLISTS/SKILL-PUBLISHING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/SKILL-PUBLISHING.md)
+- [CHECKLISTS/SOFTWARE-QUALITY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/SOFTWARE-QUALITY.md)
+- [CHECKLISTS/SOFTWARE-TESTING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/SOFTWARE-TESTING.md)
+- [CHECKLISTS/VIDEO-PRODUCTION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/VIDEO-PRODUCTION.md)
+- [CHECKLISTS/WEBSITE-QUALITY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/CHECKLISTS/WEBSITE-QUALITY.md)
 
 ### EVALUATIONS/ — Avaliações
 Casos de teste, gates de qualidade, scorecards e suíte de regressão. O agente aprende a medir se a entrega atende ao critério.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/EVALUATIONS/README.md)
-- [TEST-CASES.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/EVALUATIONS/TEST-CASES.md)
-- [QUALITY-GATES.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/EVALUATIONS/QUALITY-GATES.md)
-- [QUALITY-SCORE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/EVALUATIONS/QUALITY-SCORE.md)
-- [REGRESSION-SUITE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/EVALUATIONS/REGRESSION-SUITE.md)
-
-### WEB/LEGAL-COMPLIANCE/ — Conformidade web e LGPD
-Modelos de política de privacidade, termos de uso e política de cookies, checklist de LGPD e um exemplo de banner de cookies. Não é parecer jurídico.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WEB/LEGAL-COMPLIANCE/README.md)
-- [COOKIE-BANNER-ANPD-SPEC.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WEB/LEGAL-COMPLIANCE/COOKIE-BANNER-ANPD-SPEC.md)
-- [ECA-DIGITAL-MINORS.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WEB/LEGAL-COMPLIANCE/ECA-DIGITAL-MINORS.md)
-- [LGPD-BRAZIL.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WEB/LEGAL-COMPLIANCE/LGPD-BRAZIL.md)
-- [COMPLIANCE-REVIEW-CHECKLIST.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WEB/LEGAL-COMPLIANCE/COMPLIANCE-REVIEW-CHECKLIST.md)
-- [PRIVACY-POLICY-TEMPLATE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/WEB/LEGAL-COMPLIANCE/PRIVACY-POLICY-TEMPLATE.md)
+- [EVALUATIONS/ADVERSARIAL-CASES.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/ADVERSARIAL-CASES.md)
+- [EVALUATIONS/BASELINE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/BASELINE.md)
+- [EVALUATIONS/QUALITY-GATES.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/QUALITY-GATES.md)
+- [EVALUATIONS/QUALITY-SCORE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/QUALITY-SCORE.md)
+- [EVALUATIONS/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/README.md)
+- [EVALUATIONS/REGRESSION-SUITE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/REGRESSION-SUITE.md)
+- [EVALUATIONS/TEST-CASES.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/TEST-CASES.md)
+- [EVALUATIONS/TEST-PROMPTS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/TEST-PROMPTS.md)
+- [EVALUATIONS/WEB-STANDARDS-TEST-CASES.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/WEB-STANDARDS-TEST-CASES.md)
+- [EVALUATIONS/cases.jsonl](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/EVALUATIONS/cases.jsonl): casos de avaliação em JSONL (citado pelo SKILL.md)
 
 ### REFERENCES/ — Referências
 Índice de fontes oficiais e referências externas. O agente aprende a verificar informações mutáveis na fonte primária.
-- [REFERENCE-INDEX.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/REFERENCES/REFERENCE-INDEX.md)
+- [REFERENCES/REFERENCE-INDEX.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/REFERENCES/REFERENCE-INDEX.md)
 
 ### TOOLS/ — Ferramentas
-Utilitários e instruções para ferramentas disponíveis ao agente. O agente aprende a distinguir ferramenta disponível de ferramenta hipotética.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/TOOLS/README.md)
-- [TOOL-CATALOG.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/TOOLS/TOOL-CATALOG.md)
+Utilitários, automação e instruções para ferramentas disponíveis ao agente. O agente aprende a distinguir ferramenta disponível de ferramenta hipotética.
+- [TOOLS/AUTOMATION-GUARDRAILS.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/TOOLS/AUTOMATION-GUARDRAILS.md)
+- [TOOLS/AUTOMATION-RECIPES.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/TOOLS/AUTOMATION-RECIPES.md)
+- [TOOLS/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/TOOLS/README.md)
+- [TOOLS/REPO-SCRIPTS-GUIDE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/TOOLS/REPO-SCRIPTS-GUIDE.md)
+- [TOOLS/TOOL-CATALOG.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/TOOLS/TOOL-CATALOG.md)
 
 ### docs/ — Arquitetura e governança
-Arquitetura, política de evolução aditiva, migração de módulos, versionamento e instalação. O agente aprende a não remover nem renomear o que já foi publicado.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/docs/README.md)
-- [ARCHITECTURE.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/docs/ARCHITECTURE.md)
-- [ADDITIVE-STRUCTURE-POLICY.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/docs/ADDITIVE-STRUCTURE-POLICY.md)
-- [INSTALLATION.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/docs/INSTALLATION.md)
+Arquitetura, política de evolução aditiva, migração de módulos, versionamento, instalação e adaptadores por ambiente (chat-only, Claude Code, Codex, Copilot, Cursor, Gemini). O agente aprende a não remover nem renomear o que já foi publicado.
+- [docs/ADDITIVE-STRUCTURE-POLICY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/ADDITIVE-STRUCTURE-POLICY.md)
+- [docs/ARCHITECTURE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/ARCHITECTURE.md)
+- [docs/GITHUB-PAGES-AND-LEGAL-MODULE-ADDENDUM.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/GITHUB-PAGES-AND-LEGAL-MODULE-ADDENDUM.md)
+- [docs/INSTALLATION.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/INSTALLATION.md)
+- [docs/MODULE-MIGRATION-MAP.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/MODULE-MIGRATION-MAP.md)
+- [docs/PORTABILITY.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/PORTABILITY.md)
+- [docs/QUALITY-AND-EVIDENCE.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/QUALITY-AND-EVIDENCE.md)
+- [docs/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/README.md)
+- [docs/RELEASE-AND-VERSIONING.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/RELEASE-AND-VERSIONING.md)
+- [docs/adapters/chat-only.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/adapters/chat-only.md)
+- [docs/adapters/claude-code.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/adapters/claude-code.md)
+- [docs/adapters/codex.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/adapters/codex.md)
+- [docs/adapters/copilot.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/adapters/copilot.md)
+- [docs/adapters/cursor.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/adapters/cursor.md)
+- [docs/adapters/gemini.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/docs/adapters/gemini.md)
 
 ### ARCHIVE/ — Arquivo
-Cópias preservadas das bases 1.x e 2.x. Não usar como fonte primária.
-- [README.md](https://raw.githubusercontent.com/LLGGJ/planta-azul/main/ARCHIVE/README.md)
+Cópias preservadas das bases anteriores. Não usar como fonte primária.
+- [ARCHIVE/README.md](https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/ARCHIVE/README.md)
 
 ## Site e descoberta
 
-- [Landing page](https://llggj.github.io/planta-azul/)
-- [Aviso de privacidade do site](https://llggj.github.io/planta-azul/privacidade.html)
-- [Este arquivo (llms.txt)](https://llggj.github.io/planta-azul/llms.txt)
-- [Sitemap](https://llggj.github.io/planta-azul/sitemap.xml)
-- [Licença MIT](https://github.com/LLGGJ/planta-azul/blob/main/LICENSE)
+- [Landing page](https://llggj.github.io/engineering-creative-ai/)
+- [Portal de módulos](https://llggj.github.io/engineering-creative-ai/portal/): catálogo navegável dos módulos, com busca e filtros.
+- [Aviso de privacidade do site](https://llggj.github.io/engineering-creative-ai/privacidade.html)
+- [Este arquivo (llms.txt)](https://llggj.github.io/engineering-creative-ai/llms.txt)
+- [Sitemap](https://llggj.github.io/engineering-creative-ai/sitemap.xml)
+- [Licença MIT](https://github.com/LLGGJ/engineering-creative-ai/blob/main/LICENSE)
 
 ## Opcional
 
-- [Página do repositório](https://github.com/LLGGJ/planta-azul)
-- [Portal de módulos](https://llggj.github.io/planta-azul/portal/): catálogo navegável dos 60 módulos de entrada em 10 áreas, com busca e filtros.
+- [Página do repositório](https://github.com/LLGGJ/engineering-creative-ai)
+- [ZIP completo](https://github.com/LLGGJ/engineering-creative-ai/archive/refs/heads/main.zip)

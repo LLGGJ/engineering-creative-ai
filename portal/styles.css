@@ -2120,3 +2120,43 @@ h2[tabindex="-1"]:focus,h2[tabindex="-1"]:focus-visible{
   .area-head{display:block}
   .area-desc{margin-top:4px}
 }
+
+/* ---------- Instalar mandando o link ---------- */
+.install{padding:8px 0 44px}
+.install .eyebrow{margin-bottom:12px}
+.install__title{
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(1.75rem,1.5rem + 1.2vw,2.375rem);line-height:1.12;
+  letter-spacing:-.01em;text-wrap:balance;margin-bottom:12px;
+}
+.install__lead{color:var(--ink-2);max-width:68ch;margin-bottom:24px}
+.install__grid{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
+.install-card{
+  background:var(--surface);border:1.5px solid var(--line-strong);
+  border-radius:var(--r-md);padding:22px;box-shadow:var(--shadow-card);
+  min-width:0;
+}
+.install-card--phone{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow-card)}
+.install-card__title{font-size:1.125rem;line-height:1.3;margin-bottom:8px}
+.install-card__desc{color:var(--ink-2);font-size:15px;margin-bottom:16px}
+.install-prompt{
+  margin:0;padding:16px;background:var(--ink);color:var(--on-ink);
+  border-radius:var(--r-sm);font-family:var(--font-mono);
+  font-size:13px;line-height:1.6;white-space:pre-wrap;
+  overflow-wrap:anywhere;word-break:break-word;max-width:100%;
+}
+.install-card__actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:16px}
+.install-copy{min-height:48px}
+.install-copy.is-copied{background:var(--accent-deep);border-color:var(--accent-deep)}
+.install-status{font-size:14px;font-weight:600;color:var(--accent-deep)}
+.install-status.is-error{color:var(--signal)}
+.install-card__note{margin-top:16px;font-size:14px;color:var(--ink-2)}
+.install__links{margin-top:20px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+@media (min-width:900px){
+  .install__grid{grid-template-columns:1fr 1fr}
+  .install-card{padding:26px}
+}
+@media (max-width:420px){
+  .install-card{padding:18px}
+  .install-copy{width:100%}
+}

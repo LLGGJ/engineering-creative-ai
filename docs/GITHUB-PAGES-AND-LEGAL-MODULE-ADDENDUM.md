@@ -31,7 +31,10 @@ selecione `GitHub Actions`. O workflow não consegue habilitar isso
 sozinho; sem essa ativação, ele falha ou não publica.
 
 Após a ativação e uma execução bem-sucedida, a URL esperada para este
-repositório é `https://llggj.github.io/planta-azul/`. A URL só
+repositório é `https://llggj.github.io/engineering-creative-ai/` (o repositório publicado se chama
+`engineering-creative-ai`; `planta-azul` é o nome da skill/pasta instalada,
+não entra em URL nenhuma — link com `planta-azul` no endereço está quebrado).
+A URL só
 está disponível depois de ativar o Pages e o workflow terminar com
 sucesso; domínio customizado ou restrições de Pages da organização podem
 torná-la diferente. Não cite a URL como ativa sem ter verificado a

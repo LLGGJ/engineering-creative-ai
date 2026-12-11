@@ -1,10 +1,10 @@
 # Planta Azul — site público (GitHub Pages)
 # Nota: em GitHub Pages de projeto, este arquivo fica em
-# https://llggj.github.io/planta-azul/robots.txt (subcaminho),
+# https://llggj.github.io/engineering-creative-ai/robots.txt (subcaminho),
 # e buscadores só leem robots.txt na raiz do domínio
 # (https://llggj.github.io/robots.txt). Ele vale como declaração do projeto
 # e passa a valer de fato se o site ganhar domínio próprio/raiz.
 User-agent: *
 Allow: /
 
-Sitemap: https://llggj.github.io/planta-azul/sitemap.xml
+Sitemap: https://llggj.github.io/engineering-creative-ai/sitemap.xml

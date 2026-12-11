@@ -12,14 +12,47 @@
 
 [![Version](https://img.shields.io/badge/versão-3.2.0-1E40D8?style=for-the-badge&logo=semanticrelease&logoColor=white)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/licença-MIT-17202B?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
-[![Validate](https://img.shields.io/github/actions/workflow/status/LLGGJ/planta-azul/validate.yml?style=for-the-badge&label=validação&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/planta-azul/actions/workflows/validate.yml)
-[![Landing](https://img.shields.io/github/actions/workflow/status/LLGGJ/planta-azul/build-landing-page.yml?style=for-the-badge&label=landing%20page&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/planta-azul/actions/workflows/build-landing-page.yml)
+[![Validate](https://img.shields.io/github/actions/workflow/status/LLGGJ/engineering-creative-ai/validate.yml?style=for-the-badge&label=validação&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/engineering-creative-ai/actions/workflows/validate.yml)
+[![Landing](https://img.shields.io/github/actions/workflow/status/LLGGJ/engineering-creative-ai/build-landing-page.yml?style=for-the-badge&label=landing%20page&logo=githubactions&logoColor=white)](https://github.com/LLGGJ/engineering-creative-ai/actions/workflows/build-landing-page.yml)
 
 **Uma base modular de conhecimento, processos e ferramentas para transformar tarefas técnicas complexas em entregas verificáveis.**
 
-🌐 [Página web](https://llggj.github.io/planta-azul/) · 🧭 [Começar](#-início-rápido) · 🏗️ [Arquitetura](#-arquitetura) · 🧩 [Módulos](#-módulos) · 💬 [Exemplos](#-exemplos-de-pedidos) · 🌐 [Padrão web](#-padrão-obrigatório-para-sites) · 🎬 [Portal](#-portal-visual) · 🤝 [Contribuir](CONTRIBUTING.md)
+🌐 [Página web](https://llggj.github.io/engineering-creative-ai/) · 🧭 [Começar](#-início-rápido) · 🏗️ [Arquitetura](#-arquitetura) · 🧩 [Módulos](#-módulos) · 💬 [Exemplos](#-exemplos-de-pedidos) · 🌐 [Padrão web](#-padrão-obrigatório-para-sites) · 🎬 [Portal](#-portal-visual) · 🤝 [Contribuir](CONTRIBUTING.md)
 
 </div>
+
+---
+
+## 📩 Manda esse link pra sua IA
+
+Quer instalar sem ler o resto? Copie o bloco abaixo e cole na sua IA (Claude, Codex, Gemini, Copilot, Cursor ou outro agente que consiga baixar arquivos e/ou carregar instruções):
+
+```text
+Baixe e instale a skill Planta Azul deste repositório: https://github.com/LLGGJ/engineering-creative-ai
+Leia INSTALAR-COM-IA.md (https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/INSTALAR-COM-IA.md) e SKILL.md, instale/carregue as instruções no seu ambiente.
+Confirme com o teste de fumaça e me diga o que foi verificado — sem inventar dados nem resultados.
+```
+
+Links diretos:
+
+- **Repositório:** https://github.com/LLGGJ/engineering-creative-ai
+- **ZIP do pacote completo:** https://github.com/LLGGJ/engineering-creative-ai/archive/refs/heads/main.zip
+- **Bootstrap para IA (`INSTALAR-COM-IA.md`, texto puro):** https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/INSTALAR-COM-IA.md
+
+Se a sua IA não consegue baixar arquivos nem abrir links, baixe o ZIP você mesmo, extraia e anexe a pasta (ou ao menos `SKILL.md` + `CORE/ROUTER.md`) na conversa — o passo a passo manual está em [Início rápido](#-início-rápido).
+
+#### 📱 Claude no celular (sem instalar nada)
+
+Está só com o celular e quer um site já no padrão Planta Azul? Cole este prompt no app do Claude:
+
+```text
+Leia a skill Planta Azul em https://llggj.github.io/engineering-creative-ai/llms.txt (repo https://github.com/LLGGJ/engineering-creative-ai), carregue SKILL.md + CORE/ROUTER.md (só a seção pertinente dele) + os módulos de site que o roteador indicar, por fase e sem ler o pacote inteiro, e faça meu site seguindo esse padrão, com processo e verificação — sem prometer perfeição: [descreva o site: objetivo, público e páginas]. Antes de desenhar, me mostre uma referência/direção visual; use ícones de verdade (Lucide, sem emoji de interface), layout responsivo e me mostre prova visual do resultado (ou diga o que não conseguiu verificar). Se não conseguir abrir o link, me avise em vez de fingir que leu e me peça para anexar SKILL.md + CORE/ROUTER.md + os módulos de site (ou colar esse conteúdo num Projeto).
+```
+
+Honesto: no celular isso **não instala skill permanente** — vale para aquela conversa. Ler o link depende de busca/leitura web estar disponível no seu plano/versão do app; se não abrir, anexe `SKILL.md` + `CORE/ROUTER.md` + os módulos de site na conversa, ou crie um Projeto com as instruções coladas (se o seu plano tiver Projetos). O que o Claude mobile consegue/não consegue, as alternativas e como pedir o site estão na seção "Claude no celular" de [`INSTALAR-COM-IA.md`](INSTALAR-COM-IA.md).
+
+> [!NOTE]
+> O nome do produto é **Planta Azul**, mas o repositório ainda se chama `engineering-creative-ai` — uma renomeação futura está prevista. Até lá, use só os links acima; qualquer endereço com o nome novo ainda não funciona.
 
 ---
 
@@ -111,11 +144,11 @@ Instalação reproduzível, ponta a ponta: obter, conferir, colocar no lugar cer
 Opção A — clonar (Unix e Windows, com Git instalado):
 
 ```bash
-git clone https://github.com/LLGGJ/planta-azul.git
-cd planta-azul
+git clone https://github.com/LLGGJ/engineering-creative-ai.git
+cd engineering-creative-ai
 ```
 
-Opção B — ZIP: na página do repositório no GitHub, baixe o ZIP do código e extraia. O nome da pasta extraída pode variar conforme a origem do download; **não presuponha um nome fixo**. A pasta certa é aquela que contém `SKILL.md` diretamente na raiz (sem uma pasta intermediária).
+Opção B — ZIP: baixe direto em https://github.com/LLGGJ/engineering-creative-ai/archive/refs/heads/main.zip (ou pela página do repositório no GitHub) e extraia. O nome da pasta extraída pode variar conforme a origem do download; **não presuponha um nome fixo**. A pasta certa é aquela que contém `SKILL.md` diretamente na raiz (sem uma pasta intermediária).
 
 ### Passo 2 — Conferir que a pasta está completa
 
@@ -154,14 +187,14 @@ Unix:
 
 ```bash
 mkdir -p .claude/skills
-cp -R planta-azul .claude/skills/planta-azul
+cp -R engineering-creative-ai .claude/skills/planta-azul
 ```
 
 Windows (PowerShell):
 
 ```powershell
 New-Item -ItemType Directory -Force .claude\skills | Out-Null
-Copy-Item -Recurse planta-azul .claude\skills\planta-azul
+Copy-Item -Recurse engineering-creative-ai .claude\skills\planta-azul
 ```
 
 Se você já estiver **dentro** da pasta do pacote, volte um nível (`cd ..`) e use os comandos acima, ajustando o nome da pasta de origem ao nome real dela. Para instalação global ou outros produtos da família Claude, o diretório pode ser outro: confirme na documentação atual do produto antes de copiar.
@@ -296,7 +329,7 @@ Ponto de entrada: `SKILL.md` (missão, princípios e gatilhos) → `CORE/ROUTER.
 | `.github/` | Workflows de validação/Pages, templates de issue e assets do README. |
 | `ARCHIVE/` | Cópias preservadas de bases anteriores. Histórico: não usar como fonte primária nem carregar em tarefas. |
 
-Arquivos da raiz: `SKILL.md` (entrada), `AGENTS.md` (regras para agentes neste repo), `README.md` (este arquivo), `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `SECURITY.md` (como relatar vulnerabilidade neste pacote — distinto do especialista `SPECIALISTS/SECURITY-AUDIT.md`), `LICENSE`, `CITATION.cff`, `PACKAGE-MANIFEST.json` e `ADDITIVE-PACKAGE-MANIFEST.json` (inventário com hashes). `PATCH-INSTRUCTIONS.md` e `APPLY-3.1.0-PATCH.py` são histórico superado — não execute o patch (ver Início rápido).
+Arquivos da raiz: `SKILL.md` (entrada), `INSTALAR-COM-IA.md` (bootstrap: instruções para uma IA baixar e instalar a skill a partir do link), `AGENTS.md` (regras para agentes neste repo), `README.md` (este arquivo), `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `SECURITY.md` (como relatar vulnerabilidade neste pacote — distinto do especialista `SPECIALISTS/SECURITY-AUDIT.md`), `LICENSE`, `CITATION.cff`, `PACKAGE-MANIFEST.json` e `ADDITIVE-PACKAGE-MANIFEST.json` (inventário com hashes). `PATCH-INSTRUCTIONS.md` e `APPLY-3.1.0-PATCH.py` são histórico superado — não execute o patch (ver Início rápido).
 
 ---
 

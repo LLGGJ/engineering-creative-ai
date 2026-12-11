@@ -85,7 +85,7 @@ e os resultados são anunciados para leitores de tela.
 Topologia publicada: a landing fica na raiz do site e o portal em
 `/portal/`, ao lado dela — é para isso que os links relativos `../` e
 `../privacidade.html` apontam. A URL canônica é
-`https://llggj.github.io/planta-azul/portal/`.
+`https://llggj.github.io/engineering-creative-ai/portal/`.
 
 O portal exibe a versão do pacote (**v3.2.0**) na marca, no hero, no rodapé
 e nas meta descriptions. Ao subir a versão, atualize todos esses pontos na
@@ -94,7 +94,7 @@ número digitado só aqui.
 
 Metadados sociais (Open Graph/Twitter) estão no `<head>`, com canonical
 e `og:url` para o endereço acima. A imagem de compartilhamento é o
-`og.svg` da landing (`https://llggj.github.io/planta-azul/og.svg`,
+`og.svg` da landing (`https://llggj.github.io/engineering-creative-ai/og.svg`,
 `image/svg+xml`, 1200×630), compartilhada com a página inicial. O
 favicon é um data-URI inline da folha conferida simplificada, igual ao
 `logo.svg` da landing.

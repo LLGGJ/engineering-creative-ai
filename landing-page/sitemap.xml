@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Páginas públicas reais do GitHub Pages (workflow deploy-github-pages.yml
      monta dist com a landing na raiz e o portal em portal/, publicado em
-     https://llggj.github.io/planta-azul/).
+     https://llggj.github.io/engineering-creative-ai/).
      Sem <lastmod> inventado: adicionar só com data real de alteração da página. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://llggj.github.io/planta-azul/</loc>
+    <loc>https://llggj.github.io/engineering-creative-ai/</loc>
   </url>
   <url>
-    <loc>https://llggj.github.io/planta-azul/portal/</loc>
+    <loc>https://llggj.github.io/engineering-creative-ai/portal/</loc>
   </url>
   <url>
-    <loc>https://llggj.github.io/planta-azul/privacidade.html</loc>
+    <loc>https://llggj.github.io/engineering-creative-ai/privacidade.html</loc>
   </url>
 </urlset>

@@ -1,7 +1,7 @@
 {
   "package": "Planta Azul",
   "version": "3.2.0-additive-overlay",
-  "base_repository": "https://github.com/LLGGJ/planta-azul",
+  "base_repository": "https://github.com/LLGGJ/engineering-creative-ai",
   "base_commit_observed": "e737eef3c44b15bd8d32330b8b17375fbdce40fd",
   "policy": "Additive only: this archive contains new files only and does not replace existing repository files.",
   "files": [

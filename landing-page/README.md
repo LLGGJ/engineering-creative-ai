@@ -1,7 +1,7 @@
 # Landing page
 
 Página pública da Planta Azul — *Desenhe na prancheta. Prove na tela.*
-(fonte do GitHub Pages, https://llggj.github.io/planta-azul/), com o portal
+(fonte do GitHub Pages, https://llggj.github.io/engineering-creative-ai/), com o portal
 de módulos em `portal/` publicado ao lado dela, em `/portal/`. É
 HTML/CSS/JS estático, sem build: o conteúdo vive em `index.html`
 e deve refletir apenas fatos do repositório (`README.md` e `SKILL.md` são a

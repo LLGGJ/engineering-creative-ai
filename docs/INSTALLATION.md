@@ -1,8 +1,13 @@
 # Instalação — complemento ao README
 
-O caminho rápido de instalação (baixar, importar, exemplo de Claude Code e
-primeiro pedido sugerido) mora no [`README.md`](../README.md), seção
-"Início rápido", e **não é repetido aqui**. Este documento é o complemento:
+O caminho **link → IA** (mandar o link para uma IA — inclusive o Claude no
+celular — e ela instalar/carregar a skill seguindo o guia) tem fonte única:
+o bootstrap canônico [`../INSTALAR-COM-IA.md`](../INSTALAR-COM-IA.md), com
+prompt pronto, links oficiais e teste de fumaça. Ele **não é duplicado
+aqui**. Links oficiais (o repositório é `engineering-creative-ai`;
+`planta-azul` é o nome da skill/pasta, nunca parte da URL): repositório
+https://github.com/LLGGJ/engineering-creative-ai · ZIP https://github.com/LLGGJ/engineering-creative-ai/archive/refs/heads/main.zip · texto puro
+`https://raw.githubusercontent.com/LLGGJ/engineering-creative-ai/main/<arquivo>` · site https://llggj.github.io/engineering-creative-ai/ Este documento é o complemento:
 modos de instalação, como confirmar que funcionou, atualização,
 desinstalação e diagnóstico quando algo dá errado. Para levar o pacote a
 outro cliente de IA (Claude Code, Codex, Gemini, Copilot, Cursor ou só chat),
@@ -13,6 +18,34 @@ cliente — [`claude-code.md`](adapters/claude-code.md),
 [`chat-only.md`](adapters/chat-only.md) — as regras continuam morando só em
 `SKILL.md` + `CORE/ROUTER.md`. Índice de toda a documentação:
 [`README.md`](README.md) desta pasta.
+
+## Instalar a partir de um link, por cliente (resumo)
+
+O passo a passo completo é do [`../INSTALAR-COM-IA.md`](../INSTALAR-COM-IA.md);
+a matriz e os limites por cliente são de [`PORTABILITY.md`](PORTABILITY.md).
+Em uma linha cada:
+
+- **Claude Code / Codex:** cole o prompt pronto do guia; com terminal/rede
+  autorizados eles baixam o ZIP (ou clonam) e instalam a pasta inteira como
+  skill `planta-azul`. Sem suporte a Skills na versão em uso, caem para
+  instruções + anexos.
+- **Cursor:** cole o prompt com o pacote no workspace; o resultado é regra/
+  instrução do projeto + módulos acessíveis, não skill permanente global.
+- **Chat genérico:** só funciona pelo link se houver navegação web ativa —
+  e vale só para aquela conversa. **Sem navegação, não baixa nada**: anexe/
+  cole `SKILL.md` + `CORE/ROUTER.md` + o módulo do tema.
+- **Claude no celular (caso principal):** mande o link com o prompt pronto e
+  já peça a tarefa na mesma conversa (ex.: o site). O que ele consegue
+  depende do plano/versão/recursos da conta (navegação, anexos, Projetos,
+  artefatos); ele não instala pasta de skill no aparelho nem publica o site
+  sozinho. Alternativas e prompt de site:
+  [`adapters/chat-only.md`](adapters/chat-only.md#claude-no-celular-caso-principal).
+
+Honestidade, em qualquer cliente: a skill é texto — **não concede
+ferramentas nem permissões** (sem navegador/terminal/arquivos no cliente, ela
+não cria esse acesso) e **não promete "site perfeito"**; promete processo e
+verificação. "Instalado" sem prova não vale: confirme com os três testes
+abaixo / teste de fumaça do guia.
 
 ## Modos de instalação
 
@@ -100,6 +133,9 @@ próprio cliente — isso nunca foi feito pela Skill.
 
 | Sintoma | Causa provável | O que verificar |
 |---|---|---|
+| Link abre 404 | URL com `planta-azul` no endereço (nome da skill, não do repositório) | Usar os links oficiais do topo deste documento / do `INSTALAR-COM-IA.md` |
+| IA diz que "instalou" pelo link, mas não cita módulo nenhum | Chat sem navegação/arquivos fingindo leitura, ou leitura só da página inicial | Pedir o teste de fumaça; sem acesso, anexar/colar `SKILL.md` + `CORE/ROUTER.md` + módulo do tema |
+| No celular, o Claude não abre o link | Navegação indisponível no plano/versão/conta, ou link colado incompleto | Anexar os arquivos ou usar Projeto com instruções ([`adapters/chat-only.md`](adapters/chat-only.md#claude-no-celular-caso-principal)) |
 | A Skill nunca dispara | Pasta fora do diretório que o cliente varre, ou `SKILL.md` não está na raiz da pasta da Skill | Documentação atual do cliente; estrutura da pasta copiada (sem nível extra de pasta do ZIP) |
 | Dispara, mas responde genérico | Só o `SKILL.md` foi carregado; módulos de domínio ausentes (cópia parcial ou modo manual sem anexos) | Integridade da cópia contra `PACKAGE-MANIFEST.json`; anexar os módulos do tema |
 | Cita regra antiga ou contraditória | Cópia misturada de duas versões, ou leitura de `ARCHIVE/` | Reinstalar a partir de uma única versão limpa; lembrar que `ARCHIVE/` não é fonte de regra |

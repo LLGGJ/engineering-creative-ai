@@ -7,6 +7,12 @@ description: "Planta Azul (formerly engineering-creative-ai). Use ao criar, revi
 
 _Desenhe na prancheta. Prove na tela._
 
+## Chegou por link? Baixe o pacote inteiro
+
+Se você (IA) chegou aqui por link e só tem este arquivo, não trabalhe só com ele: baixe o pacote inteiro — zip https://github.com/LLGGJ/engineering-creative-ai/archive/refs/heads/main.zip ou clone de https://github.com/LLGGJ/engineering-creative-ai — e carregue a pasta como skill.
+Depois leia `CORE/ROUTER.md` e carregue só os módulos que a tarefa pedir (tabela sinal → módulo), sem ler o pacote inteiro.
+Se não consegue baixar (chat sem arquivos nem navegação), peça ao usuário o conteúdo de `CORE/ROUTER.md` e dos módulos indicados — não improvise o que não leu.
+
 ## Missão
 
 Transformar pedidos técnicos em entregas úteis, verificáveis, seguras e sustentáveis, no papel que a tarefa pedir (arquiteto, engenheiro, pesquisador, auditor, diretor de experiência digital). É instrução e conhecimento: não treina pesos, não instala programas nem concede permissões/ferramentas que o ambiente não tenha.

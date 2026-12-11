@@ -6,8 +6,9 @@ repetir o conteúdo. Se você encontrar a mesma regra escrita em dois lugares,
 trate isso como defeito de documentação e corrija deixando a regra só no
 documento dono (ver "Regra anti-duplicação" abaixo).
 
-> Para instalar e começar a usar, o ponto de entrada é o
-> [`README.md`](../README.md) da raiz ("Início rápido"). Este hub cobre
+> Para instalar **a partir de um link** (inclusive mandar o link no Claude
+> do celular e fazer o site ali), a fonte única é o bootstrap canônico
+> [`../INSTALAR-COM-IA.md`](../INSTALAR-COM-IA.md) da raiz. Este hub cobre
 > arquitetura, governança e manutenção do pacote — não repete o README.
 
 ## Qual documento responde o quê
@@ -15,6 +16,7 @@ documento dono (ver "Regra anti-duplicação" abaixo).
 | Pergunta | Documento dono | Público |
 |---|---|---|
 | Como o pacote é organizado? Como uma tarefa vira módulos carregados? Onde entra um módulo novo? | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Quem contribui ou audita a estrutura |
+| Como instalo mandando o link para uma IA (Claude Code, Codex, Cursor, chat, Claude no celular)? | [`../INSTALAR-COM-IA.md`](../INSTALAR-COM-IA.md) (bootstrap canônico) + resumo por cliente em [`PORTABILITY.md`](PORTABILITY.md) | Quem só tem o link — inclusive só o celular |
 | Como instalo além do caminho rápido do README? Como confirmo que instalou? E se der errado? | [`INSTALLATION.md`](INSTALLATION.md) | Quem instala em cliente diferente ou sem suporte nativo a Skills |
 | Como levo a Skill para outro cliente de IA (Claude Code, Codex, Gemini, Copilot, Cursor, só chat)? O que copio em cada um? | [`PORTABILITY.md`](PORTABILITY.md) (matriz) + adaptadores finos em [`adapters/`](adapters/): [`claude-code.md`](adapters/claude-code.md), [`codex.md`](adapters/codex.md), [`gemini.md`](adapters/gemini.md), [`copilot.md`](adapters/copilot.md), [`cursor.md`](adapters/cursor.md), [`chat-only.md`](adapters/chat-only.md) | Quem usa cliente diferente do caminho rápido do README |
 | Posso remover/renomear um arquivo publicado? Como descontinuar sem quebrar cópias locais? | [`ADDITIVE-STRUCTURE-POLICY.md`](ADDITIVE-STRUCTURE-POLICY.md) | Mantenedores |
@@ -26,7 +28,10 @@ documento dono (ver "Regra anti-duplicação" abaixo).
 
 ## Caminhos de leitura
 
-- **Primeiro uso:** `README.md` (raiz) → `SKILL.md` → `CORE/ROUTER.md`.
+- **Primeiro uso pelo link:** `INSTALAR-COM-IA.md` (raiz) → prompt pronto na
+  sua IA → teste de fumaça. No celular, ver a seção "Claude no celular" de
+  [`adapters/chat-only.md`](adapters/chat-only.md).
+- **Primeiro uso manual:** `README.md` (raiz) → `SKILL.md` → `CORE/ROUTER.md`.
   Só abra `docs/` se algo falhar ou se quiser entender a estrutura.
 - **Outro cliente de IA:** `PORTABILITY.md` (escolher o modo na matriz) →
   adaptador do cliente em `adapters/` (o que copiar) →

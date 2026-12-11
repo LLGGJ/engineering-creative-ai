@@ -1765,6 +1765,50 @@
       });
     }
 
+    /* Botões "copiar prompt" do bloco Instalar: texto vem do <pre>
+       alvo (fonte única no HTML); clipboard + fallback (copyText) e
+       feedback no botão + status aria-live. Se tudo falhar, seleciona
+       o texto p/ cópia manual em vez de fingir sucesso. */
+    document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+      var target = document.getElementById(btn.getAttribute('data-copy-target'));
+      if (!target) return;
+      var card = btn.closest ? btn.closest('.install-card') : null;
+      var status = card ? card.querySelector('[data-copy-status]') : null;
+      var label = btn.getAttribute('data-copy-label') || 'Copiar';
+      var resetTimer = null;
+      btn.addEventListener('click', function () {
+        var text = target.textContent.trim();
+        copyText(text).then(function () {
+          btn.classList.add('is-copied');
+          btn.innerHTML = CHECK_ICON + '<span>Copiado!</span>';
+          if (status) {
+            status.classList.remove('is-error');
+            status.textContent = 'Copiado — é só colar na sua IA.';
+          }
+        }).catch(function () {
+          btn.innerHTML = COPY_ICON + '<span>Não copiou</span>';
+          if (status) {
+            status.classList.add('is-error');
+            status.textContent =
+              'Não consegui copiar automaticamente — selecionei o texto, copie manualmente.';
+          }
+          try {
+            var range = document.createRange();
+            range.selectNodeContents(target);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } catch (err) { /* seleção é só ajuda; status já avisou */ }
+        }).then(function () {
+          window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(function () {
+            btn.classList.remove('is-copied');
+            btn.innerHTML = COPY_ICON + '<span>' + label + '</span>';
+          }, 2600);
+        });
+      });
+    });
+
     entries.forEach(function (entry) {
       var pathField = null;
       entry.fields.forEach(function (f) {

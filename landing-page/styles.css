@@ -5245,3 +5245,83 @@ body .prancha-index__link.is-active .prancha-index__num{
 @media print{
   body .prancha-index--fixed{display:none!important}
 }
+
+/* --- 33. Instalar mandando o link (atalho na Prancha 04) ---
+   Painel-folha sobre a banda: surface + offset sólido, como as
+   fichas. Dois cartões: celular (destaque, filete signal no topo)
+   e instalação permanente. Prompts reusam .code-block--prose e o
+   .copy-btn do app.js; URL longa quebra em qualquer ponto p/ não
+   gerar rolagem horizontal nem overflow no celular. */
+.link-install{
+  background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:var(--r-lg);box-shadow:var(--offset-md);
+  padding:clamp(var(--s5),4vw,var(--s8));
+  margin-bottom:var(--s12);min-width:0;scroll-margin-top:var(--s2);
+}
+.link-install:focus{outline:none} /* alvo de âncora programático */
+.link-install-head{max-width:760px}
+.link-install-title{margin:var(--s2) 0}
+.link-install-head>p{color:var(--ink-2)}
+.link-install-links{
+  display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5);
+}
+.link-install-links a{
+  display:inline-flex;align-items:center;min-height:44px;
+  padding:0 16px;border:1px solid var(--line-strong);
+  border-radius:var(--r-pill);background:var(--paper);
+  font-size:14px;font-weight:600;color:var(--ink);
+  text-decoration:none;
+  transition:background-color var(--dur) ease-out,
+    border-color var(--dur) ease-out,color var(--dur) ease-out;
+  -webkit-tap-highlight-color:transparent;
+}
+.link-install-links a:visited{color:var(--ink-2)}
+.link-install-links a:hover{
+  border-color:var(--ink);background:var(--surface-2);
+  color:var(--accent-deep);
+}
+.link-install-grid{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  gap:var(--s5);margin-top:var(--s8);align-items:start;
+}
+@media (min-width:1024px){
+  .link-install-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+.link-card{
+  border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--paper);padding:var(--s5);min-width:0;
+}
+.link-card--destaque{border-top:3px solid var(--signal)}
+.link-card-kicker{
+  font-family:var(--font-mono);font-size:12px;font-weight:500;
+  letter-spacing:.14em;color:var(--signal);margin-bottom:var(--s2);
+}
+.link-card-title{margin-bottom:var(--s2)}
+.link-card>p{font-size:15px;line-height:1.6;color:var(--ink-2)}
+.link-card .code-block{margin-top:var(--s4)}
+.link-card .code-block--prose .code-body code{overflow-wrap:anywhere}
+.link-card .note-small{margin-top:var(--s4)}
+.link-card .note-small code{
+  font-family:var(--font-mono);font-size:13px;color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.link-can{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  gap:var(--s4);margin-top:var(--s5);
+}
+@media (min-width:640px){
+  .link-can{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+.link-can-title{
+  display:flex;align-items:center;gap:var(--s2);
+  font-size:15px;margin-bottom:var(--s2);
+}
+.link-can-title svg{width:18px;height:18px}
+.link-can-title--ok{color:var(--success)}
+.link-can-title--no{color:var(--error)}
+.link-can ul{display:grid;gap:var(--s2)}
+.link-can li{font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+@media print{
+  .link-install{box-shadow:none}
+  .link-install-links a{min-height:0}
+}

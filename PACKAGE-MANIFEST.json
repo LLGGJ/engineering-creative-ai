@@ -3,7 +3,7 @@
   "version": "3.2.0",
   "release_date": "2026-12-03",
   "description": "Additive modular engineering knowledge system for AI coding agents, with preserved 1.x and 2.x baselines, web build standards (Lucide, LGPD/cookies, ECA Digital), Remotion/motion video modules, cinematic landing page and automated package validation.",
-  "file_count": 247,
+  "file_count": 248,
   "manifest_policy": "All files except this manifest are listed with byte count and SHA-256. file_count includes this manifest.",
   "compatibility_policy": "Additive: do not delete or rename published paths; preserve replaced legacy content and document migrations.",
   "files": [
@@ -1151,6 +1151,11 @@
       "path": "landing-page/app.js",
       "bytes": 105742,
       "sha256": "e45312d5ae25b1fd7c21bac2da5d09e2e0666402663a2940947f506fe82f80aa"
+    },
+    {
+      "path": "landing-page/extras.css",
+      "bytes": 163,
+      "sha256": "909bbefec0551449a151c20c5356f4b225a50d00afd26ffb799a871140e7bffc"
     },
     {
       "path": "landing-page/index.html",
